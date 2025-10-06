@@ -1,0 +1,125 @@
+@model RoyaClinic.DAL.Models.Appointment
+@{
+    ViewData["Title"] = "ویرایش نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">ویرایش نوبت</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">نوبت‌ها</a></li>
+                    <li class="breadcrumb-item active">ویرایش</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات نوبت</h3>
+                    </div>
+                    <form asp-action="Edit">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="CreatedAt" />
+                            <input type="hidden" asp-for="CreatedBy" />
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="PatientId" class="control-label">بیمار *</label>
+                                        <select asp-for="PatientId" class="form-control" asp-items="@(new SelectList(ViewBag.Patients, "Value", "Text"))">
+                                            <option value="">انتخاب بیمار</option>
+                                        </select>
+                                        <span asp-validation-for="PatientId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="EmployeeId" class="control-label">پزشک *</label>
+                                        <select asp-for="EmployeeId" class="form-control" asp-items="@(new SelectList(ViewBag.Employees, "Value", "Text"))">
+                                            <option value="">انتخاب پزشک</option>
+                                        </select>
+                                        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="ServiceId" class="control-label">خدمت *</label>
+                                        <select asp-for="ServiceId" class="form-control" asp-items="@(new SelectList(ViewBag.Services, "Value", "Text"))">
+                                            <option value="">انتخاب خدمت</option>
+                                        </select>
+                                        <span asp-validation-for="ServiceId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Status" class="control-label">وضعیت *</label>
+                                        <select asp-for="Status" class="form-control" asp-items="@(new SelectList(ViewBag.StatusOptions))">
+                                            <option value="">انتخاب وضعیت</option>
+                                        </select>
+                                        <span asp-validation-for="Status" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="AppointmentDate" class="control-label">تاریخ نوبت *</label>
+                                        <input asp-for="AppointmentDate" class="form-control" type="date" />
+                                        <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="AppointmentTime" class="control-label">زمان نوبت *</label>
+                                        <input asp-for="AppointmentTime" class="form-control" type="time" />
+                                        <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label asp-for="Notes" class="control-label">یادداشت</label>
+                                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="یادداشت‌های اضافی..."></textarea>
+                                        <span asp-validation-for="Notes" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input asp-for="UpdatedBy" type="hidden" value="1" />
+                        </div>
+                        <div class="card-footer">
+                            <div class="form-group">
+                                <input type="submit" value="ذخیره تغییرات" class="btn btn-primary" />
+                                <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

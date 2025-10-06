@@ -1,0 +1,167 @@
+@model RoyaClinic.DAL.Models.Patient
+@{
+    ViewData["Title"] = "جزئیات بیمار";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات بیمار</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">بیماران</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات بیمار</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">First Name</label>
+                                    <p class="form-control-plaintext">@Model.FirstName</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Last Name</label>
+                                    <p class="form-control-plaintext">@Model.LastName</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Email</label>
+                                    <p class="form-control-plaintext">@Model.Email</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Phone</label>
+                                    <p class="form-control-plaintext">@Model.Phone</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Date of Birth</label>
+                                    <p class="form-control-plaintext">@Model.DateOfBirth.ToString("MMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Date of Birth (Shamsi)</label>
+                                    <p class="form-control-plaintext">@Model.DateOfBirthShamsi</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="control-label font-weight-bold">Address</label>
+                            <p class="form-control-plaintext">@Model.Address</p>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.Address2))
+                        {
+                            <div class="form-group">
+                                <label class="control-label font-weight-bold">Address 2</label>
+                                <p class="form-control-plaintext">@Model.Address2</p>
+                            </div>
+                        }
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">State</label>
+                                    <p class="form-control-plaintext">@Model.State?.StateName</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">City</label>
+                                    <p class="form-control-plaintext">@Model.City?.CityName</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Postal Code</label>
+                                    <p class="form-control-plaintext">@Model.PostalCode</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="control-label font-weight-bold">Notes</label>
+                            <p class="form-control-plaintext">@Model.Notes</p>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.MedicalHistory))
+                        {
+                            <div class="form-group">
+                                <label class="control-label font-weight-bold">Medical History</label>
+                                <p class="form-control-plaintext">@Model.MedicalHistory</p>
+                            </div>
+                        }
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Emergency Contact</label>
+                                    <p class="form-control-plaintext">@Model.EmergencyContact</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Emergency Phone</label>
+                                    <p class="form-control-plaintext">@Model.EmergencyPhone</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Created At</label>
+                                    <p class="form-control-plaintext">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Last Updated</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "Never")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

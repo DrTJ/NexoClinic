@@ -1,0 +1,131 @@
+@model RoyaClinic.Website.Models.LoginViewModel
+@{
+    ViewData["Title"] = "ورود";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ورود - کلینیک رویا</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome.min.css">
+    <!-- Font Awesome CDN Fallback -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet" href="~/lib/adminlte/adminlte.min.css">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css">
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Tahoma', Arial, sans-serif !important;
+        }
+        a {
+            text-decoration: none !important;
+        }
+        a:hover {
+            text-decoration: none !important;
+        }
+        .login-box-msg a,
+        .social-auth-links a,
+        .card-body a {
+            text-decoration: none !important;
+        }
+        .login-box-msg a:hover,
+        .social-auth-links a:hover,
+        .card-body a:hover {
+            text-decoration: none !important;
+        }
+    </style>
+</head>
+<body class="hold-transition login-page">
+    <div class="login-box">
+        <div class="login-logo">
+            <a href="@Url.Action("Index", "Home")">
+                <i class="fas fa-hospital text-primary"></i>
+                <b>کلینیک</b> رویا
+            </a>
+        </div>
+        <!-- /.login-logo -->
+        <div class="card">
+            <div class="card-body login-card-body">
+                <p class="login-box-msg">برای ورود به سیستم وارد شوید</p>
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">
+                                <span class="fas fa-envelope"></span>
+                            </div>
+                        </div>
+                        <input asp-for="Email" class="form-control" placeholder="ایمیل" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                        <input asp-for="Password" class="form-control" placeholder="رمز عبور" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="icheck-primary">
+                                <input asp-for="RememberMe" type="checkbox" id="remember">
+                                <label for="remember">
+                                    مرا به خاطر بسپار
+                                </label>
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-primary btn-block">ورود</button>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </form>
+
+                <div class="social-auth-links text-center mt-2 mb-3">
+                    <p class="mb-1">
+                        <a asp-action="Register" class="btn btn-block btn-outline-primary">
+                            <i class="fas fa-user-plus mr-2"></i>
+                            ثبت نام
+                        </a>
+                    </p>
+                </div>
+                <!-- /.social-auth-links -->
+
+                <p class="mb-1">
+                    <a href="#">رمز عبور را فراموش کرده‌ام</a>
+                </p>
+                <p class="mb-0">
+                    <a asp-action="Register" class="text-center">حساب کاربری جدید ایجاد کنید</a>
+                </p>
+            </div>
+            <!-- /.login-card-body -->
+        </div>
+    </div>
+    <!-- /.login-box -->
+
+    <!-- jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- Bootstrap 4 -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="~/lib/adminlte/adminlte.min.js"></script>
+    <!-- Validation Scripts -->
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+</body>
+</html>

@@ -1,0 +1,210 @@
+@model IEnumerable<RoyaClinic.DAL.Models.Appointment>
+@{
+    ViewData["Title"] = "مدیریت نوبت‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">مدیریت نوبت‌ها</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item active">نوبت‌ها</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">لیست نوبت‌ها</h3>
+                        <div class="card-tools">
+                            <a asp-action="Create" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> نوبت جدید
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Filter Section -->
+                    <div class="card-body">
+                        <form method="get" class="mb-3">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="searchString">جستجو:</label>
+                                        <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="نام بیمار، پزشک یا خدمت...">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label for="statusFilter">وضعیت:</label>
+                                        <select name="statusFilter" class="form-control">
+                                            <option value="">همه</option>
+                                            @foreach (var status in ViewBag.StatusOptions)
+                                            {
+                                                <option value="@status" selected="@(ViewBag.StatusFilter == status)">@status</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label for="dateFilter">تاریخ:</label>
+                                        <input type="date" name="dateFilter" value="@ViewBag.DateFilter" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>&nbsp;</label>
+                                        <div>
+                                            <button type="submit" class="btn btn-info">
+                                                <i class="fas fa-search"></i> جستجو
+                                            </button>
+                                            <a asp-action="Index" class="btn btn-secondary">
+                                                <i class="fas fa-times"></i> پاک کردن
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>تاریخ</th>
+                                        <th>زمان</th>
+                                        <th>بیمار</th>
+                                        <th>پزشک</th>
+                                        <th>خدمت</th>
+                                        <th>وضعیت</th>
+                                        <th>یادداشت</th>
+                                        <th>عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="badge badge-info">
+                                                    @appointment.AppointmentDate.ToString("yyyy/MM/dd")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-primary">
+                                                    @appointment.AppointmentTime.ToString("HH:mm")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong>@appointment.Patient.FirstName @appointment.Patient.LastName</strong>
+                                                <br>
+                                                <small class="text-muted">@appointment.Patient.Phone</small>
+                                            </td>
+                                            <td>
+                                                @appointment.Employee.FirstName @appointment.Employee.LastName
+                                                <br>
+                                                <small class="text-muted">@appointment.Employee.Specialization</small>
+                                            </td>
+                                            <td>@appointment.Service.Name</td>
+                                            <td>
+                                                @{
+                                                    var statusClass = appointment.Status switch
+                                                    {
+                                                        "Completed" => "badge-success",
+                                                        "Confirmed" => "badge-info",
+                                                        "Pending" => "badge-warning",
+                                                        "Cancelled" => "badge-danger",
+                                                        "No-Show" => "badge-secondary",
+                                                        _ => "badge-secondary"
+                                                    };
+                                                }
+                                                <span class="badge @statusClass">@appointment.Status</span>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(appointment.Notes))
+                                                {
+                                                    <span class="text-muted" title="@appointment.Notes">
+                                                        @(appointment.Notes.Length > 30 ? appointment.Notes.Substring(0, 30) + "..." : appointment.Notes)
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-info btn-sm" title="جزئیات">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-warning btn-sm" title="ویرایش">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    
+                                                    @if (appointment.Status != "Completed" && appointment.Status != "Cancelled")
+                                                    {
+                                                        <form asp-action="Complete" method="post" style="display: inline;">
+                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <button type="submit" class="btn btn-success btn-sm" title="تکمیل" 
+                                                                    onclick="return confirm('آیا مطمئن هستید که این نوبت تکمیل شده است؟')">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    
+                                                    @if (appointment.Status != "Cancelled")
+                                                    {
+                                                        <form asp-action="Cancel" method="post" style="display: inline;">
+                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <button type="submit" class="btn btn-danger btn-sm" title="لغو" 
+                                                                    onclick="return confirm('آیا مطمئن هستید که می‌خواهید این نوبت را لغو کنید؟')">
+                                                                <i class="fas fa-times"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    
+                                                    <a asp-action="Delete" asp-route-id="@appointment.Id" class="btn btn-danger btn-sm" title="حذف">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if (!Model.Any())
+                        {
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                هیچ نوبتی یافت نشد.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

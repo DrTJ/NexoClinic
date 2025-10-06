@@ -1,0 +1,157 @@
+@model RoyaClinic.Website.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "داشبورد";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<!-- Small boxes (Stat boxes) -->
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>@Model.TotalAppointmentsToday</h3>
+                <p>نوبت‌های امروز</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <a href="#" class="small-box-footer">اطلاعات بیشتر <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>@Model.CompletedAppointmentsToday</h3>
+                <p>نوبت‌های تکمیل شده</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <a href="#" class="small-box-footer">اطلاعات بیشتر <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>@Model.PendingAppointmentsToday</h3>
+                <p>نوبت‌های در انتظار</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <a href="#" class="small-box-footer">اطلاعات بیشتر <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small box -->
+        <div class="small-box bg-danger">
+            <div class="inner">
+                <h3>@Model.CancelledAppointmentsToday</h3>
+                <p>نوبت‌های لغو شده</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <a href="#" class="small-box-footer">اطلاعات بیشتر <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+    <!-- ./col -->
+</div>
+<!-- /.row -->
+
+<!-- Main row -->
+<div class="row">
+    <!-- Today's Appointments -->
+    <section class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-calendar-day mr-1"></i>
+                    نوبت‌های امروز (@DateTime.Today.ToString("yyyy/MM/dd"))
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                @if (Model.TodayAppointments.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>زمان</th>
+                                    <th>بیمار</th>
+                                    <th>تلفن</th>
+                                    <th>پزشک</th>
+                                    <th>خدمت</th>
+                                    <th>وضعیت</th>
+                                    <th>یادداشت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var appointment in Model.TodayAppointments)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge badge-info">
+                                                @appointment.AppointmentTime.ToString("HH:mm")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <strong>@appointment.PatientName</strong>
+                                        </td>
+                                        <td>@appointment.PatientPhone</td>
+                                        <td>@appointment.DoctorName</td>
+                                        <td>@appointment.ServiceName</td>
+                                        <td>
+                                            @{
+                                                var statusClass = appointment.Status switch
+                                                {
+                                                    "Completed" => "badge-success",
+                                                    "Pending" => "badge-warning",
+                                                    "Cancelled" => "badge-danger",
+                                                    _ => "badge-secondary"
+                                                };
+                                            }
+                                            <span class="badge @statusClass">@appointment.Status</span>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(appointment.Notes))
+                                            {
+                                                <span class="text-muted">@appointment.Notes</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        امروز هیچ نوبتی ثبت نشده است.
+                    </div>
+                }
+            </div>
+            <!-- /.card-body -->
+        </div>
+        <!-- /.card -->
+    </section>
+</div>
+<!-- /.row (main row) -->

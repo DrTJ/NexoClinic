@@ -1,0 +1,114 @@
+@model RoyaClinic.DAL.Models.Clinic
+@{
+    ViewData["Title"] = "Clinic Details";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Clinic Details</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">Home</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">Clinics</a></li>
+                    <li class="breadcrumb-item active">Details</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Clinic Information</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.ClinicId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Clinic Title</label>
+                                    <p class="form-control-plaintext">@Model.ClinicTitle</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Clinic ID</label>
+                                    <p class="form-control-plaintext">@Model.ClinicId</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Created At</label>
+                                    <p class="form-control-plaintext">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Last Updated</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "Never")</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Created By</label>
+                                    <p class="form-control-plaintext">@Model.CreatedBy</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">Updated By</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedBy?.ToString() ?? "N/A")</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        @if (Model.ClinicBranches != null && Model.ClinicBranches.Any())
+                        {
+                            <div class="form-group">
+                                <label class="control-label font-weight-bold">Related Clinic Branches</label>
+                                <p class="form-control-plaintext">@Model.ClinicBranches.Count() branch(es) available</p>
+                            </div>
+                        }
+                        
+                        @if (Model.Positions != null && Model.Positions.Any())
+                        {
+                            <div class="form-group">
+                                <label class="control-label font-weight-bold">Related Positions</label>
+                                <p class="form-control-plaintext">@Model.Positions.Count() position(s) available</p>
+                            </div>
+                        }
+                        
+                        @if (Model.SalaryPayments != null && Model.SalaryPayments.Any())
+                        {
+                            <div class="form-group">
+                                <label class="control-label font-weight-bold">Related Salary Payments</label>
+                                <p class="form-control-plaintext">@Model.SalaryPayments.Count() salary payment(s) recorded</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

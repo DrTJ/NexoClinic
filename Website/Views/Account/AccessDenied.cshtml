@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "دسترسی رد شد";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>دسترسی رد شد - کلینیک رویا</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="~/lib/fontawesome.min.css">
+    <!-- Font Awesome CDN Fallback -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet" href="~/lib/adminlte/adminlte.min.css">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css">
+</head>
+<body class="hold-transition sidebar-mini">
+    <div class="wrapper">
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0">دسترسی رد شد</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="error-page">
+                    <h2 class="headline text-danger">403</h2>
+
+                    <div class="error-content">
+                        <h3><i class="fas fa-exclamation-triangle text-danger"></i> دسترسی رد شد!</h3>
+
+                        <p>
+                            شما مجوز دسترسی به این منبع را ندارید.
+                            <br>
+                            لطفاً در صورت اعتقاد به خطا بودن این موضوع، با مدیر سیستم تماس بگیرید.
+                        </p>
+
+                        <div class="mt-4">
+                            <a asp-action="Index" asp-controller="Home" class="btn btn-primary">
+                                <i class="fas fa-home mr-2"></i>
+                                بازگشت به صفحه اصلی
+                            </a>
+                            <a href="javascript:history.back()" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right mr-2"></i>
+                                بازگشت
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.error-page -->
+            </section>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+
+        <!-- Main Footer -->
+        <footer class="main-footer">
+            <strong>کپی‌رایت &copy; 2025 <a href="#">کلینیک رویا</a>.</strong>
+            تمامی حقوق محفوظ است.
+            <div class="float-right d-none d-sm-inline-block">
+                <b>نسخه</b> 1.0.0
+            </div>
+        </footer>
+    </div>
+    <!-- ./wrapper -->
+
+    <!-- jQuery -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- Bootstrap 4 -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="~/lib/adminlte/adminlte.min.js"></script>
+</body>
+</html>

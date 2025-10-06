@@ -1,0 +1,215 @@
+@model RoyaClinic.DAL.Models.Appointment
+@{
+    ViewData["Title"] = "جزئیات نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات نوبت</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">نوبت‌ها</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات نوبت</h3>
+                        <div class="card-tools">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                            <a asp-action="Index" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-right"></i> بازگشت
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-info">
+                                        <i class="fas fa-calendar"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">تاریخ نوبت</span>
+                                        <span class="info-box-number">@Model.AppointmentDate.ToString("yyyy/MM/dd")</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-primary">
+                                        <i class="fas fa-clock"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">زمان نوبت</span>
+                                        <span class="info-box-number">@Model.AppointmentTime.ToString("HH:mm")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-success">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">بیمار</span>
+                                        <span class="info-box-number">@Model.Patient.FirstName @Model.Patient.LastName</span>
+                                        <small class="text-muted">@Model.Patient.Phone</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-warning">
+                                        <i class="fas fa-user-md"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">پزشک</span>
+                                        <span class="info-box-number">@Model.Employee.FirstName @Model.Employee.LastName</span>
+                                        <small class="text-muted">@Model.Employee.Specialization</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-info">
+                                        <i class="fas fa-stethoscope"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">خدمت</span>
+                                        <span class="info-box-number">@Model.Service.Name</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box">
+                                    <span class="info-box-icon @(Model.Status switch {
+                                        "Completed" => "bg-success",
+                                        "Confirmed" => "bg-info", 
+                                        "Pending" => "bg-warning",
+                                        "Cancelled" => "bg-danger",
+                                        "No-Show" => "bg-secondary",
+                                        _ => "bg-secondary"
+                                    })">
+                                        <i class="fas fa-flag"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">وضعیت</span>
+                                        <span class="info-box-number">@Model.Status</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card card-outline card-info">
+                                        <div class="card-header">
+                                            <h3 class="card-title">
+                                                <i class="fas fa-sticky-note"></i>
+                                                یادداشت
+                                            </h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="text-muted">@Model.Notes</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card card-outline card-secondary">
+                                    <div class="card-header">
+                                        <h3 class="card-title">
+                                            <i class="fas fa-info-circle"></i>
+                                            اطلاعات سیستم
+                                        </h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong>تاریخ ایجاد:</strong> @Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")
+                                            </div>
+                                            @if (Model.UpdatedAt.HasValue)
+                                            {
+                                                <div class="col-md-6">
+                                                    <strong>آخرین به‌روزرسانی:</strong> @Model.UpdatedAt.Value.ToString("yyyy/MM/dd HH:mm")
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.Status != "Completed" && Model.Status != "Cancelled")
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card card-outline card-primary">
+                                        <div class="card-header">
+                                            <h3 class="card-title">
+                                                <i class="fas fa-tools"></i>
+                                                عملیات
+                                            </h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="btn-group" role="group">
+                                                @if (Model.Status != "Completed")
+                                                {
+                                                    <form asp-action="Complete" method="post" style="display: inline;">
+                                                        <input type="hidden" name="id" value="@Model.Id" />
+                                                        <button type="submit" class="btn btn-success" 
+                                                                onclick="return confirm('آیا مطمئن هستید که این نوبت تکمیل شده است؟')">
+                                                            <i class="fas fa-check"></i> تکمیل نوبت
+                                                        </button>
+                                                    </form>
+                                                }
+                                                
+                                                @if (Model.Status != "Cancelled")
+                                                {
+                                                    <form asp-action="Cancel" method="post" style="display: inline;">
+                                                        <input type="hidden" name="id" value="@Model.Id" />
+                                                        <button type="submit" class="btn btn-danger" 
+                                                                onclick="return confirm('آیا مطمئن هستید که می‌خواهید این نوبت را لغو کنید؟')">
+                                                            <i class="fas fa-times"></i> لغو نوبت
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
