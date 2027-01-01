@@ -26,7 +26,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Service/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(long? id)
         {
             if (id == null)
             {
@@ -68,7 +68,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Service/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(long? id)
         {
             if (id == null)
             {
@@ -87,7 +87,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Service/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,DepartmentId,Name,Description,Price,Duration,Category,IsActive,CreatedBy")] Service service)
+        public async Task<IActionResult> Edit(long id, [Bind("Id,DepartmentId,Name,Description,Price,Duration,Category,IsActive,CreatedBy")] Service service)
         {
             if (id != service.ServiceId)
             {
@@ -122,7 +122,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Service/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(long id)
         {
             try
             {

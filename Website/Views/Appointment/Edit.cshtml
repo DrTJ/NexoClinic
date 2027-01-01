@@ -33,8 +33,6 @@
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                             <input type="hidden" asp-for="AppointmentId" />
-                            <input type="hidden" asp-for="CreatedAt" />
-                            <input type="hidden" asp-for="CreatedBy" />
                             
                             <div class="row">
                                 <div class="col-md-6">
@@ -74,6 +72,18 @@
                                             <option value="">انتخاب وضعیت</option>
                                         </select>
                                         <span asp-validation-for="AppointmentStatusId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="RoomId" class="control-label">اتاق *</label>
+                                        <select asp-for="RoomId" id="RoomId" class="form-control searchable-select" asp-items="@(new SelectList(ViewBag.Rooms, "Value", "Text"))">
+                                            <option value="">انتخاب اتاق</option>
+                                        </select>
+                                        <span asp-validation-for="RoomId" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
@@ -128,7 +138,6 @@
                                 </div>
                             </div>
 
-                            <input asp-for="UpdatedBy" type="hidden" value="1" />
                         </div>
                         <div class="card-footer">
                             <div class="form-group">

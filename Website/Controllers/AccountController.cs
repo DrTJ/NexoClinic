@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -12,6 +13,7 @@ using System.Security.Claims;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [AllowAnonymous]
     public class AccountController : Controller
     {
         private readonly UserManager<AspNetUser> _userManager;
@@ -49,11 +51,15 @@ namespace RoyaClinic.Website.Controllers
 
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(
-                    model.Email, 
-                    model.Password, 
-                    model.RememberMe, 
-                    lockoutOnFailure: false);
+                // The form asks for an email, which can differ from the user name.
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                var result = user == null
+                    ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+                    : await _signInManager.PasswordSignInAsync(
+                        user,
+                        model.Password,
+                        model.RememberMe,
+                        lockoutOnFailure: true);
 
                 if (result.Succeeded)
                 {
@@ -71,8 +77,13 @@ namespace RoyaClinic.Website.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register()
         {
+            if (await _userManager.Users.AnyAsync())
+            {
+                return RegistrationClosed();
+            }
+
             return View();
         }
 
@@ -80,12 +91,16 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
+            // Self-registration only exists to create the first administrator of a new
+            // installation. After that, administrators add users in Role Management.
+            var isFirstUser = !await _userManager.Users.AnyAsync();
+            if (!isFirstUser)
+            {
+                return RegistrationClosed();
+            }
+
             if (ModelState.IsValid)
             {
-                // Check if this is the first user in the system (before creating the new user)
-                var existingUserCount = await _userManager.Users.CountAsync();
-                var isFirstUser = existingUserCount == 0;
-
                 var user = new AspNetUser
                 {
                     UserName = model.UserName,
@@ -267,6 +282,12 @@ namespace RoyaClinic.Website.Controllers
         public IActionResult ResetPasswordConfirmation()
         {
             return View();
+        }
+
+        private IActionResult RegistrationClosed()
+        {
+            TempData["ErrorMessage"] = "ثبت نام عمومی غیرفعال است. برای ایجاد حساب با مدیر سیستم تماس بگیرید.";
+            return RedirectToAction(nameof(Login));
         }
 
         private IActionResult RedirectToLocal(string? returnUrl)

@@ -6,6 +6,7 @@ using RoyaClinic.Website.Models;
 using RoyaClinic.DAL.Models;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers;
 
@@ -13,31 +14,31 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
 
-    public HomeController(ILogger<HomeController> logger)
+    private readonly ClinicDataContext _context;
+    private readonly DashboardService _dashboardService;
+
+    public HomeController(ILogger<HomeController> logger, ClinicDataContext context, DashboardService dashboardService)
     {
         _logger = logger;
+        _context = context;
+        _dashboardService = dashboardService;
     }
 
     [Authorize]
     public IActionResult Index()
     {
-        var context = new DAL.Models.ClinicDataContext();
-        var list = context.Patients.ToList();
-        
         return View();
     }
 
+    [AllowAnonymous]
     public IActionResult Privacy()
     {
         return View();
     }
 
-    [Authorize]
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public async Task<IActionResult> Dashboard(string? date)
     {
-        var context = new ClinicDataContext();
-        var dashboardService = new DashboardService(context);
-
         // Parse selected date (supports Persian)
         DateTime selectedDate;
         if (!string.IsNullOrWhiteSpace(date) &&
@@ -56,8 +57,10 @@ public class HomeController : Controller
         }
 
         // Get today's appointments
-        var todayAppointments = await context.Appointments
-            .Where(a => a.StartTime == selectedDate)
+        var nextDate = selectedDate.AddDays(1);
+        var todayAppointments = await _context.Appointments
+            .Where(a => a.StartTime >= selectedDate && a.StartTime < nextDate)
+            .Include(a => a.AppointmentStatus)
             .Include(a => a.Patient)
             .Include(a => a.Employee)
             .Include(a => a.Service)
@@ -69,7 +72,7 @@ public class HomeController : Controller
         int mappedDayOfWeek = ((int)selectedDate.DayOfWeek + 6) % 7 + 1;
         var selectedDateOnly = DateOnly.FromDateTime(selectedDate);
 
-        var patterns = await context.AvailabilityPatterns
+        var patterns = await _context.AvailabilityPatterns
             .Where(p => p.IsActive
                         && p.DayOfWeek == mappedDayOfWeek
                         && p.StartDate <= selectedDateOnly
@@ -116,12 +119,12 @@ public class HomeController : Controller
         }
 
         // Get dashboard metrics from service
-        var financialMetrics = await dashboardService.GetFinancialMetrics();
-        var appointmentAnalytics = await dashboardService.GetAppointmentAnalytics();
-        var patientStatistics = await dashboardService.GetPatientStatistics();
-        var upcomingAppointments = await dashboardService.GetUpcomingAppointments(7);
-        var pendingPayments = await dashboardService.GetPendingPayments();
-        var employeePerformance = await dashboardService.GetEmployeePerformanceData();
+        var financialMetrics = await _dashboardService.GetFinancialMetrics();
+        var appointmentAnalytics = await _dashboardService.GetAppointmentAnalytics();
+        var patientStatistics = await _dashboardService.GetPatientStatistics();
+        var upcomingAppointments = await _dashboardService.GetUpcomingAppointments(7);
+        var pendingPayments = await _dashboardService.GetPendingPayments();
+        var employeePerformance = await _dashboardService.GetEmployeePerformanceData();
 
         // Prepare chart data
         var revenueTrendData = financialMetrics.RevenueTrend
@@ -201,7 +204,7 @@ public class HomeController : Controller
         ViewBag.HourlySelectionsJson = System.Text.Json.JsonSerializer.Serialize(hourlySelections);
 
         // Rooms for room suggestions in schedule input
-        var roomsList = await context.Rooms
+        var roomsList = await _context.Rooms
             .OrderBy(r => r.RoomId)
             .Select(r => new
             {
@@ -215,12 +218,13 @@ public class HomeController : Controller
         return View(dashboardData);
     }
 
-    [Authorize(Policy = "AdminPolicy")]
+    [Authorize(Policy = AuthorizationConstants.AdminOnlyPolicy)]
     public IActionResult ApiDocumentation()
     {
         return View();
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

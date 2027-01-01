@@ -79,6 +79,18 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
+                                        <label asp-for="RoomId" class="control-label">اتاق *</label>
+                                        <select asp-for="RoomId" id="RoomId" class="form-control searchable-select" asp-items="@(new SelectList(ViewBag.Rooms, "Value", "Text"))">
+                                            <option value="">انتخاب اتاق</option>
+                                        </select>
+                                        <span asp-validation-for="RoomId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
                                         <label for="AppointmentDate" class="control-label">تاریخ نوبت *</label>
                                         <div class="input-group">
                                             <div class="input-group-prepend">
@@ -126,8 +138,6 @@
                                 </div>
                             </div>
 
-                            <input asp-for="CreatedBy" type="hidden" value="1" />
-                            <input asp-for="EndTime" type="hidden" id="EndTime" />
                         </div>
                         <div class="card-footer">
                             <div class="form-group">
@@ -465,16 +475,6 @@
                     var dateTimeString = gregorianDateStr + 'T' + timeValue;
                     // Set the hidden field value in ISO format
                     $('#StartTime').val(dateTimeString);
-                    
-                    // Calculate EndTime (30 minutes after StartTime by default)
-                    var startDateTime = new Date(dateTimeString);
-                    var endDateTime = new Date(startDateTime.getTime() + 30 * 60 * 1000); // Add 30 minutes
-                    var endDateString = endDateTime.getFullYear() + '-' + 
-                                      String(endDateTime.getMonth() + 1).padStart(2, '0') + '-' + 
-                                      String(endDateTime.getDate()).padStart(2, '0');
-                    var endTimeString = String(endDateTime.getHours()).padStart(2, '0') + ':' + 
-                                      String(endDateTime.getMinutes()).padStart(2, '0') + ':00';
-                    $('#EndTime').val(endDateString + 'T' + endTimeString);
                 }
             }
             

@@ -16,6 +16,7 @@ namespace RoyaClinic.Website.Models
         [Display(Name = "Service")]
         public int ServiceId { get; set; }
 
+        [Required(ErrorMessage = "Room is required")]
         [Display(Name = "Room")]
         public long? RoomId { get; set; }
 

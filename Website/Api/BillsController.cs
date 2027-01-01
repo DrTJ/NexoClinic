@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +13,7 @@ namespace RoyaClinic.Website.Api
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = AuthorizationConstants.ClinicStaffPolicy)]
     [ApiVersion("1.0")]
     public class BillsController : ControllerBase
     {
@@ -189,7 +192,9 @@ namespace RoyaClinic.Website.Api
                 PatientPayAmount = dto.PatientPayAmount > 0 ? dto.PatientPayAmount : dto.TotalCost - (dto.InsuranceCoverageAmount ?? 0),
                 BillStatusId = 1, // Pending
                 DueDate = dto.DueDate,
-                CreatedAt = DateTime.Now,
+                Notes = "",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
                 BillNumber = await _billingService.GenerateBillNumber()
             };
 
@@ -271,29 +276,23 @@ namespace RoyaClinic.Website.Api
             }
         }
 
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = AuthorizationConstants.ReceptionistOrAdminPolicy)]
         [HttpPost("{id}/payments")]
         public async Task<IActionResult> RecordPayment(long id, [FromBody] RecordPaymentDto dto)
         {
             try
             {
-                var bill = await _context.Bills.FindAsync(id);
-            if (bill == null)
-                return NotFound(new ApiResponse<bool> { Success = false, Message = "Bill not found" });
+                if (!await _context.Bills.AnyAsync(b => b.Id == id))
+                    return NotFound(new ApiResponse<bool> { Success = false, Message = "Bill not found" });
 
-            var payment = new BillPayment
-            {
-                BillId = id,
-                TotalPaid = dto.Amount,
-                PaidAt = DateTime.Now,
-                PaymentMethodId = dto.PaymentMethodId,
-                ReferenceNumber = dto.ReferenceNumber,
-                // Notes = dto.Notes
-            };
-
-            _context.BillPayments.Add(payment);
-            await _context.SaveChangesAsync();
+                var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                await _billingService.RecordPayment(id, dto.Amount, dto.PaymentMethodId, null, userId, dto.ReferenceNumber);
 
                 return Ok(new ApiResponse<bool> { Success = true, Message = "Payment recorded" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse<bool> { Success = false, Message = ex.Message });
             }
             catch (Exception ex)
             {

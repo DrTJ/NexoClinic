@@ -228,6 +228,7 @@ namespace RoyaClinic.Website.Services
         public async Task<AppointmentWorkflowActions> GetAppointmentWorkflowActions(long appointmentId)
         {
             var appointment = await _context.Appointments
+                .Include(a => a.AppointmentStatus)
                 .Include(a => a.Visit)
                 .Include(v => v.Bills)
                 .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
@@ -244,7 +245,7 @@ namespace RoyaClinic.Website.Services
                 CanCreateVisit = appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2 && appointment.Visit == null,
                 CanGenerateBill = appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2,
                 HasVisit = appointment.Visit != null,
-                HasBill = appointment.Bills != null || await _context.Bills.AnyAsync(b => b.AppointmentId == appointmentId)
+                HasBill = appointment.Bills.Any()
             };
 
             return actions;

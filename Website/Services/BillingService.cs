@@ -100,6 +100,7 @@ namespace RoyaClinic.Website.Services
                     PatientId = appointment.PatientId,
                     ServiceId = appointment.ServiceId,
                     AppointmentId = appointmentId,
+                    ClinicBranchId = appointment.ClinicBranchId,
                     WorkflowSource = "Appointment",
                     TotalCost = serviceCost,
                     InsuranceCoverageAmount = insuranceCoverage,
@@ -181,6 +182,7 @@ namespace RoyaClinic.Website.Services
                 {
                     PatientId = visit.PatientId,
                     VisitId = visitId,
+                    ClinicBranchId = visit.ClinicBranchId,
                     WorkflowSource = "Visit",
                     TotalCost = totalCost,
                     InsuranceCoverageAmount = insuranceCoverage,
@@ -260,43 +262,43 @@ namespace RoyaClinic.Website.Services
         /// <summary>
         /// Records a payment for a bill
         /// </summary>
-        public async Task<BillPayment?> RecordPayment(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, long createdBy)
+        public async Task<BillPayment?> RecordPayment(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, long createdBy, string? referenceNumber = null)
         {
             try
             {
-                var bill = await _context.Bills.FindAsync(billId);
+                if (paymentAmount <= 0)
+                    throw new InvalidOperationException("Payment amount must be greater than zero");
+
+                // Read the bill and its payments together: the balance check and the next payment
+                // number come from the same snapshot, so two simultaneous payments collide on the
+                // primary key instead of both being accepted.
+                var bill = await _context.Bills
+                    .Include(b => b.BillPayments)
+                    .FirstOrDefaultAsync(b => b.Id == billId);
                 if (bill == null)
                     throw new ArgumentException("Bill not found");
 
-                var outstandingBalance = await CalculateOutstandingBalance(billId);
+                var wasPaid = bill.IsPaid;
+                var oldStatusId = bill.BillStatusId;
+                var outstandingBalance = bill.PatientPayAmount - bill.BillPayments.Sum(bp => bp.TotalPaid);
                 if (paymentAmount > outstandingBalance)
                     throw new InvalidOperationException("Payment amount exceeds outstanding balance");
 
                 var payment = new BillPayment
                 {
                     BillId = billId,
-                    PaymentId = await GetNextPaymentId(billId),
+                    PaymentId = NextPaymentId(bill),
                     TotalPaid = paymentAmount,
                     PaidAt = DateTime.UtcNow,
+                    PaymentMethodId = paymentMethodId,
+                    ReferenceNumber = referenceNumber ?? "",
                     BankAccountId = bankAccountId,
                     CreatedBy = createdBy,
                     CreatedAt = DateTime.UtcNow
                 };
 
-                _context.BillPayments.Add(payment);
-
-                // Update bill status
-                var newOutstandingBalance = outstandingBalance - paymentAmount;
-                if (newOutstandingBalance <= 0)
-                {
-                    bill.IsPaid = true;
-                    bill.BillStatusId = 4; // Paid
-                }
-                else
-                {
-                    bill.BillStatusId = 3; // Partial
-                }
-
+                bill.BillPayments.Add(payment);
+                ApplyPaymentStatus(bill);
                 bill.UpdatedBy = createdBy;
                 bill.UpdatedAt = DateTime.UtcNow;
 
@@ -308,7 +310,7 @@ namespace RoyaClinic.Website.Services
 
                 // Audit log: Bill status updated
                 await _auditService.LogEntityChange("Bill", bill.Id.ToString(), "Update",
-                    $"IsPaid: {bill.IsPaid}, StatusId: {bill.BillStatusId}",
+                    $"IsPaid: {wasPaid}, StatusId: {oldStatusId}",
                     $"IsPaid: {bill.IsPaid}, StatusId: {bill.BillStatusId}", "Bills");
 
                 _logger.LogInformation($"Payment of {paymentAmount} recorded for bill {billId}");
@@ -319,6 +321,90 @@ namespace RoyaClinic.Website.Services
                 _logger.LogError(ex, $"Error recording payment for bill {billId}");
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Refunds one payment in full by recording an equal negative payment.
+        /// A payment can be refunded once, within 30 days.
+        /// </summary>
+        public async Task<BillPayment> RefundPayment(long billId, int paymentId, string? reason, long createdBy)
+        {
+            // One snapshot for the checks and the next payment number (see RecordPayment).
+            var bill = await _context.Bills
+                .Include(b => b.BillPayments)
+                .FirstOrDefaultAsync(b => b.Id == billId)
+                ?? throw new ArgumentException("Bill not found");
+
+            var payment = bill.BillPayments.FirstOrDefault(bp => bp.PaymentId == paymentId)
+                ?? throw new ArgumentException("Payment not found");
+
+            if (payment.TotalPaid <= 0)
+                throw new InvalidOperationException("A refund cannot itself be refunded");
+
+            if ((DateTime.UtcNow - payment.PaidAt).TotalDays > RefundWindowDays)
+                throw new InvalidOperationException("The refund period has expired");
+
+            // The reference links a refund to the payment it reverses.
+            var reference = $"{RefundReferencePrefix}{paymentId}";
+            if (bill.BillPayments.Any(bp => bp.TotalPaid < 0 && bp.ReferenceNumber == reference))
+                throw new InvalidOperationException("This payment has already been refunded");
+
+            // Refunds recorded before references existed cannot be matched to a payment,
+            // so never let refunds add up to more than was paid.
+            if (bill.BillPayments.Sum(bp => bp.TotalPaid) < payment.TotalPaid)
+                throw new InvalidOperationException("The refund exceeds the amount still paid on this bill");
+
+            var refund = new BillPayment
+            {
+                BillId = billId,
+                PaymentId = NextPaymentId(bill),
+                TotalPaid = -payment.TotalPaid,
+                PaidAt = DateTime.UtcNow,
+                PaymentMethodId = payment.PaymentMethodId,
+                BankAccountId = payment.BankAccountId,
+                ReferenceNumber = reference,
+                CreatedBy = createdBy,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            bill.BillPayments.Add(refund);
+            ApplyPaymentStatus(bill);
+            bill.UpdatedBy = createdBy;
+            bill.UpdatedAt = DateTime.UtcNow;
+
+            // The refund and the new bill status are saved together or not at all.
+            await _context.SaveChangesAsync();
+
+            await _auditService.LogEntityChange("BillPayment", $"{refund.PaymentId}{refund.BillId}", "Refund",
+                null, $"Payment {paymentId} of {payment.TotalPaid} refunded for bill {billId}. Reason: {reason}", "BillPayments");
+
+            return refund;
+        }
+
+        private const int RefundWindowDays = 30;
+        private const string RefundReferencePrefix = "REFUND-";
+
+        private static int NextPaymentId(Bill bill) =>
+            bill.BillPayments.Select(bp => bp.PaymentId).DefaultIfEmpty(0).Max() + 1;
+
+        /// <summary>
+        /// Sets the paid flag and status from the payments on the bill.
+        /// </summary>
+        private static void ApplyPaymentStatus(Bill bill)
+        {
+            var totalPaid = bill.BillPayments.Sum(bp => bp.TotalPaid);
+            bill.IsPaid = bill.PatientPayAmount - totalPaid <= 0;
+
+            if (bill.IsPaid)
+                bill.BillStatusId = 4; // Paid
+            else if (totalPaid > 0)
+                bill.BillStatusId = 3; // Partial
+            else if (bill.BillPayments.Any(bp => bp.TotalPaid < 0))
+                bill.BillStatusId = 6; // Refunded
+            else if (bill.DueDate < DateTime.UtcNow)
+                bill.BillStatusId = 7; // Overdue
+            else
+                bill.BillStatusId = 1; // Pending
         }
 
         /// <summary>
@@ -345,18 +431,6 @@ namespace RoyaClinic.Website.Services
         }
 
         /// <summary>
-        /// Gets the next payment ID for a bill
-        /// </summary>
-        private async Task<int> GetNextPaymentId(long billId)
-        {
-            var maxPaymentId = await _context.BillPayments
-                .Where(bp => bp.BillId == billId)
-                .MaxAsync(bp => (int?)bp.PaymentId) ?? 0;
-
-            return maxPaymentId + 1;
-        }
-
-        /// <summary>
         /// Updates bill status based on payments
         /// </summary>
         public async Task UpdateBillStatus(long billId, long updatedBy)
@@ -370,32 +444,13 @@ namespace RoyaClinic.Website.Services
                 if (bill == null)
                     return;
 
-                var totalPaid = bill.BillPayments.Sum(bp => bp.TotalPaid);
-                var outstandingBalance = bill.PatientPayAmount - totalPaid;
+                var oldStatusId = bill.BillStatusId;
+                var wasPaid = bill.IsPaid;
+                ApplyPaymentStatus(bill);
+                var newStatusId = bill.BillStatusId;
 
-                int newStatusId;
-                if (outstandingBalance <= 0)
+                if (oldStatusId != newStatusId || wasPaid != bill.IsPaid)
                 {
-                    newStatusId = 4; // Paid
-                    bill.IsPaid = true;
-                }
-                else if (totalPaid > 0)
-                {
-                    newStatusId = 3; // Partial
-                }
-                else if (bill.DueDate < DateTime.UtcNow)
-                {
-                    newStatusId = 7; // Overdue
-                }
-                else
-                {
-                    newStatusId = 1; // Pending
-                }
-
-                if (bill.BillStatusId != newStatusId)
-                {
-                    var oldStatusId = bill.BillStatusId;
-                    bill.BillStatusId = newStatusId;
                     bill.UpdatedBy = updatedBy;
                     bill.UpdatedAt = DateTime.UtcNow;
                     await _context.SaveChangesAsync();

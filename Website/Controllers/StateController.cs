@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public class StateController : Controller
     {
         private readonly ClinicDataContext _context;

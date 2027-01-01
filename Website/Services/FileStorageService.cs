@@ -19,7 +19,6 @@ namespace RoyaClinic.Website.Services
 
         // Storage configuration
         private readonly string _storagePath;
-        private readonly string _baseUrl;
         private readonly long _maxFileSizeBytes;
         private readonly string[] _allowedExtensions;
 
@@ -32,14 +31,21 @@ namespace RoyaClinic.Website.Services
             _logger = logger;
             _context = context;
 
-            // Get configuration values with defaults
-            _storagePath = _configuration["FileStorage:LocalPath"] ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "documents");
-            _baseUrl = _configuration["FileStorage:BaseUrl"] ?? "/uploads/documents";
+            // Patient files live outside wwwroot so they can never be requested by URL.
+            // They are only served by PatientDocumentController, which checks permissions.
+            _storagePath = _configuration["FileStorage:LocalPath"] ?? Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "documents");
             _maxFileSizeBytes = long.Parse(_configuration["FileStorage:MaxFileSizeBytes"] ?? "10485760"); // 10MB default
             _allowedExtensions = (_configuration["FileStorage:AllowedExtensions"] ?? ".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt,.dcm,.avi,.mp4")
                 .Split(',')
                 .Select(ext => ext.Trim().ToLower())
                 .ToArray();
+
+            var webRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
+            if ((Path.GetFullPath(_storagePath) + Path.DirectorySeparatorChar)
+                .StartsWith(webRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("FileStorage:LocalPath must be outside wwwroot.");
+            }
 
             // Ensure storage directory exists
             EnsureStorageDirectoryExists();
@@ -82,15 +88,12 @@ namespace RoyaClinic.Website.Services
                     await file.CopyToAsync(stream);
                 }
 
-                // Create relative URL for web access
-                var relativeUrl = GetRelativeUrl(fileName);
-
                 var result = new FileUploadResult
                 {
                     Succeeded = true,
                     FileName = fileName,
                     OriginalFileName = file.FileName,
-                    FilePath = relativeUrl, // Store relative URL for web access
+                    FilePath = fileName, // Storage key, not a URL
                     PhysicalPath = filePath, // Store physical path for file operations
                     FileSize = file.Length,
                     MimeType = GetMimeType(file.FileName),
@@ -132,16 +135,6 @@ namespace RoyaClinic.Website.Services
                 _logger.LogError(ex, "Error deleting file {FileName}: {Message}", fileName, ex.Message);
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Generates a secure download URL for a file
-        /// </summary>
-        public string GenerateSecureDownloadUrl(string fileName, int? patientId = null, TimeSpan? expiration = null)
-        {
-            // For now, return the direct URL
-            // In production, you might want to generate signed URLs or temporary access tokens
-            return GetRelativeUrl(fileName);
         }
 
         /// <summary>
@@ -249,14 +242,6 @@ namespace RoyaClinic.Website.Services
         }
 
         /// <summary>
-        /// Gets the relative URL for web access
-        /// </summary>
-        private string GetRelativeUrl(string fileName)
-        {
-            return $"{_baseUrl}/{fileName}";
-        }
-
-        /// <summary>
         /// Gets MIME type from file extension
         /// </summary>
         private string GetMimeType(string fileName)
@@ -345,7 +330,7 @@ namespace RoyaClinic.Website.Services
         public bool Succeeded { get; set; }
         public string? FileName { get; set; }
         public string? OriginalFileName { get; set; }
-        public string? FilePath { get; set; } // Relative URL
+        public string? FilePath { get; set; } // Storage key
         public string? PhysicalPath { get; set; } // Physical path
         public long FileSize { get; set; }
         public string? MimeType { get; set; }

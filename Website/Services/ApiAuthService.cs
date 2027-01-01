@@ -14,15 +14,18 @@ namespace RoyaClinic.Website.Services
         private readonly UserManager<AspNetUser> _userManager;
         private readonly SignInManager<AspNetUser> _signInManager;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<ApiAuthService> _logger;
 
         public ApiAuthService(
             UserManager<AspNetUser> userManager,
             SignInManager<AspNetUser> signInManager,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            ILogger<ApiAuthService> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
+            _logger = logger;
         }
 
         public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
@@ -39,7 +42,7 @@ namespace RoyaClinic.Website.Services
                     return response;
                 }
 
-                var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+                var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, lockoutOnFailure: true);
                 if (!result.Succeeded)
                 {
                     response.Success = false;
@@ -68,11 +71,15 @@ namespace RoyaClinic.Website.Services
             catch (Exception ex)
             {
                 response.Success = false;
-                response.Message = $"Login failed: {ex.Message}";
+                response.Message = "Login failed. Please try again.";
+                _logger.LogError(ex, "API login failed unexpectedly");
             }
 
             return response;
         }
+
+        private string GetSigningKey() => _configuration["Jwt:Key"]
+            ?? throw new InvalidOperationException("Jwt:Key is not configured.");
 
         private async Task<string> GenerateJwtToken(AspNetUser user)
         {
@@ -91,7 +98,7 @@ namespace RoyaClinic.Website.Services
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
-                _configuration["Jwt:Key"] ?? "YourSuperSecretKeyHere12345678901234567890"));
+                GetSigningKey()));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
@@ -113,7 +120,7 @@ namespace RoyaClinic.Website.Services
                     return false;
 
                 var tokenHandler = new JwtSecurityTokenHandler();
-                var key = Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "YourSuperSecretKeyHere12345678901234567890");
+                var key = Encoding.UTF8.GetBytes(GetSigningKey());
 
                 tokenHandler.ValidateToken(token, new TokenValidationParameters
                 {

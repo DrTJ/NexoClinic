@@ -216,21 +216,6 @@ public class FileStorageServiceTests : IDisposable
 
     #endregion
 
-    #region GenerateSecureDownloadUrl Tests
-
-    [Fact]
-    public void GenerateSecureDownloadUrl_ReturnsUrl()
-    {
-        // Act
-        var result = _service.GenerateSecureDownloadUrl("test.pdf");
-
-        // Assert
-        result.Should().NotBeNullOrEmpty();
-        result.Should().Contain("test.pdf");
-    }
-
-    #endregion
-
     #region Helper Methods
 
     private IFormFile CreateMockFormFile(string fileName, string contentType, long length)

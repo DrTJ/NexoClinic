@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
@@ -95,7 +96,7 @@ namespace RoyaClinic.Website.Controllers
 
                 if (ModelState.IsValid)
                 {
-                    var currentUserId = 1; // TODO: Get from authentication context
+                    var currentUserId = GetCurrentUserId();
                     var payment = await _billingService.RecordPayment(billId, paymentAmount, paymentMethodId, bankAccountId, currentUserId);
 
                     if (payment != null)
@@ -251,44 +252,17 @@ namespace RoyaClinic.Website.Controllers
         {
             try
             {
-                var payment = await _context.BillPayments
-                    .Include(bp => bp.Bill)
-                    .FirstOrDefaultAsync(bp => bp.BillId == paymentId && bp.PaymentId == sequenceId);
+                var refund = await _billingService.RefundPayment(paymentId, sequenceId, refundReason, GetCurrentUserId());
 
-                if (payment == null)
-                {
-                    TempData["ErrorMessage"] = "پرداخت یافت نشد";
-                    return RedirectToAction("Index", "Bill");
-                }
-
-                // Check if bill is already fully refunded or if this is a duplicate
-                var originalBill = payment.Bill;
-                if (originalBill.IsPaid && originalBill.BillPayments.Where(bp => bp.PaymentId > payment.PaymentId).Any(bp => bp.TotalPaid < 0))
-                {
-                    TempData["ErrorMessage"] = "این پرداخت قبلاً بازپرداخت شده است";
-                    return RedirectToAction("Details", new { paymentId = paymentId, sequenceId = sequenceId });
-                }
-
-                // Create refund payment record (negative amount)
-                var refundPayment = new BillPayment
-                {
-                    BillId = payment.BillId,
-                    PaymentId = await GetNextPaymentId(payment.BillId),
-                    TotalPaid = -payment.TotalPaid, // Negative amount for refund
-                    PaidAt = DateTime.UtcNow,
-                    CreatedBy = 1, // TODO: Get from authentication context
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _context.BillPayments.Add(refundPayment);
-
-                // Update bill status
-                await _billingService.UpdateBillStatus(payment.BillId, 1); // TODO: Get current user
-
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {payment.TotalPaid:C} با موفقیت ثبت شد";
+                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {-refund.TotalPaid:C} با موفقیت ثبت شد";
                 return RedirectToAction("History", new { billId = paymentId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Already refunded, past the refund period, or more than was paid.
+                _logger.LogWarning(ex, "Refund rejected for payment {BillId}/{PaymentId}", paymentId, sequenceId);
+                TempData["ErrorMessage"] = "این پرداخت قابل بازپرداخت نیست: قبلاً بازپرداخت شده یا مهلت آن گذشته است";
+                return RedirectToAction("Details", new { paymentId = paymentId, sequenceId = sequenceId });
             }
             catch (Exception ex)
             {
@@ -390,13 +364,8 @@ namespace RoyaClinic.Website.Controllers
             }
         }
 
-        private async Task<int> GetNextPaymentId(long billId)
-        {
-            var maxPaymentId = await _context.BillPayments
-                .Where(bp => bp.BillId == billId)
-                .MaxAsync(bp => (int?)bp.PaymentId) ?? 0;
-
-            return maxPaymentId + 1;
-        }
+        private long GetCurrentUserId() =>
+            long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("The signed-in user has no ID."));
     }
 }
