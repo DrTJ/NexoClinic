@@ -8,6 +8,7 @@ namespace RoyaClinic.DAL.Models;
 
 [PrimaryKey("BillId", "PaymentId")]
 [Table("BillPayments", Schema = "dbo")]
+[Index("PaymentMethodId", Name = "IX_BillPayments_PaymentMethodId")]
 public partial class BillPayment
 {
     [Key]
@@ -33,6 +34,11 @@ public partial class BillPayment
 
     public long? UpdatedBy { get; set; }
 
+    public int? PaymentMethodId { get; set; }
+
+    [StringLength(50)]
+    public string ReferenceNumber { get; set; } = null!;
+
     [ForeignKey("BankAccountId")]
     [InverseProperty("BillPayments")]
     public virtual BankAccount? BankAccount { get; set; }
@@ -40,4 +46,8 @@ public partial class BillPayment
     [ForeignKey("BillId")]
     [InverseProperty("BillPayments")]
     public virtual Bill Bill { get; set; } = null!;
+
+    [ForeignKey("PaymentMethodId")]
+    [InverseProperty("BillPayments")]
+    public virtual PaymentMethod? PaymentMethod { get; set; }
 }

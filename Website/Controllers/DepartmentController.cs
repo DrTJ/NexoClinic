@@ -32,7 +32,7 @@ namespace RoyaClinic.Website.Controllers
 
             var department = await _context.Departments
                 .Include(d => d.ClinicBranch)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.DepartmentId == id);
             if (department == null)
             {
                 return NotFound();
@@ -51,11 +51,12 @@ namespace RoyaClinic.Website.Controllers
         // POST: Department/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,ClinicBranchId,DepartmentTitle,CreatedBy")] Department department)
+        public async Task<IActionResult> Create([Bind("ClinicBranchId,DepartmentTitle")] Department department)
         {
             if (ModelState.IsValid)
             {
                 department.CreatedAt = DateTime.UtcNow;
+                department.CreatedBy = 1; // User.Identity.Name;
                 _context.Add(department);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -86,7 +87,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,ClinicBranchId,DepartmentTitle,CreatedBy")] Department department)
         {
-            if (id != department.Id)
+            if (id != department.DepartmentId)
             {
                 return NotFound();
             }
@@ -101,7 +102,7 @@ namespace RoyaClinic.Website.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!DepartmentExists(department.Id))
+                    if (!DepartmentExists(department.DepartmentId))
                     {
                         return NotFound();
                     }
@@ -144,9 +145,9 @@ namespace RoyaClinic.Website.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool DepartmentExists(int id)
+        private bool DepartmentExists(long id)
         {
-            return _context.Departments.Any(e => e.Id == id);
+            return _context.Departments.Any(e => e.DepartmentId == id);
         }
     }
 }

@@ -1,0 +1,406 @@
+@{
+    ViewData["Title"] = "سابقه پزشکی بیمار";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var patient = ViewData["Patient"] as RoyaClinic.DAL.Models.Patient;
+    var timeline = ViewData["Timeline"] as List<RoyaClinic.Website.Services.TimelineEvent>;
+    var frequencyStats = ViewData["FrequencyStats"] as RoyaClinic.Website.Services.VisitFrequencyStats;
+    var treatmentProgress = ViewData["TreatmentProgress"] as RoyaClinic.Website.Services.TreatmentProgress;
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">سابقه پزشکی بیمار</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">بیماران</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", new { id = patient?.PatientId })">جزئیات</a></li>
+                    <li class="breadcrumb-item active">سابقه پزشکی</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <!-- Patient Info Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات بیمار</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Details", new { id = patient?.PatientId })" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> بازگشت به جزئیات
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>نام بیمار:</strong> @patient?.FirstName @patient?.LastName</p>
+                                <p><strong>کد بیمار:</strong> @patient?.PatientCode</p>
+                                <p><strong>کد ملی:</strong> @patient?.NationalCode</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>تاریخ اولین مراجعه:</strong> @patient?.FirstVisitDate.ToString("yyyy-MM-dd")</p>
+                                <p><strong>تاریخ تولد:</strong> @patient?.DateOfBirth.ToString("yyyy-MM-dd")</p>
+                                <p><strong>سن:</strong> @(DateTime.Now.Year - patient?.DateOfBirth.Year) سال</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mt-4">
+                    <div class="col-lg-3 col-6">
+                        <div class="small-box bg-info">
+                            <div class="inner">
+                                <h3>@frequencyStats?.TotalVisits</h3>
+                                <p>کل مراجعات</p>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="small-box bg-success">
+                            <div class="inner">
+                                <h3>@treatmentProgress?.CurrentMedications</h3>
+                                <p>داروهای فعلی</p>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="small-box bg-warning">
+                            <div class="inner">
+                                <h3>@treatmentProgress?.ActiveAllergies</h3>
+                                <p>آلرژی‌های فعال</p>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-allergies"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="small-box bg-danger">
+                            <div class="inner">
+                                <h3>@treatmentProgress?.ChronicConditions.Count</h3>
+                                <p>بیماری‌های مزمن</p>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical History Tabs -->
+                <div class="card mt-4">
+                    <div class="card-header p-2">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#timeline" data-toggle="tab">
+                                    <i class="fas fa-history"></i> تایم‌لاین پزشکی
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#allergies" data-toggle="tab">
+                                    <i class="fas fa-allergies"></i> آلرژی‌ها
+                                    @if (ViewData["AllergyCount"] != null)
+                                    {
+                                        <span class="badge badge-danger">@ViewData["AllergyCount"]</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#medications" data-toggle="tab">
+                                    <i class="fas fa-pills"></i> داروها
+                                    @if (ViewData["MedicationCount"] != null)
+                                    {
+                                        <span class="badge badge-success">@ViewData["MedicationCount"]</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#family-history" data-toggle="tab">
+                                    <i class="fas fa-users"></i> سابقه خانوادگی
+                                    @if (ViewData["FamilyHistoryCount"] != null)
+                                    {
+                                        <span class="badge badge-info">@ViewData["FamilyHistoryCount"]</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#statistics" data-toggle="tab">
+                                    <i class="fas fa-chart-bar"></i> آمار و تحلیل
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <!-- Timeline Tab -->
+                            <div class="tab-pane active" id="timeline">
+                                @if (timeline != null && timeline.Any())
+                                {
+                                    <div class="timeline timeline-inverse">
+                                        @foreach (var item in timeline.Take(50)) // Limit to last 50 events
+                                        {
+                                            <div class="time-label">
+                                                <span class="@($"bg-{GetSeverityClass(item.Severity)}")">
+                                                    @item.EventDate.ToString("yyyy-MM-dd")
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <i class="@GetEventIcon(item.EventType) bg-@GetSeverityClass(item.Severity)"></i>
+                                                <div class="timeline-item">
+                                                    <span class="time">
+                                                        <i class="fas fa-clock"></i>
+                                                        @item.EventDate.ToString("HH:mm")
+                                                    </span>
+                                                    <h3 class="timeline-header">
+                                                        <strong>@item.Title</strong>
+                                                        <span class="badge badge-@GetSeverityClass(item.Severity)">@item.EventType</span>
+                                                    </h3>
+                                                    <div class="timeline-body">
+                                                        @if (!string.IsNullOrEmpty(item.Description))
+                                                        {
+                                                            @item.Description.Replace("\n", "<br/>")
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        <div>
+                                            <i class="fas fa-clock bg-gray"></i>
+                                        </div>
+                                    </div>
+
+                                    @if (timeline.Count > 50)
+                                    {
+                                        <div class="text-center mt-3">
+                                            <small class="text-muted">نمایش ۵۰ رویداد اخیر از @timeline.Count رویداد کل</small>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                        <h4 class="text-muted">سابقه پزشکی یافت نشد</h4>
+                                        <p class="text-muted">هیچ رویداد پزشکی برای این بیمار ثبت نشده است.</p>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Allergies Tab -->
+                            <div class="tab-pane" id="allergies">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>آلرژی‌های بیمار</h5>
+                                    <a href="@Url.Action("CreateAllergy", new { id = patient?.PatientId })" class="btn btn-success btn-sm">
+                                        <i class="fas fa-plus"></i> افزودن آلرژی
+                                    </a>
+                                </div>
+                                <div id="allergies-content">
+                                    @await Html.PartialAsync("_AllergiesPartial", ViewData["Allergies"])
+                                </div>
+                            </div>
+
+                            <!-- Medications Tab -->
+                            <div class="tab-pane" id="medications">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>داروهای بیمار</h5>
+                                    <a href="@Url.Action("CreateMedication", new { id = patient?.PatientId })" class="btn btn-success btn-sm">
+                                        <i class="fas fa-plus"></i> افزودن دارو
+                                    </a>
+                                </div>
+                                <div id="medications-content">
+                                    @await Html.PartialAsync("_MedicationsPartial", ViewData["Medications"])
+                                </div>
+                            </div>
+
+                            <!-- Family History Tab -->
+                            <div class="tab-pane" id="family-history">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>سابقه خانوادگی</h5>
+                                    <a href="@Url.Action("CreateFamilyHistory", new { id = patient?.PatientId })" class="btn btn-success btn-sm">
+                                        <i class="fas fa-plus"></i> افزودن سابقه خانوادگی
+                                    </a>
+                                </div>
+                                <div id="family-history-content">
+                                    @await Html.PartialAsync("_FamilyHistoryPartial", ViewData["FamilyHistory"])
+                                </div>
+                            </div>
+
+                            <!-- Statistics Tab -->
+                            <div class="tab-pane" id="statistics">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5>آمار مراجعات</h5>
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <td><strong>کل مراجعات:</strong></td>
+                                                <td>@frequencyStats?.TotalVisits</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>میانگین مراجعات در ماه:</strong></td>
+                                                <td>@frequencyStats?.AverageVisitsPerMonth.ToString("0.0")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>میانگین مراجعات در سال:</strong></td>
+                                                <td>@frequencyStats?.AverageVisitsPerYear.ToString("0.0")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>الگوی مراجعات:</strong></td>
+                                                <td>@frequencyStats?.VisitPattern</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>آخرین مراجعه:</strong></td>
+                                                <td>@(frequencyStats?.LastVisitDate?.ToString("yyyy-MM-dd") ?? "ثبت نشده")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>مراجعه بعدی پیش‌بینی شده:</strong></td>
+                                                <td>@(frequencyStats?.NextExpectedVisit?.ToString("yyyy-MM-dd") ?? "قابل پیش‌بینی نیست")</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>پیشرفت درمان</h5>
+                                        <table class="table table-bordered">
+                                            <tr>
+                                                <td><strong>مدت درمان (روز):</strong></td>
+                                                <td>@treatmentProgress?.TreatmentDurationDays.ToString("0")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>داروهای فعلی:</strong></td>
+                                                <td>@treatmentProgress?.CurrentMedications</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>آلرژی‌های فعال:</strong></td>
+                                                <td>@treatmentProgress?.ActiveAllergies</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>آخرین مراجعه:</strong></td>
+                                                <td>@(treatmentProgress?.LastVisitDate?.ToString("yyyy-MM-dd") ?? "ثبت نشده")</td>
+                                            </tr>
+                                        </table>
+
+                                        @if (treatmentProgress?.ChronicConditions != null && treatmentProgress.ChronicConditions.Any())
+                                        {
+                                            <h6 class="mt-3">بیماری‌های مزمن شناسایی شده:</h6>
+                                            <ul class="list-group">
+                                                @foreach (var condition in treatmentProgress.ChronicConditions)
+                                                {
+                                                    <li class="list-group-item">@condition</li>
+                                                }
+                                            </ul>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (treatmentProgress?.ServiceTreatments != null && treatmentProgress.ServiceTreatments.Any())
+                                {
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <h5>خدمات درمانی دریافت شده</h5>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>خدمت</th>
+                                                            <th>تعداد مراجعات</th>
+                                                            <th>اولین مراجعه</th>
+                                                            <th>آخرین مراجعه</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var service in treatmentProgress.ServiceTreatments)
+                                                        {
+                                                            <tr>
+                                                                <td>@service.ServiceName</td>
+                                                                <td>@service.VisitCount</td>
+                                                                <td>@service.FirstVisitDate.ToString("yyyy-MM-dd")</td>
+                                                                <td>@service.LastVisitDate.ToString("yyyy-MM-dd")</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@{
+    string GetSeverityClass(string severity) =>
+        severity switch
+        {
+            "Success" => "success",
+            "Info" => "info",
+            "Warning" => "warning",
+            "Danger" => "danger",
+            "Secondary" => "secondary",
+            _ => "primary"
+        };
+
+    string GetEventIcon(string eventType) =>
+        eventType switch
+        {
+            "Appointment" => "fas fa-calendar-check",
+            "Medication" => "fas fa-pills",
+            "Allergy" => "fas fa-allergies",
+            "Family History" => "fas fa-users",
+            _ => "fas fa-circle"
+        };
+}
+
+<script>
+    $(document).ready(function() {
+        // Load tab content dynamically when clicked
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href");
+
+            if (target === '#allergies' && !$('#allergies-content').hasClass('loaded')) {
+                loadAllergies();
+            } else if (target === '#medications' && !$('#medications-content').hasClass('loaded')) {
+                loadMedications();
+            } else if (target === '#family-history' && !$('#family-history-content').hasClass('loaded')) {
+                loadFamilyHistory();
+            }
+        });
+
+        function loadAllergies() {
+            $.get('@Url.Action("Allergies", new { id = patient?.PatientId })', function(data) {
+                $('#allergies-content').html(data).addClass('loaded');
+            });
+        }
+
+        function loadMedications() {
+            $.get('@Url.Action("Medications", new { id = patient?.PatientId })', function(data) {
+                $('#medications-content').html(data).addClass('loaded');
+            });
+        }
+
+        function loadFamilyHistory() {
+            $.get('@Url.Action("FamilyHistory", new { id = patient?.PatientId })', function(data) {
+                $('#family-history-content').html(data).addClass('loaded');
+            });
+        }
+    });
+</script>

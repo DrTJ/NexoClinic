@@ -1,0 +1,132 @@
+@model IEnumerable<System.Security.Claims.Claim>
+
+@{
+    ViewData["Title"] = "مدیریت کلایم‌های کاربر";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var userId = ViewBag.UserId as string;
+    var userName = ViewBag.UserName as string;
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"] - @userName</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "RoleManagement")">مدیریت نقش‌ها</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", "RoleManagement", new { id = userId })">جزئیات کاربر</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">کلایم‌های کاربر</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#addClaimModal">
+                        <i class="fas fa-plus"></i> افزودن کلایم
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نوع کلایم</th>
+                                    <th>مقدار کلایم</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model)
+                                {
+                                    <tr>
+                                        <td>@claim.Type</td>
+                                        <td>@claim.Value</td>
+                                        <td>
+                                            <form asp-action="RemoveClaim" asp-route-userId="@userId" method="post" style="display: inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="claimType" value="@claim.Type" />
+                                                <input type="hidden" name="claimValue" value="@claim.Value" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('آیا مطمئن هستید که می‌خواهید این کلایم را حذف کنید؟')">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">هیچ کلایمی برای این کاربر یافت نشد.</p>
+                }
+            </div>
+            <div class="card-footer">
+                <a asp-action="Details" asp-route-id="@userId" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> بازگشت به جزئیات کاربر
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Claim Modal -->
+<div class="modal fade" id="addClaimModal" tabindex="-1" role="dialog" aria-labelledby="addClaimModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-action="AddClaim" asp-route-userId="@userId" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addClaimModalLabel">افزودن کلایم جدید</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="claimType">نوع کلایم</label>
+                        <input type="text" class="form-control" id="claimType" name="claimType" required>
+                        <small class="form-text text-muted">
+                            مثال: PatientManagement, AppointmentManagement, etc.
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="claimValue">مقدار کلایم</label>
+                        <input type="text" class="form-control" id="claimValue" name="claimValue" required>
+                        <small class="form-text text-muted">
+                            مقدار کلایم (معمولاً true یا یک مقدار خاص)
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">لغو</button>
+                    <button type="submit" class="btn btn-primary">افزودن کلایم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#addClaimModal').on('shown.bs.modal', function () {
+                $('#claimType').focus();
+            });
+        });
+    </script>
+}

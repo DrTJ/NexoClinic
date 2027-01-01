@@ -1,0 +1,329 @@
+@model RoyaClinic.Website.Models.AuditLogIndexViewModel
+@{
+    ViewData["Title"] = "لاگ حسابرسی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a asp-action="Dashboard" asp-controller="Home">داشبورد</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.Statistics.TotalLogs.ToString("N0")</h3>
+                        <p>کل تغییرات</p>
+                        <div class="text-xs">
+                            <span class="text-muted">در @Model.Statistics.PeriodDays روز گذشته</span>
+                        </div>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.Statistics.CreateCount</h3>
+                        <p>ایجاد رکورد</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.Statistics.UpdateCount</h3>
+                        <p>ویرایش رکورد</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>@Model.Statistics.DeleteCount</h3>
+                        <p>حذف رکورد</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-trash"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-filter mr-1"></i>
+                    فیلترها
+                </h3>
+                <div class="card-tools">
+                    <a asp-action="Export" asp-route-format="excel" class="btn btn-success btn-sm">
+                        <i class="fas fa-download mr-1"></i>
+                        خروجی Excel
+                    </a>
+                    <a asp-action="Export" asp-route-format="csv" class="btn btn-info btn-sm">
+                        <i class="fas fa-download mr-1"></i>
+                        خروجی CSV
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="form-inline">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="entityType">نوع موجودیت:</label>
+                                <input type="text" id="entityType" name="entityType" value="@Model.EntityType" class="form-control form-control-sm" placeholder="مثال: Patient">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="entityId">شناسه موجودیت:</label>
+                                <input type="text" id="entityId" name="entityId" value="@Model.EntityId" class="form-control form-control-sm" placeholder="مثال: 123">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="action">نوع عملیات:</label>
+                                <select id="action" name="action" class="form-control form-control-sm" asp-for="Action">
+                                    <option value="">همه</option>
+                                    <option value="Create">ایجاد</option>
+                                    <option value="Update">ویرایش</option>
+                                    <option value="Delete">حذف</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="userId">شناسه کاربر:</label>
+                                <input type="text" id="userId" name="userId" value="@Model.UserId" class="form-control form-control-sm" placeholder="شناسه کاربر">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="startDate">از تاریخ:</label>
+                                <input type="date" id="startDate" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="endDate">تا تاریخ:</label>
+                                <input type="date" id="endDate" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="pageSize">تعداد در صفحه:</label>
+                                <select id="pageSize" name="pageSize" class="form-control form-control-sm" asp-for="PageSize">
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary btn-sm mr-2">
+                                <i class="fas fa-search mr-1"></i>
+                                جستجو
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-times mr-1"></i>
+                                پاک کردن
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Audit Logs Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-list mr-1"></i>
+                    لاگ‌های حسابرسی (@Model.TotalCount.ToString("N0") رکورد)
+                </h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+                @if (Model.AuditLogs.Any())
+                {
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>زمان</th>
+                                <th>کاربر</th>
+                                <th>نوع عملیات</th>
+                                <th>موجودیت</th>
+                                <th>شناسه</th>
+                                <th>جدول</th>
+                                <th>اقدامات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.AuditLogs)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-light">
+                                            @log.Timestamp.ToString("yyyy/MM/dd HH:mm:ss")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.UserName))
+                                        {
+                                            <strong>@log.UserName</strong>
+                                        }
+                                        else if (log.UserId.HasValue)
+                                        {
+                                            <code>@log.UserId.Value</code>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">سیستم</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            var actionClass = log.Action switch
+                                            {
+                                                "Create" => "badge-success",
+                                                "Update" => "badge-warning",
+                                                "Delete" => "badge-danger",
+                                                _ => "badge-secondary"
+                                            };
+                                            var actionText = log.Action switch
+                                            {
+                                                "Create" => "ایجاد",
+                                                "Update" => "ویرایش",
+                                                "Delete" => "حذف",
+                                                _ => log.Action
+                                            };
+                                        }
+                                        <span class="badge @actionClass">@actionText</span>
+                                    </td>
+                                    <td>@log.EntityType</td>
+                                    <td><code>@log.EntityId</code></td>
+                                    <td>@log.TableName</td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                            جزئیات
+                                        </a>
+                                        @if (!string.IsNullOrEmpty(log.EntityType) && !string.IsNullOrEmpty(log.EntityId))
+                                        {
+                                            <a asp-action="EntityTrail" asp-route-entityType="@log.EntityType" asp-route-entityId="@log.EntityId" class="btn btn-secondary btn-sm">
+                                                <i class="fas fa-history"></i>
+                                                تاریخچه
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center m-3">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        هیچ لاگ حسابرسی‌ای یافت نشد.
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <div class="card-footer">
+                    <nav aria-label="Audit log pagination">
+                        <ul class="pagination pagination-sm m-0 float-left">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-entityType="@Model.EntityType"
+                                       asp-route-entityId="@Model.EntityId"
+                                       asp-route-userId="@Model.UserId"
+                                       asp-route-action="@Model.Action"
+                                       asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+                                       asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+                                       asp-route-page="@Model.PreviousPage"
+                                       asp-route-pageSize="@Model.PageSize">
+                                        قبلی
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">قبلی</span>
+                                </li>
+                            }
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    صفحه @Model.CurrentPage از @Model.TotalPages
+                                    <span class="sr-only">(current)</span>
+                                </span>
+                            </li>
+
+                            @if (Model.HasNextPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-entityType="@Model.EntityType"
+                                       asp-route-entityId="@Model.EntityId"
+                                       asp-route-userId="@Model.UserId"
+                                       asp-route-action="@Model.Action"
+                                       asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+                                       asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+                                       asp-route-page="@Model.NextPage"
+                                       asp-route-pageSize="@Model.PageSize">
+                                        بعدی
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">بعدی</span>
+                                </li>
+                            }
+                        </ul>
+                        <div class="float-right">
+                            <small class="text-muted">
+                                نمایش @(Model.AuditLogs.Count) از @Model.TotalCount.ToString("N0") رکورد
+                            </small>
+                        </div>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</section>

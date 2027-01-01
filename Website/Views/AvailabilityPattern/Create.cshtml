@@ -1,0 +1,100 @@
+@model RoyaClinic.DAL.Models.AvailabilityPattern
+@{
+	ViewData["Title"] = "ایجاد الگوی دسترسی";
+	Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-sm-6">
+				<h1 class="m-0">ایجاد الگوی دسترسی</h1>
+			</div>
+			<div class="col-sm-6">
+				<ol class="breadcrumb float-sm-left">
+					<li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+					<li class="breadcrumb-item"><a href="@Url.Action("Index")">الگوهای دسترسی</a></li>
+					<li class="breadcrumb-item active">ایجاد</li>
+				</ol>
+			</div>
+		</div>
+	</div>
+</div>
+
+<section class="content">
+	<div class="container-fluid">
+		
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">افزودن الگوی جدید</h3>
+					</div>
+					<form asp-action="Create">
+						<div class="card-body">
+							<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+							<div class="form-group">
+								<label for="DayOfWeek" class="control-label">روز هفته</label>
+								<select asp-for="DayOfWeek" class="form-control">
+									<option value="">انتخاب روز</option>
+									<option value="1">دوشنبه</option>
+									<option value="2">سه‌شنبه</option>
+									<option value="3">چهارشنبه</option>
+									<option value="4">پنجشنبه</option>
+									<option value="5">جمعه</option>
+									<option value="6">شنبه</option>
+									<option value="7">یکشنبه</option>
+								</select>
+								<span asp-validation-for="DayOfWeek" class="text-danger"></span>
+							</div>
+
+							<div class="form-row">
+								<div class="form-group col-md-6">
+									<label for="StartTime" class="control-label">ساعت شروع</label>
+									<input asp-for="StartTime" type="time" class="form-control" />
+									<span asp-validation-for="StartTime" class="text-danger"></span>
+								</div>
+								<div class="form-group col-md-6">
+									<label for="EndTime" class="control-label">ساعت پایان</label>
+									<input asp-for="EndTime" type="time" class="form-control" />
+									<span asp-validation-for="EndTime" class="text-danger"></span>
+								</div>
+							</div>
+
+							<div class="form-row">
+								<div class="form-group col-md-6">
+									<label for="StartDate" class="control-label">تاریخ شروع</label>
+									<input asp-for="StartDate" type="date" class="form-control" />
+									<span asp-validation-for="StartDate" class="text-danger"></span>
+								</div>
+								<div class="form-group col-md-6">
+									<label for="EndDate" class="control-label">تاریخ پایان</label>
+									<input asp-for="EndDate" type="date" class="form-control" />
+									<span asp-validation-for="EndDate" class="text-danger"></span>
+								</div>
+							</div>
+
+							<div class="form-group form-check">
+								<input class="form-check-input" asp-for="IsActive" />
+								<label class="form-check-label" for="IsActive">فعال</label>
+							</div>
+
+							<input asp-for="CreatedBy" type="hidden" value="1" />
+						</div>
+						<div class="card-footer">
+							<button type="submit" class="btn btn-primary">
+								<i class="fas fa-save"></i> ایجاد
+							</button>
+							<a href="@Url.Action("Index")" class="btn btn-secondary">
+								<i class="fas fa-arrow-left"></i> لغو
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+

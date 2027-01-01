@@ -1,0 +1,189 @@
+@model RoyaClinic.DAL.Models.ComplementaryInsurance
+@{
+    ViewData["Title"] = "جزئیات بیمه تکمیلی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات بیمه تکمیلی</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">بیمه‌های تکمیلی</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات بیمه تکمیلی</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.ComplementaryInsuranceId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">نام بیمه</label>
+                                    <p class="form-control-plaintext">@Model.InsuranceName</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">شناسه بیمه</label>
+                                    <p class="form-control-plaintext">@Model.ComplementaryInsuranceId</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">کد بیمه</label>
+                                    <p class="form-control-plaintext">@(Model.InsuranceCode ?? "-")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">وضعیت</label>
+                                    <p class="form-control-plaintext">
+                                        @if (Model.IsActive)
+                                        {
+                                            <span class="badge badge-success">فعال</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">غیرفعال</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">شماره تماس</label>
+                                    <p class="form-control-plaintext">@(Model.ContactPhone ?? "-")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">ایمیل</label>
+                                    <p class="form-control-plaintext">
+                                        @if (!string.IsNullOrEmpty(Model.ContactEmail))
+                                        {
+                                            <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">آدرس</label>
+                                    <p class="form-control-plaintext">@(Model.Address ?? "-")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">وب‌سایت</label>
+                                    <p class="form-control-plaintext">
+                                        @if (!string.IsNullOrEmpty(Model.Website))
+                                        {
+                                            <a href="@Model.Website" target="_blank">@Model.Website</a>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label class="control-label font-weight-bold">یادداشت‌ها</label>
+                                        <p class="form-control-plaintext">@Model.Notes</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        
+                        <hr />
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">تاریخ ایجاد</label>
+                                    <p class="form-control-plaintext">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">آخرین بروزرسانی</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("yyyy/MM/dd HH:mm") ?? "هرگز")</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">ایجاد شده توسط</label>
+                                    <p class="form-control-plaintext">@Model.CreatedBy</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">بروزرسانی شده توسط</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedBy?.ToString() ?? "نامشخص")</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        @if (Model.Patients != null && Model.Patients.Any())
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label class="control-label font-weight-bold">بیماران مرتبط</label>
+                                        <p class="form-control-plaintext">@Model.Patients.Count() بیمار با این بیمه تکمیلی</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

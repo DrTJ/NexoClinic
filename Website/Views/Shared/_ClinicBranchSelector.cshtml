@@ -1,0 +1,51 @@
+@using RoyaClinic.Website.Services
+@inject ClinicBranchService ClinicBranchService
+
+@{
+    var currentBranch = await ClinicBranchService.GetCurrentClinicBranch();
+    var accessibleBranches = await ClinicBranchService.GetUserAccessibleClinicBranches();
+}
+
+@if (accessibleBranches.Count > 1)
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="clinicBranchDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-building"></i>
+            @if (currentBranch != null)
+            {
+                <span>@currentBranch.BranchTitle</span>
+            }
+            else
+            {
+                <span>Select Branch</span>
+            }
+        </a>
+        <div class="dropdown-menu" aria-labelledby="clinicBranchDropdown">
+            @foreach (var branch in accessibleBranches)
+            {
+                <a class="dropdown-item @(currentBranch?.ClinicBranchId == branch.ClinicBranchId ? "active" : "")"
+                   href="@Url.Action("SwitchBranch", "ClinicBranch", new { branchId = branch.ClinicBranchId })">
+                    <i class="fas fa-building mr-2"></i>
+                    @branch.BranchTitle
+                    @if (!string.IsNullOrEmpty(branch.Address))
+                    {
+                        <br><small class="text-muted">@branch.Address</small>
+                    }
+                </a>
+            }
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="@Url.Action("Index", "ClinicBranch")">
+                <i class="fas fa-cog mr-2"></i> Manage Branches
+            </a>
+        </div>
+    </li>
+}
+else if (accessibleBranches.Count == 1)
+{
+    <li class="nav-item">
+        <span class="nav-link">
+            <i class="fas fa-building"></i>
+            <span>@accessibleBranches[0].BranchTitle</span>
+        </span>
+    </li>
+}

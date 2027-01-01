@@ -41,8 +41,4 @@ public partial class EmployeePosition
     [ForeignKey("EmployeeId")]
     [InverseProperty("EmployeePositions")]
     public virtual Employee Employee { get; set; } = null!;
-
-    [ForeignKey("PositionId")]
-    [InverseProperty("EmployeePositions")]
-    public virtual Position Position { get; set; } = null!;
 }

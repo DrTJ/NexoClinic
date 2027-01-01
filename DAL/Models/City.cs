@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace RoyaClinic.DAL.Models;
 
 [Table("Cities", Schema = "dbo")]
+[Index("CityName", Name = "IX_Cities_CityName")]
+[Index("StateId", Name = "IX_Cities_StateId")]
 public partial class City
 {
     [Key]
@@ -20,20 +22,18 @@ public partial class City
     [StringLength(10)]
     public string? PostalCode { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime CreatedAt { get; set; }
 
     public long CreatedBy { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? UpdatedAt { get; set; }
 
     public long? UpdatedBy { get; set; }
 
+    [InverseProperty("City")]
+    public virtual ICollection<Patient> Patients { get; set; } = new List<Patient>();
+
     [ForeignKey("StateId")]
     [InverseProperty("Cities")]
     public virtual State State { get; set; } = null!;
-
-    [InverseProperty("City")]
-    public virtual ICollection<Patient> Patients { get; set; } = new List<Patient>();
 }

@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "API Documentation";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">API Documentation</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard")">Home</a></li>
+                    <li class="breadcrumb-item active">API Documentation</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Roya Clinic API Documentation</h3>
+                        <div class="card-tools">
+                            <a href="/api-docs" target="_blank" class="btn btn-primary btn-sm">
+                                <i class="fas fa-external-link-alt"></i> Open Swagger UI
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <h5><i class="icon fas fa-info"></i> API Access Information</h5>
+                            <p>The Roya Clinic API provides programmatic access to clinic data and operations. This API is secured with JWT authentication and requires valid credentials to access.</p>
+                        </div>
+
+                        <!-- Authentication Section -->
+                        <div class="card card-primary">
+                            <div class="card-header">
+                                <h3 class="card-title">Authentication</h3>
+                            </div>
+                            <div class="card-body">
+                                <h5>JWT Token Authentication</h5>
+                                <ol>
+                                    <li>Send a POST request to <code>/api/v1/Auth/login</code> with email and password</li>
+                                    <li>Receive a JWT token in the response</li>
+                                    <li>Include the token in the Authorization header for all subsequent requests: <code>Authorization: Bearer {token}</code></li>
+                                </ol>
+
+                                <h6>Example Login Request:</h6>
+                                <pre><code>{
+  "email": "admin@royaclinic.com",
+  "password": "yourpassword"
+}</code></pre>
+
+                                <h6>Example API Request with Token:</h6>
+                                <pre><code>GET /api/v1/Patients
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- API Endpoints Overview -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card card-success">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Patients API</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            <li><code>GET /api/v1/Patients</code> - Get all patients</li>
+                                            <li><code>GET /api/v1/Patients/{id}</code> - Get patient by ID</li>
+                                            <li><code>POST /api/v1/Patients</code> - Create new patient</li>
+                                            <li><code>PUT /api/v1/Patients/{id}</code> - Update patient</li>
+                                            <li><code>DELETE /api/v1/Patients/{id}</code> - Delete patient</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card card-warning">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Appointments API</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            <li><code>GET /api/v1/Appointments</code> - Get all appointments</li>
+                                            <li><code>GET /api/v1/Appointments/{id}</code> - Get appointment by ID</li>
+                                            <li><code>POST /api/v1/Appointments</code> - Create appointment</li>
+                                            <li><code>PUT /api/v1/Appointments/{id}</code> - Update appointment</li>
+                                            <li><code>DELETE /api/v1/Appointments/{id}</code> - Cancel appointment</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card card-info">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Visits API</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            <li><code>GET /api/v1/Visits</code> - Get all visits</li>
+                                            <li><code>GET /api/v1/Visits/{id}</code> - Get visit by ID</li>
+                                            <li><code>POST /api/v1/Visits</code> - Create new visit</li>
+                                            <li><code>PUT /api/v1/Visits/{id}</code> - Update visit</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card card-danger">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Bills API</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            <li><code>GET /api/v1/Bills</code> - Get all bills</li>
+                                            <li><code>GET /api/v1/Bills/{id}</code> - Get bill by ID</li>
+                                            <li><code>POST /api/v1/Bills</code> - Create new bill</li>
+                                            <li><code>PUT /api/v1/Bills/{id}</code> - Update bill</li>
+                                            <li><code>POST /api/v1/Bills/{id}/payments</code> - Record payment</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Response Format -->
+                        <div class="card card-secondary mt-4">
+                            <div class="card-header">
+                                <h3 class="card-title">Response Format</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>All API responses follow a consistent format:</p>
+                                <pre><code>{
+  "success": true|false,
+  "message": "Response message",
+  "data": { ... } | null,
+  "errors": ["error1", "error2"] | null
+}</code></pre>
+
+                                <h6>Success Response Example:</h6>
+                                <pre><code>{
+  "success": true,
+  "message": "Patient retrieved successfully",
+  "data": {
+    "patientId": 1,
+    "firstName": "John",
+    "lastName": "Doe",
+    "phoneNumber": "1234567890",
+    "email": "john@example.com"
+  },
+  "errors": null
+}</code></pre>
+
+                                <h6>Error Response Example:</h6>
+                                <pre><code>{
+  "success": false,
+  "message": "Validation failed",
+  "data": null,
+  "errors": ["First name is required", "Phone number already exists"]
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- API Versioning -->
+                        <div class="card card-light mt-4">
+                            <div class="card-header">
+                                <h3 class="card-title">API Versioning</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>The API uses URL-based versioning. The current version is v1.0.</p>
+                                <p><strong>Base URL:</strong> <code>/api/v1/</code></p>
+                                <p>All endpoints include version information in the URL path.</p>
+                            </div>
+                        </div>
+
+                        <!-- Rate Limiting & Security -->
+                        <div class="card card-dark mt-4">
+                            <div class="card-header">
+                                <h3 class="card-title">Security & Best Practices</h3>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <li>All API endpoints require authentication except the login endpoint</li>
+                                    <li>JWT tokens expire after 60 minutes by default</li>
+                                    <li>Use HTTPS in production environments</li>
+                                    <li>Validate all input data on the client side before sending requests</li>
+                                    <li>Handle errors gracefully and check the response status</li>
+                                    <li>Store tokens securely and refresh them before expiration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

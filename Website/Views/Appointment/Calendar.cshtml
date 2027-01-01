@@ -1,0 +1,343 @@
+@using RoyaClinic.Website.Helpers
+@model IEnumerable<RoyaClinic.DAL.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Appointment Calendar";
+    var currentDate = (DateTime)ViewData["CurrentDate"];
+    var viewType = (string)ViewData["ViewType"];
+    var startDate = (DateTime)ViewData["StartDate"];
+    var endDate = (DateTime)ViewData["EndDate"];
+}
+
+<h1>Appointment Calendar</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="btn-group" role="group">
+            <a href="@Url.Action("Calendar", new { date = currentDate.AddMonths(-1), view = viewType })" class="btn btn-outline-secondary">
+                <i class="fas fa-chevron-left"></i> Previous @(viewType == "weekly" ? "Week" : "Month")
+            </a>
+            <a href="@Url.Action("Calendar", new { date = DateTime.Today, view = viewType })" class="btn btn-outline-primary">Today</a>
+            <a href="@Url.Action("Calendar", new { date = currentDate.AddMonths(1), view = viewType })" class="btn btn-outline-secondary">
+                Next @(viewType == "weekly" ? "Week" : "Month") <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group" role="group">
+            <a href="@Url.Action("Calendar", new { date = currentDate, view = "monthly" })"
+               class="btn @(viewType == "monthly" ? "btn-primary" : "btn-outline-primary")">Monthly</a>
+            <a href="@Url.Action("Weekly", new { date = currentDate })"
+               class="btn @(viewType == "weekly" ? "btn-primary" : "btn-outline-primary")">Weekly</a>
+        </div>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary ms-2">List View</a>
+        <a href="@Url.Action("Create")" class="btn btn-success ms-2">New Appointment</a>
+    </div>
+</div>
+
+@if (viewType == "monthly")
+{
+    <!-- Monthly Calendar View -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">@currentDate.ToString("MMMM yyyy")</h5>
+        </div>
+        <div class="card-body">
+            <div class="calendar-grid">
+                <!-- Day headers -->
+                <div class="calendar-header">
+                    @for (int i = 0; i < 7; i++)
+                    {
+                        var dayName = startDate.AddDays(i).ToString("dddd");
+                        <div class="calendar-day-header">@dayName</div>
+                    }
+                </div>
+
+                <!-- Calendar days -->
+                <div class="calendar-body">
+                    @{
+                        var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+                        var daysInMonth = DateTime.DaysInMonth(currentDate.Year, currentDate.Month);
+                        var startDayOfWeek = (int)firstDayOfMonth.DayOfWeek;
+                        var totalCells = 42; // 6 weeks * 7 days
+                        var dayCounter = 1;
+                    }
+
+                    @for (int cell = 0; cell < totalCells; cell++)
+                    {
+                        var isCurrentMonth = cell >= startDayOfWeek && dayCounter <= daysInMonth;
+                        var cellDate = firstDayOfMonth.AddDays(cell - startDayOfWeek);
+                        var dayAppointments = Model.Where(a => a.StartTime == cellDate).ToList();
+
+                        <div class="calendar-day @(isCurrentMonth ? "" : "calendar-day-other-month") @(cellDate.Date == DateTime.Today ? "calendar-day-today" : "")">
+                            @if (isCurrentMonth)
+                            {
+                                <div class="calendar-day-number">@dayCounter</div>
+                                dayCounter++;
+                            }
+
+                            @if (dayAppointments.Any())
+                            {
+                                <div class="calendar-appointments">
+                                    @foreach (var appointment in dayAppointments.Take(3))
+                                    {
+                                        var statusClass = appointment.AppointmentStatusId switch
+                                        {
+                                            RoyaClinic.Website.Controllers.AppointmentStatus.Scheduled_3 => "appointment-scheduled",
+                                            RoyaClinic.Website.Controllers.AppointmentStatus.Confirmed_6 => "appointment-confirmed",
+                                            RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2 => "appointment-completed",
+                                            RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4 => "appointment-cancelled",
+                                            RoyaClinic.Website.Controllers.AppointmentStatus.NoShow_5 => "appointment-noshow",
+                                            _ => "appointment-default"
+                                        };
+
+                                        <div class="calendar-appointment @statusClass" title="@appointment.Patient?.FirstName @appointment.Patient?.LastName - @appointment.Service?.Name">
+                                            <small>@appointment.StartTime.ToString("HH:mm")</small>
+                                            <div>@appointment.Patient?.FirstName @appointment.Patient?.LastName</div>
+                                        </div>
+                                    }
+
+                                    @if (dayAppointments.Count() > 3)
+                                    {
+                                        <div class="calendar-appointment-more">+@dayAppointments.Count() more</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Weekly Calendar View -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">@startDate.ToString("MMMM d") - @endDate.ToString("MMMM d, yyyy")</h5>
+        </div>
+        <div class="card-body">
+            <div class="weekly-calendar">
+                @for (int day = 0; day < 7; day++)
+                {
+                    var dayDate = startDate.AddDays(day);
+                    var dayAppointments = Model.Where(a => a.StartTime.ToDateOnly() == DateOnly.FromDateTime(dayDate))
+                                             .OrderBy(a => a.StartTime)
+                                             .ToList();
+
+                    <div class="weekly-day @(dayDate.Date == DateTime.Today ? "weekly-day-today" : "")">
+                        <div class="weekly-day-header">
+                            <div class="weekly-day-name">@dayDate.ToString("dddd")</div>
+                            <div class="weekly-day-date">@dayDate.ToString("MMM d")</div>
+                        </div>
+
+                        <div class="weekly-appointments">
+                            @if (dayAppointments.Any())
+                            {
+                                @foreach (var appointment in dayAppointments)
+                                {
+                                    var statusClass = appointment.AppointmentStatusId switch
+                                    {
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Scheduled_3 => "appointment-scheduled",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Confirmed_6 => "appointment-confirmed",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2 => "appointment-completed",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4 => "appointment-cancelled",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.NoShow_5 => "appointment-noshow",
+                                        _ => "appointment-default"
+                                    };
+
+                                    <div class="weekly-appointment @statusClass">
+                                        <div class="weekly-appointment-time">@appointment.StartTime.ToString("HH:mm")</div>
+                                        <div class="weekly-appointment-patient">@appointment.Patient?.FirstName @appointment.Patient?.LastName</div>
+                                        <div class="weekly-appointment-service">@appointment.Service?.Name</div>
+                                        <div class="weekly-appointment-employee">@appointment.Employee?.FirstName @appointment.Employee?.LastName</div>
+                                        @if (appointment.Room != null)
+                                        {
+                                            <div class="weekly-appointment-room">Room: @appointment.Room.RoomTitle</div>
+                                        }
+                                        <div class="weekly-appointment-actions">
+                                            <a href="@Url.Action("Details", new { id = appointment.AppointmentId })" class="btn btn-sm btn-outline-primary">View</a>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="weekly-no-appointments">No appointments</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+.calendar-grid {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.calendar-day-header {
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+
+.calendar-body {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(6, 150px);
+    gap: 5px;
+}
+
+.calendar-day {
+    border: 1px solid #dee2e6;
+    padding: 5px;
+    background-color: white;
+    overflow: hidden;
+}
+
+.calendar-day-other-month {
+    background-color: #f8f9fa;
+    color: #6c757d;
+}
+
+.calendar-day-today {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+}
+
+.calendar-day-number {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.calendar-appointments {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.calendar-appointment {
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    color: white;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.appointment-scheduled { background-color: #17a2b8; }
+.appointment-confirmed { background-color: #28a745; }
+.appointment-completed { background-color: #6f42c1; }
+.appointment-cancelled { background-color: #dc3545; }
+.appointment-noshow { background-color: #fd7e14; }
+.appointment-default { background-color: #6c757d; }
+
+.calendar-appointment-more {
+    font-size: 0.7rem;
+    color: #6c757d;
+    text-align: center;
+    margin-top: 2px;
+}
+
+.weekly-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.weekly-day {
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.weekly-day-today {
+    border-color: #2196f3;
+    background-color: #e3f2fd;
+}
+
+.weekly-day-header {
+    background-color: #f8f9fa;
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.weekly-day-name {
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.weekly-day-date {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-top: 2px;
+}
+
+.weekly-appointments {
+    padding: 10px;
+    min-height: 200px;
+}
+
+.weekly-appointment {
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background-color: white;
+}
+
+.weekly-appointment-time {
+    font-weight: bold;
+    color: #495057;
+}
+
+.weekly-appointment-patient {
+    font-size: 0.9rem;
+    margin: 2px 0;
+}
+
+.weekly-appointment-service {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin: 2px 0;
+}
+
+.weekly-appointment-employee {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin: 2px 0;
+}
+
+.weekly-appointment-room {
+    font-size: 0.8rem;
+    color: #17a2b8;
+    margin: 2px 0;
+}
+
+.weekly-appointment-actions {
+    margin-top: 5px;
+}
+
+.weekly-no-appointments {
+    color: #6c757d;
+    font-style: italic;
+    text-align: center;
+    margin-top: 50px;
+}
+</style>

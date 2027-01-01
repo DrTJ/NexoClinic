@@ -11,7 +11,7 @@ namespace RoyaClinic.DAL.Models;
 public partial class AspNetUserToken
 {
     [Key]
-    public string UserId { get; set; } = null!;
+    public int UserId { get; set; }
 
     [Key]
     [StringLength(128)]

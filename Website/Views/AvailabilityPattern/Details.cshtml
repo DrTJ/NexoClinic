@@ -1,0 +1,132 @@
+@model RoyaClinic.DAL.Models.AvailabilityPattern
+@{
+	ViewData["Title"] = "جزئیات الگوی دسترسی";
+	Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+	string DayName(int day)
+	{
+		return day switch
+		{
+			1 => "دوشنبه",
+			2 => "سه‌شنبه",
+			3 => "چهارشنبه",
+			4 => "پنجشنبه",
+			5 => "جمعه",
+			6 => "شنبه",
+			7 => "یکشنبه",
+			_ => day.ToString()
+		};
+	}
+}
+
+<div class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-sm-6">
+				<h1 class="m-0">جزئیات الگوی دسترسی</h1>
+			</div>
+			<div class="col-sm-6">
+				<ol class="breadcrumb float-sm-left">
+					<li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+					<li class="breadcrumb-item"><a href="@Url.Action("Index")">الگوهای دسترسی</a></li>
+					<li class="breadcrumb-item active">جزئیات</li>
+				</ol>
+			</div>
+		</div>
+	</div>
+</div>
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">اطلاعات الگو</h3>
+						<div class="card-tools">
+							<a href="@Url.Action("Edit", new { id = Model.AvailabilityPatternId })" class="btn btn-warning btn-sm">
+								<i class="fas fa-edit"></i> ویرایش
+							</a>
+							<a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+								<i class="fas fa-arrow-left"></i> بازگشت به لیست
+							</a>
+						</div>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">شناسه</label>
+									<p class="form-control-plaintext">@Model.AvailabilityPatternId</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">روز هفته</label>
+									<p class="form-control-plaintext">@DayName(Model.DayOfWeek)</p>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">ساعت شروع</label>
+									<p class="form-control-plaintext">@Model.StartTime.ToString("HH\\:mm")</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">ساعت پایان</label>
+									<p class="form-control-plaintext">@Model.EndTime.ToString("HH\\:mm")</p>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">تاریخ شروع</label>
+									<p class="form-control-plaintext">@Model.StartDate.ToString("yyyy-MM-dd")</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">تاریخ پایان</label>
+									<p class="form-control-plaintext">@(Model.EndDate?.ToString("yyyy-MM-dd") ?? "—")</p>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">وضعیت</label>
+									<p class="form-control-plaintext">@(Model.IsActive ? "فعال" : "غیرفعال")</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">ایجاد شده توسط</label>
+									<p class="form-control-plaintext">@Model.CreatedBy</p>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">تاریخ ایجاد</label>
+									<p class="form-control-plaintext">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label class="control-label font-weight-bold">آخرین بروزرسانی</label>
+									<p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "هرگز")</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+

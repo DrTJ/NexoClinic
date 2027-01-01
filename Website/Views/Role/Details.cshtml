@@ -1,0 +1,140 @@
+@model RoyaClinic.Website.Models.RoleDetailsViewModel
+
+@{
+    ViewData["Title"] = $"جزئیات نقش - {Model.Name}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@Model.Name</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Role")">مدیریت نقش‌ها</a></li>
+                    <li class="breadcrumb-item active">@Model.Name</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Role Info -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">اطلاعات نقش</h3>
+                <div class="card-tools">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> ویرایش نقش
+                    </a>
+                    <a asp-action="ManageClaims" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                        <i class="fas fa-shield-alt"></i> مدیریت کلایم‌ها
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.NormalizedName)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.NormalizedName)</dd>
+
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Users)</dt>
+                    <dd class="col-sm-9">@Model.Users.Count کاربر</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Role Claims -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">کلایم‌های نقش</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.RoleClaims.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نوع کلایم</th>
+                                    <th>مقدار کلایم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model.RoleClaims)
+                                {
+                                    <tr>
+                                        <td>@claim.ClaimType</td>
+                                        <td>@claim.ClaimValue</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">هیچ کلایمی برای این نقش تعریف نشده است.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Users in Role -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">کاربران دارای این نقش</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.Users.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>@Html.DisplayNameFor(model => model.Users.First().UserName)</th>
+                                    <th>@Html.DisplayNameFor(model => model.Users.First().Email)</th>
+                                    <th>@Html.DisplayNameFor(model => model.Users.First().EmployeeName)</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model.Users)
+                                {
+                                    <tr>
+                                        <td>@Html.DisplayFor(modelItem => user.UserName)</td>
+                                        <td>@Html.DisplayFor(modelItem => user.Email)</td>
+                                        <td>@Html.DisplayFor(modelItem => user.EmployeeName)</td>
+                                        <td>
+                                            <a asp-controller="RoleManagement" asp-action="Details" asp-route-id="@user.UserId" class="btn btn-info btn-sm">
+                                                <i class="fas fa-eye"></i> مشاهده کاربر
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">هیچ کاربری به این نقش تخصیص داده نشده است.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-body">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> بازگشت به لیست نقش‌ها
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

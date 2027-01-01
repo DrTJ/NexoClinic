@@ -1,6 +1,6 @@
 @model IEnumerable<RoyaClinic.DAL.Models.ClinicBranch>
 @{
-    ViewData["Title"] = "شعب کلینیک";
+    ViewData["Title"] = "Clinic Branches";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -8,12 +8,12 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">شعب کلینیک</h1>
+                <h1 class="m-0">Clinic Branches</h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-left">
-                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
-                    <li class="breadcrumb-item active">شعب کلینیک</li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">Home</a></li>
+                    <li class="breadcrumb-item active">Clinic Branches</li>
                 </ol>
             </div>
         </div>
@@ -22,101 +22,59 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
         <div class="row">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">مدیریت شعب کلینیک</h3>
+                        <h3 class="card-title">Manage Clinic Branches</h3>
                         <div class="card-tools">
-                            <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus"></i> افزودن شعبه کلینیک جدید
-                            </a>
-                        </div>
-                    </div>
-                    <div class="card-header">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <button class="btn btn-outline-secondary" type="button" id="searchBtn">
-                                            <i class="fas fa-search"></i>
-                                        </button>
-                                    </div>
-                                    <input type="text" class="form-control" placeholder="جستجوی شعب کلینیک..." id="searchInput">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="btn-group float-left" role="group">
-                                    <button type="button" class="btn btn-outline-primary btn-sm" id="exportBtn">
-                                        <i class="fas fa-download"></i> خروجی
-                                    </button>
-                                    <button type="button" class="btn btn-outline-success btn-sm" id="printBtn">
-                                        <i class="fas fa-print"></i> چاپ
-                                    </button>
-                                </div>
-                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addBranchModal">
+                                <i class="fas fa-plus"></i> Add Branch
+                            </button>
                         </div>
                     </div>
                     <div class="card-body">
-                        <table class="table table-bordered table-striped">
-                            <thead>
-                                <tr>
-                                    <th>عنوان شعبه</th>
-                                    <th>کلینیک</th>
-                                    <th>آدرس</th>
-                                    <th>شهر</th>
-                                    <th>استان</th>
-                                    <th>کد پستی</th>
-                                    <th>تاریخ ایجاد</th>
-                                    <th>تاریخ بروزرسانی</th>
-                                    <th>عملیات</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model)
-                                {
-                                    <tr>
-                                        <td>@item.BranchTitle</td>
-                                        <td>@item.Clinic.ClinicTitle</td>
-                                        <td>@(item.Address?.Length > 30 ? item.Address.Substring(0, 30) + "..." : item.Address)</td>
-                                        <td>@item.Ciity</td>
-                                        <td>@item.State</td>
-                                        <td>@item.ZipCode</td>
-                                        <td>@item.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
-                                        <td>@(item.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "هرگز")</td>
-                                        <td>
-                                            <a href="@Url.Action("Details", new { id = item.ClinicBranchId })" class="btn btn-info btn-sm">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="@Url.Action("Edit", new { id = item.ClinicBranchId })" class="btn btn-warning btn-sm">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" data-clinicbranch-id="@item.ClinicBranchId" data-clinicbranch-title="@item.BranchTitle">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                        <div class="row">
+                            @foreach (var branch in Model)
+                            {
+                                <div class="col-md-4 mb-4">
+                                    <div class="card @(ViewBag.CurrentBranch?.ClinicBranchId == branch.ClinicBranchId ? "border-primary" : "border-secondary")">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">
+                                                @branch.BranchTitle
+                                                @if (ViewBag.CurrentBranch?.ClinicBranchId == branch.ClinicBranchId)
+                                                {
+                                                    <span class="badge badge-primary ml-2">Current</span>
+                                                }
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="card-text">
+                                                <strong>Address:</strong> @branch.Address<br>
+                                                <strong>City:</strong> @branch.Ciity<br>
+                                                <strong>State:</strong> @branch.State<br>
+                                                <strong>ZIP:</strong> @branch.ZipCode
+                                            </p>
+                                            <div class="btn-group w-100" role="group">
+                                                @if (ViewBag.CurrentBranch?.ClinicBranchId != branch.ClinicBranchId)
+                                                {
+                                                    <a href="@Url.Action("SwitchBranch", new { branchId = branch.ClinicBranchId })"
+                                                       class="btn btn-outline-primary btn-sm">
+                                                        <i class="fas fa-exchange-alt"></i> Switch To
+                                                    </a>
+                                                }
+                                                <button class="btn btn-outline-info btn-sm" onclick="showStatistics(@branch.ClinicBranchId)">
+                                                    <i class="fas fa-chart-bar"></i> Stats
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm" onclick="editBranch(@branch.ClinicBranchId)">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
@@ -124,106 +82,80 @@
     </div>
 </section>
 
-<!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<!-- Statistics Modal -->
+<div class="modal fade" id="statisticsModal" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteModalLabel">
-                    <i class="fas fa-exclamation-triangle"></i> تأیید حذف شعبه کلینیک
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+            <div class="modal-header">
+                <h4 class="modal-title">Branch Statistics</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="alert alert-warning">
-                    <h6><i class="fas fa-exclamation-triangle"></i> هشدار!</h6>
-                    آیا مطمئن هستید که می‌خواهید این شعبه کلینیک را حذف کنید؟ این عمل قابل بازگشت نیست.
+            <div class="modal-body" id="statisticsContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">عنوان شعبه کلینیک:</label>
-                    <p id="clinicBranchTitle" class="form-control-plaintext"></p>
-                </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">شناسه شعبه کلینیک:</label>
-                    <p id="clinicBranchId" class="form-control-plaintext"></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <form id="deleteForm" method="post" action="@Url.Action("Delete")">
-                    <input type="hidden" id="deleteClinicBranchId" name="id" />
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash"></i> حذف شعبه کلینیک
-                    </button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        <i class="fas fa-times"></i> لغو
-                    </button>
-                </form>
             </div>
         </div>
     </div>
 </div>
 
-
 @section Scripts {
     <script>
-        $(document).ready(function() {
-            // Search functionality
-            $('#searchInput').on('keyup', function() {
-                var value = $(this).val().toLowerCase();
-                $('tbody tr').filter(function() {
-                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        function showStatistics(branchId) {
+            $('#statisticsContent').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+            $('#statisticsModal').modal('show');
+
+            $.get('@Url.Action("GetStatistics")', { branchId: branchId })
+                .done(function(data) {
+                    $('#statisticsContent').html(`
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="info-box bg-light">
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Appointments</span>
+                                        <span class="info-box-number">${data.appointmentsCount}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-box bg-success">
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Visits</span>
+                                        <span class="info-box-number">${data.visitsCount}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-box bg-warning">
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Bills</span>
+                                        <span class="info-box-number">${data.billsCount}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-box bg-info">
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Revenue</span>
+                                        <span class="info-box-number">$${data.monthlyRevenue.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                })
+                .fail(function() {
+                    $('#statisticsContent').html('<div class="alert alert-danger">Failed to load statistics.</div>');
                 });
-            });
-            
-            // Search button click
-            $('#searchBtn').on('click', function() {
-                $('#searchInput').trigger('keyup');
-            });
-            
-            // Export functionality
-            $('#exportBtn').on('click', function() {
-                // Simple CSV export
-                var csv = [];
-                var rows = document.querySelectorAll('table tr');
-                
-                for (var i = 0; i < rows.length; i++) {
-                    var row = [], cols = rows[i].querySelectorAll('td, th');
-                    
-                    for (var j = 0; j < cols.length - 1; j++) { // Exclude actions column
-                        row.push(cols[j].innerText);
-                    }
-                    csv.push(row.join(','));
-                }
-                
-                var csvContent = csv.join('\n');
-                var blob = new Blob([csvContent], { type: 'text/csv' });
-                var url = window.URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = 'clinic_branches.csv';
-                a.click();
-                window.URL.revokeObjectURL(url);
-            });
-            
-            // Print functionality
-            $('#printBtn').on('click', function() {
-                window.print();
-            });
-            
-            // Delete modal functionality
-            $('#deleteModal').on('show.bs.modal', function (event) {
-                var button = $(event.relatedTarget);
-                var clinicBranchId = button.data('clinicbranch-id');
-                var clinicBranchTitle = button.data('clinicbranch-title');
-                
-                var modal = $(this);
-                modal.find('#clinicBranchTitle').text(clinicBranchTitle);
-                modal.find('#clinicBranchId').text(clinicBranchId);
-                modal.find('#deleteClinicBranchId').val(clinicBranchId);
-            });
-            
-        });
+        }
+
+        function editBranch(branchId) {
+            // TODO: Implement edit functionality
+            alert('Edit functionality not implemented yet. Branch ID: ' + branchId);
+        }
     </script>
 }

@@ -1,0 +1,222 @@
+@model IEnumerable<RoyaClinic.DAL.Models.Insurance>
+@{
+    ViewData["Title"] = "بیمه‌های پایه";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">بیمه‌های پایه</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">بیمه‌های پایه</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">مدیریت بیمه‌های پایه</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("ImportCSV")" class="btn btn-success btn-sm">
+                                <i class="fas fa-file-import"></i> وارد کردن از CSV
+                            </a>
+                            <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> افزودن بیمه جدید
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <button class="btn btn-outline-secondary" type="button" id="searchBtn">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                    <input type="text" class="form-control" placeholder="جستجوی بیمه‌ها..." id="searchInput">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="btn-group float-left" role="group">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="exportBtn">
+                                        <i class="fas fa-download"></i> خروجی
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-sm" id="printBtn">
+                                        <i class="fas fa-print"></i> چاپ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نام بیمه</th>
+                                    <th>نوع بیمه</th>
+                                    <th>کد بیمه</th>
+                                    <th>شماره تماس</th>
+                                    <th>ایمیل</th>
+                                    <th>وضعیت</th>
+                                    <th>تاریخ ایجاد</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.InsuranceName</td>
+                                        <td>@(item.InsuranceType?.InsuranceTypeTitle ?? "-")</td>
+                                        <td>@(item.InsuranceCode ?? "-")</td>
+                                        <td>@(item.ContactPhone ?? "-")</td>
+                                        <td>@(item.ContactEmail ?? "-")</td>
+                                        <td>
+                                            @if (item.IsActive)
+                                            {
+                                                <span class="badge badge-success">فعال</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-secondary">غیرفعال</span>
+                                            }
+                                        </td>
+                                        <td>@item.CreatedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                                        <td>
+                                            <a href="@Url.Action("Details", new { id = item.InsuranceId })" class="btn btn-info btn-sm" title="مشاهده جزئیات">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("Edit", new { id = item.InsuranceId })" class="btn btn-warning btn-sm" title="ویرایش">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" data-insurance-id="@item.InsuranceId" data-insurance-name="@item.InsuranceName" title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle"></i> تأیید حذف بیمه پایه
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> هشدار!</h6>
+                    آیا مطمئن هستید که می‌خواهید این بیمه پایه را حذف کنید؟ این عمل قابل بازگشت نیست.
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">نام بیمه:</label>
+                    <p id="insuranceName" class="form-control-plaintext"></p>
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">شناسه بیمه:</label>
+                    <p id="insuranceId" class="form-control-plaintext"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <form id="deleteForm" method="post" action="@Url.Action("Delete")">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deleteInsuranceId" name="id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> حذف بیمه
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times"></i> لغو
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Search functionality
+            $('#searchInput').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('tbody tr').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+            
+            // Search button click
+            $('#searchBtn').on('click', function() {
+                $('#searchInput').trigger('keyup');
+            });
+            
+            // Export functionality
+            $('#exportBtn').on('click', function() {
+                // Simple CSV export
+                var csv = [];
+                var rows = document.querySelectorAll('table tr');
+                
+                for (var i = 0; i < rows.length; i++) {
+                    var row = [], cols = rows[i].querySelectorAll('td, th');
+                    
+                    for (var j = 0; j < cols.length - 1; j++) { // Exclude actions column
+                        row.push(cols[j].innerText);
+                    }
+                    csv.push(row.join(','));
+                }
+                
+                var csvContent = csv.join('\n');
+                var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'insurances_' + new Date().toISOString().slice(0,10) + '.csv';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            });
+            
+            // Print functionality
+            $('#printBtn').on('click', function() {
+                window.print();
+            });
+            
+            // Delete modal functionality
+            $('#deleteModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var insuranceId = button.data('insurance-id');
+                var insuranceName = button.data('insurance-name');
+                
+                var modal = $(this);
+                modal.find('#insuranceName').text(insuranceName);
+                modal.find('#insuranceId').text(insuranceId);
+                modal.find('#deleteInsuranceId').val(insuranceId);
+            });
+        });
+    </script>
+}
+

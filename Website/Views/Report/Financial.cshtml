@@ -1,0 +1,157 @@
+@model IEnumerable<RoyaClinic.Website.Services.FinancialSummaryData>
+
+@{
+    ViewData["Title"] = "گزارش مالی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">گزارش‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Filters -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">فیلترها</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Financial" method="get" class="form-inline">
+                    <div class="form-group mb-2">
+                        <label for="startDate" class="mr-2">از تاریخ:</label>
+                        <input type="date" name="startDate" class="form-control mr-3" value="@ViewBag.StartDate" />
+                    </div>
+                    <div class="form-group mb-2">
+                        <label for="endDate" class="mr-2">تا تاریخ:</label>
+                        <input type="date" name="endDate" class="form-control mr-3" value="@ViewBag.EndDate" />
+                    </div>
+                    <div class="form-group mb-2">
+                        <label for="groupBy" class="mr-2">گروه‌بندی:</label>
+                        <select name="groupBy" class="form-control mr-3">
+                            <option value="Monthly" selected="@(ViewBag.GroupBy == "Monthly")">ماهانه</option>
+                            <option value="Weekly" selected="@(ViewBag.GroupBy == "Weekly")">هفتگی</option>
+                            <option value="Daily" selected="@(ViewBag.GroupBy == "Daily")">روزانه</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary mb-2 mr-2">
+                        <i class="fas fa-search"></i> جستجو
+                    </button>
+                    <form asp-action="ExportToExcel" method="post" class="d-inline">
+                        <input type="hidden" name="reportType" value="Financial" />
+                        <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
+                        <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+                        <button type="submit" class="btn btn-success mb-2">
+                            <i class="fas fa-file-excel"></i> خروجی Excel
+                        </button>
+                    </form>
+                </form>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.Sum(x => x.TotalRevenue).ToString("N0")</h3>
+                        <p>کل درآمد</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.Sum(x => x.PaidBills)</h3>
+                        <p>فاکتورهای پرداخت شده</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.Sum(x => x.OutstandingAmount).ToString("N0")</h3>
+                        <p>مانده حساب</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>@Model.Sum(x => x.TotalBills)</h3>
+                        <p>کل فاکتورها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">گزارش مالی</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>دوره</th>
+                                <th>کل درآمد</th>
+                                <th>پوشش بیمه</th>
+                                <th>پرداخت بیمار</th>
+                                <th>کل فاکتورها</th>
+                                <th>پرداخت شده</th>
+                                <th>جزئی</th>
+                                <th>معوق</th>
+                                <th>لغو شده</th>
+                                <th>مانده حساب</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Period</td>
+                                    <td>@item.TotalRevenue.ToString("N0")</td>
+                                    <td>@item.TotalInsuranceCoverage.ToString("N0")</td>
+                                    <td>@item.TotalPatientPayments.ToString("N0")</td>
+                                    <td>@item.TotalBills</td>
+                                    <td>@item.PaidBills</td>
+                                    <td>@item.PartialBills</td>
+                                    <td>@item.PendingBills</td>
+                                    <td>@item.CancelledBills</td>
+                                    <td>@item.OutstandingAmount.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

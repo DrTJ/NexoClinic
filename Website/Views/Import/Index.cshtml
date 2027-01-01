@@ -1,0 +1,221 @@
+@{
+    ViewData["Title"] = "Import Data";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">Import Data</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">Home</a></li>
+                    <li class="breadcrumb-item active">Import</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Import Data from CSV</h3>
+                    </div>
+                    <div class="card-body">
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                <h5><i class="icon fas fa-check"></i> Success!</h5>
+                                @TempData["SuccessMessage"]
+                            </div>
+                        }
+
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                <h5><i class="icon fas fa-ban"></i> Error!</h5>
+                                @TempData["ErrorMessage"]
+                            </div>
+                        }
+
+                        @if (TempData["WarningMessage"] != null)
+                        {
+                            <div class="alert alert-warning alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                <h5><i class="icon fas fa-exclamation-triangle"></i> Warning!</h5>
+                                @TempData["WarningMessage"]
+                            </div>
+                        }
+
+                        <div class="row">
+                            <!-- Import Patients -->
+                            <div class="col-md-6">
+                                <div class="card card-primary">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Import Patients</h3>
+                                    </div>
+                                    <form asp-action="PreviewPatients" method="post" enctype="multipart/form-data">
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label for="patientCsvFile">Select CSV File</label>
+                                                <div class="input-group">
+                                                    <div class="custom-file">
+                                                        <input type="file" class="custom-file-input" id="patientCsvFile" name="csvFile" accept=".csv" required>
+                                                        <label class="custom-file-label" for="patientCsvFile">Choose file</label>
+                                                    </div>
+                                                </div>
+                                                <small class="form-text text-muted">
+                                                    Upload a CSV file with patient data. <a href="@Url.Action("DownloadTemplate", new { type = "patients" })" target="_blank">Download template</a>
+                                                </small>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input class="custom-control-input" type="checkbox" id="validateOnlyPatients" name="validateOnly" checked>
+                                                    <label for="validateOnlyPatients" class="custom-control-label">
+                                                        Preview only (validate data without importing)
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-primary" id="previewPatientsBtn">
+                                                <i class="fas fa-eye"></i> Preview Patients
+                                            </button>
+                                            <button type="submit" class="btn btn-success" id="importPatientsBtn" style="display: none;" formaction="@Url.Action("ImportPatients")">
+                                                <i class="fas fa-upload"></i> Import Patients
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Import Appointments -->
+                            <div class="col-md-6">
+                                <div class="card card-success">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Import Appointments</h3>
+                                    </div>
+                                    <form asp-action="PreviewAppointments" method="post" enctype="multipart/form-data">
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label for="appointmentCsvFile">Select CSV File</label>
+                                                <div class="input-group">
+                                                    <div class="custom-file">
+                                                        <input type="file" class="custom-file-input" id="appointmentCsvFile" name="csvFile" accept=".csv" required>
+                                                        <label class="custom-file-label" for="appointmentCsvFile">Choose file</label>
+                                                    </div>
+                                                </div>
+                                                <small class="form-text text-muted">
+                                                    Upload a CSV file with appointment data. <a href="@Url.Action("DownloadTemplate", new { type = "appointments" })" target="_blank">Download template</a>
+                                                </small>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input class="custom-control-input" type="checkbox" id="validateOnlyAppointments" name="validateOnly" checked>
+                                                    <label for="validateOnlyAppointments" class="custom-control-label">
+                                                        Preview only (validate data without importing)
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-success" id="previewAppointmentsBtn">
+                                                <i class="fas fa-eye"></i> Preview Appointments
+                                            </button>
+                                            <button type="submit" class="btn btn-success" id="importAppointmentsBtn" style="display: none;" formaction="@Url.Action("ImportAppointments")">
+                                                <i class="fas fa-upload"></i> Import Appointments
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Import Instructions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card card-info">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Import Instructions</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <h5>CSV Format Requirements:</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6>Patients CSV Format:</h6>
+                                                <ul>
+                                                    <li><strong>FirstName</strong> (required): Patient's first name</li>
+                                                    <li><strong>LastName</strong> (required): Patient's last name</li>
+                                                    <li><strong>PhoneNumber</strong> (required): Phone number (must be unique)</li>
+                                                    <li><strong>Email</strong> (optional): Email address</li>
+                                                    <li><strong>DateOfBirth</strong> (optional): Date in YYYY-MM-DD format</li>
+                                                    <li><strong>Gender</strong> (optional): Male, Female, or Other</li>
+                                                    <li><strong>Address</strong> (optional): Street address</li>
+                                                    <li><strong>City</strong> (optional): City name</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6>Appointments CSV Format:</h6>
+                                                <ul>
+                                                    <li><strong>PatientPhone</strong> (required): Patient's phone number (must exist)</li>
+                                                    <li><strong>ServiceName</strong> (required): Service name (must exist and be active)</li>
+                                                    <li><strong>StartTime</strong> (required): Date/time in YYYY-MM-DD HH:MM format</li>
+                                                    <li><strong>PractitionerName</strong> (optional): "First Last" format</li>
+                                                    <li><strong>RoomName</strong> (optional): Room name (must exist and be active)</li>
+                                                    <li><strong>Notes</strong> (optional): Additional notes</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <p class="text-muted">
+                                            <strong>Note:</strong> Use the "Preview" option first to validate your data before importing.
+                                            The system will show any validation errors and allow you to correct them before the actual import.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Update file input labels when files are selected
+        $('.custom-file-input').on('change', function() {
+            var fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').html(fileName || 'Choose file');
+        });
+
+        // Toggle preview/import buttons based on validate only checkbox
+        $('#validateOnlyPatients').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#previewPatientsBtn').show();
+                $('#importPatientsBtn').hide();
+            } else {
+                $('#previewPatientsBtn').hide();
+                $('#importPatientsBtn').show();
+            }
+        });
+
+        $('#validateOnlyAppointments').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#previewAppointmentsBtn').show();
+                $('#importAppointmentsBtn').hide();
+            } else {
+                $('#previewAppointmentsBtn').hide();
+                $('#importAppointmentsBtn').show();
+            }
+        });
+    </script>
+}

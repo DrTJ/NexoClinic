@@ -22,24 +22,7 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
+        
         <div class="row">
             <div class="col-12">
                 <div class="card">
@@ -55,19 +38,32 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="جستجوی بیماران..." id="searchInput">
                                     <div class="input-group-prepend">
                                         <button class="btn btn-outline-secondary" type="button" id="searchBtn">
                                             <i class="fas fa-search"></i>
                                         </button>
                                     </div>
-                                    <input type="text" class="form-control" placeholder="جستجوی بیماران..." id="searchInput">
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="btn-group float-right" role="group">
-                                    <button type="button" class="btn btn-outline-primary btn-sm" id="exportBtn">
-                                        <i class="fas fa-download"></i> خروجی
-                                    </button>
+                                <div class="btn-group float-left" role="group">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="fas fa-download"></i> خروجی
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a class="dropdown-item" href="@Url.Action("Export", new { format = "excel" })" target="_blank">
+                                                <i class="fas fa-file-excel"></i> Excel
+                                            </a>
+                                            <a class="dropdown-item" href="@Url.Action("Export", new { format = "csv" })" target="_blank">
+                                                <i class="fas fa-file-csv"></i> CSV
+                                            </a>
+                                            <a class="dropdown-item" href="@Url.Action("Export", new { format = "pdf" })" target="_blank">
+                                                <i class="fas fa-file-pdf"></i> PDF
+                                            </a>
+                                        </div>
+                                    </div>
                                     <button type="button" class="btn btn-outline-success btn-sm" id="printBtn">
                                         <i class="fas fa-print"></i> چاپ
                                     </button>
@@ -79,11 +75,13 @@
                         <table class="table table-bordered table-striped">
                             <thead>
                                 <tr>
+                                    <th>کد بیمار</th>
                                     <th>نام</th>
+                                    <th>کد ملی</th>
                                     <th>ایمیل</th>
                                     <th>تلفن</th>
-                                    <th>تاریخ تولد</th>
-                                    <th>تماس اضطراری</th>
+                                    <th>جنسیت</th>
+                                    <th>بیمه</th>
                                     <th>عملیات</th>
                                 </tr>
                             </thead>
@@ -91,19 +89,29 @@
                                 @foreach (var item in Model)
                                 {
                                     <tr>
+                                        <td>@item.PatientCode</td>
                                         <td>@item.FirstName @item.LastName</td>
+                                        <td>@item.NationalCode</td>
                                         <td>@item.Email</td>
                                         <td>@item.Phone</td>
-                                        <td>@item.DateOfBirth</td>
-                                        <td>@item.EmergencyContact</td>
+                                        <td>@item.Gender?.GenderName</td>
+                                        <td>@item.Insurance?.InsuranceName</td>
                                         <td>
-                                            <a href="@Url.Action("Details", new { id = item.Id })" class="btn btn-info btn-sm">
+                                            <a href="@Url.Action("Details", new { id = item.PatientId })" class="btn btn-info btn-sm">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-warning btn-sm">
+                                            <a href="@Url.Action("Edit", new { id = item.PatientId })" class="btn btn-warning btn-sm">
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                            <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" data-patient-id="@item.Id" data-patient-name="@item.FirstName @item.LastName">
+                                            <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" 
+                                                    data-patient-id="@item.PatientId" 
+                                                    data-patient-code="@item.PatientCode"
+                                                    data-patient-name="@item.FirstName @item.LastName"
+                                                    data-patient-national-code="@item.NationalCode"
+                                                    data-patient-email="@item.Email"
+                                                    data-patient-phone="@item.Phone"
+                                                    data-patient-emergency="@item.EmergencyContact"
+                                                    data-patient-emergency-phone="@item.EmergencyPhone">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </td>
@@ -135,13 +143,44 @@
                     <h6><i class="fas fa-exclamation-triangle"></i> هشدار!</h6>
                     آیا مطمئن هستید که می‌خواهید این بیمار را حذف کنید؟ این عمل قابل بازگشت نیست.
                 </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">نام بیمار:</label>
-                    <p id="patientName" class="form-control-plaintext"></p>
-                </div>
-                <div class="form-group">
-                    <label class="font-weight-bold">شناسه بیمار:</label>
-                    <p id="patientId" class="form-control-plaintext"></p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="font-weight-bold">کد بیمار:</label>
+                            <p id="patientCode" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">نام کامل:</label>
+                            <p id="patientName" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">کد ملی:</label>
+                            <p id="patientNationalCode" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">ایمیل:</label>
+                            <p id="patientEmail" class="form-control-plaintext"></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="font-weight-bold">تلفن:</label>
+                            <p id="patientPhone" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">تماس اضطراری:</label>
+                            <p id="patientEmergency" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">تلفن اضطراری:</label>
+                            <p id="patientEmergencyPhone" class="form-control-plaintext"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">شناسه بیمار:</label>
+                            <p id="patientId" class="form-control-plaintext"></p>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -158,7 +197,6 @@
         </div>
     </div>
 </div>
-
 
 @section Scripts {
     <script>
@@ -210,10 +248,22 @@
             $('#deleteModal').on('show.bs.modal', function (event) {
                 var button = $(event.relatedTarget);
                 var patientId = button.data('patient-id');
+                var patientCode = button.data('patient-code');
                 var patientName = button.data('patient-name');
+                var patientNationalCode = button.data('patient-national-code');
+                var patientEmail = button.data('patient-email');
+                var patientPhone = button.data('patient-phone');
+                var patientEmergency = button.data('patient-emergency');
+                var patientEmergencyPhone = button.data('patient-emergency-phone');
                 
                 var modal = $(this);
+                modal.find('#patientCode').text(patientCode);
                 modal.find('#patientName').text(patientName);
+                modal.find('#patientNationalCode').text(patientNationalCode);
+                modal.find('#patientEmail').text(patientEmail);
+                modal.find('#patientPhone').text(patientPhone);
+                modal.find('#patientEmergency').text(patientEmergency);
+                modal.find('#patientEmergencyPhone').text(patientEmergencyPhone);
                 modal.find('#patientId').text(patientId);
                 modal.find('#deletePatientId').val(patientId);
             });

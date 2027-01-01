@@ -8,9 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace RoyaClinic.DAL.Models;
 
 [Table("AspNetRoles", Schema = "dbo")]
-public partial class AspNetRole : IdentityRole
+public partial class AspNetRole : IdentityRole<int> 
 {
-
     [InverseProperty("Role")]
     public virtual ICollection<AspNetRoleClaim> AspNetRoleClaims { get; set; } = new List<AspNetRoleClaim>();
 

@@ -1,0 +1,245 @@
+@model RoyaClinic.Website.Models.AppointmentRecurrenceViewModel
+
+@{
+    ViewData["Title"] = "Create Recurring Appointments";
+}
+
+<h1>Create Recurring Appointments</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recurring Appointment Details</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateRecurring" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="PatientId" class="form-label"></label>
+                                <select asp-for="PatientId" class="form-control" asp-items="@ViewData["Patients"] as IEnumerable<SelectListItem>"></select>
+                                <span asp-validation-for="PatientId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ServiceId" class="form-label"></label>
+                                <select asp-for="ServiceId" class="form-control" asp-items="@ViewData["Services"] as IEnumerable<SelectListItem>"></select>
+                                <span asp-validation-for="ServiceId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="EmployeeId" class="form-label"></label>
+                                <select asp-for="EmployeeId" class="form-control" asp-items="@ViewData["Employees"] as IEnumerable<SelectListItem>"></select>
+                                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="RoomId" class="form-label"></label>
+                                <select asp-for="RoomId" class="form-control" asp-items="@ViewData["Rooms"] as IEnumerable<SelectListItem>">
+                                    <option value="">No specific room</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="StartDate" class="form-label"></label>
+                                <input asp-for="StartDate" class="form-control" type="date" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="StartTime" class="form-label"></label>
+                                <input asp-for="StartTime" class="form-control" type="time" />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="RecurrencePattern" class="form-label"></label>
+                                <select asp-for="RecurrencePattern" class="form-control">
+                                    <option value="Daily">Daily</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Monthly">Monthly</option>
+                                </select>
+                                <span asp-validation-for="RecurrencePattern" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Interval" class="form-label"></label>
+                                <input asp-for="Interval" class="form-control" type="number" min="1" max="52" />
+                                <small class="form-text text-muted">Repeat every X days/weeks/months</small>
+                                <span asp-validation-for="Interval" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3" id="daysOfWeekGroup" style="display: none;">
+                        <label asp-for="DaysOfWeek" class="form-label">Days of Week (for weekly recurrence)</label>
+                        <div class="row">
+                            @foreach (var day in new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" })
+                            {
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input day-checkbox" type="checkbox" value="@Array.IndexOf(new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }, day)" id="day-@day">
+                                        <label class="form-check-label" for="day-@day">@day</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <input asp-for="DaysOfWeek" type="hidden" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="EndDate" class="form-label"></label>
+                                <input asp-for="EndDate" class="form-control" type="date" />
+                                <small class="form-text text-muted">Leave empty for ongoing recurrence</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Occurrences" class="form-label"></label>
+                                <input asp-for="Occurrences" class="form-control" type="number" min="1" max="365" />
+                                <small class="form-text text-muted">Number of occurrences (alternative to end date)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Create Recurring Appointments</button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary ms-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Preview</h5>
+            </div>
+            <div class="card-body">
+                <div id="recurrence-preview">
+                    <p class="text-muted">Select options to see preview</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Help</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><strong>Daily:</strong> Repeats every X days</li>
+                    <li><strong>Weekly:</strong> Repeats every X weeks on selected days</li>
+                    <li><strong>Monthly:</strong> Repeats every X months on the same date</li>
+                </ul>
+                <p class="text-muted small">Appointments will only be created if there are no scheduling conflicts.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            function updatePreview() {
+                var pattern = $('#RecurrencePattern').val();
+                var interval = $('#Interval').val() || 1;
+                var startDate = $('#StartDate').val();
+                var startTime = $('#StartTime').val();
+
+                if (!startDate || !startTime) {
+                    $('#recurrence-preview').html('<p class="text-muted">Select start date and time to see preview</p>');
+                    return;
+                }
+
+                var previewText = 'Repeats ';
+                switch(pattern) {
+                    case 'Daily':
+                        previewText += `every ${interval} day(s)`;
+                        break;
+                    case 'Weekly':
+                        previewText += `every ${interval} week(s)`;
+                        var selectedDays = [];
+                        $('.day-checkbox:checked').each(function() {
+                            var dayIndex = parseInt($(this).val());
+                            var dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                            selectedDays.push(dayNames[dayIndex]);
+                        });
+                        if (selectedDays.length > 0) {
+                            previewText += ` on ${selectedDays.join(', ')}`;
+                        }
+                        break;
+                    case 'Monthly':
+                        previewText += `every ${interval} month(s)`;
+                        break;
+                }
+
+                var endDate = $('#EndDate').val();
+                var occurrences = $('#Occurrences').val();
+
+                if (endDate) {
+                    previewText += ` until ${new Date(endDate).toLocaleDateString()}`;
+                } else if (occurrences) {
+                    previewText += ` for ${occurrences} occurrence(s)`;
+                } else {
+                    previewText += ` indefinitely`;
+                }
+
+                $('#recurrence-preview').html(`<p><strong>Preview:</strong> ${previewText}</p>`);
+            }
+
+            // Show/hide days of week selection
+            $('#RecurrencePattern').change(function() {
+                if ($(this).val() === 'Weekly') {
+                    $('#daysOfWeekGroup').show();
+                } else {
+                    $('#daysOfWeekGroup').hide();
+                }
+                updatePreview();
+            });
+
+            // Update days of week hidden field
+            $('.day-checkbox').change(function() {
+                var selectedDays = [];
+                $('.day-checkbox:checked').each(function() {
+                    selectedDays.push($(this).val());
+                });
+                $('#DaysOfWeek').val(selectedDays.join(','));
+                updatePreview();
+            });
+
+            // Update preview on input changes
+            $('#Interval, #StartDate, #StartTime, #EndDate, #Occurrences').change(updatePreview);
+
+            // Initialize
+            $('#RecurrencePattern').trigger('change');
+        });
+    </script>
+}

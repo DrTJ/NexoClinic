@@ -30,10 +30,4 @@ public partial class Position
     [ForeignKey("ClinicId")]
     [InverseProperty("Positions")]
     public virtual Clinic Clinic { get; set; } = null!;
-
-    [InverseProperty("Position")]
-    public virtual ICollection<EmployeePosition> EmployeePositions { get; set; } = new List<EmployeePosition>();
-
-    [InverseProperty("MainPosition")]
-    public virtual ICollection<Employee> Employees { get; set; } = new List<Employee>();
 }

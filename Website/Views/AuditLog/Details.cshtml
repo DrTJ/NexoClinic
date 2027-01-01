@@ -1,0 +1,244 @@
+@model RoyaClinic.Website.Models.AuditLogDetailsViewModel
+@{
+    ViewData["Title"] = "جزئیات لاگ حسابرسی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a asp-action="Dashboard" asp-controller="Home">داشبورد</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-controller="AuditLog">لاگ حسابرسی</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Audit Log Details -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-file-alt mr-1"></i>
+                            جزئیات تغییر
+                        </h3>
+                        <div class="card-tools">
+                            <a asp-action="Index" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left mr-1"></i>
+                                بازگشت
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-3">شناسه لاگ:</dt>
+                            <dd class="col-sm-9">
+                                <code>@Model.AuditLog.Id</code>
+                            </dd>
+
+                            <dt class="col-sm-3">زمان:</dt>
+                            <dd class="col-sm-9">
+                                <span class="badge badge-light">@Model.AuditLog.Timestamp.ToString("yyyy/MM/dd HH:mm:ss")</span>
+                            </dd>
+
+                            <dt class="col-sm-3">کاربر:</dt>
+                            <dd class="col-sm-9">
+                                @if (!string.IsNullOrEmpty(Model.AuditLog.UserName))
+                                {
+                                    <strong>@Model.AuditLog.UserName</strong>
+                                }
+                                else if (Model.AuditLog.UserId.HasValue)
+                                {
+                                    <code>@Model.AuditLog.UserId.Value</code>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">سیستم</span>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-3">نوع عملیات:</dt>
+                            <dd class="col-sm-9">
+                                @{
+                                    var actionClass = Model.AuditLog.Action switch
+                                    {
+                                        "Create" => "badge-success",
+                                        "Update" => "badge-warning",
+                                        "Delete" => "badge-danger",
+                                        _ => "badge-secondary"
+                                    };
+                                    var actionText = Model.AuditLog.Action switch
+                                    {
+                                        "Create" => "ایجاد",
+                                        "Update" => "ویرایش",
+                                        "Delete" => "حذف",
+                                        _ => Model.AuditLog.Action
+                                    };
+                                }
+                                <span class="badge @actionClass">@actionText</span>
+                            </dd>
+
+                            <dt class="col-sm-3">نوع موجودیت:</dt>
+                            <dd class="col-sm-9">@Model.AuditLog.EntityType</dd>
+
+                            <dt class="col-sm-3">شناسه موجودیت:</dt>
+                            <dd class="col-sm-9">
+                                <code>@Model.AuditLog.EntityId</code>
+                                @if (!string.IsNullOrEmpty(Model.AuditLog.EntityType) && !string.IsNullOrEmpty(Model.AuditLog.EntityId))
+                                {
+                                    <a asp-action="EntityTrail" asp-route-entityType="@Model.AuditLog.EntityType" asp-route-entityId="@Model.AuditLog.EntityId" class="btn btn-sm btn-outline-primary ml-2">
+                                        <i class="fas fa-history"></i>
+                                        تاریخچه کامل
+                                    </a>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-3">جدول:</dt>
+                            <dd class="col-sm-9">@Model.AuditLog.TableName</dd>
+
+                            @if (!string.IsNullOrEmpty(Model.AuditLog.IPAddress))
+                            {
+                                <dt class="col-sm-3">آدرس IP:</dt>
+                                <dd class="col-sm-9"><code>@Model.AuditLog.IPAddress</code></dd>
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.AuditLog.SessionId))
+                            {
+                                <dt class="col-sm-3">شناسه نشست:</dt>
+                                <dd class="col-sm-9"><code>@Model.AuditLog.SessionId</code></dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Old Values -->
+                @if (!string.IsNullOrEmpty(Model.AuditLog.OldValues))
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-minus-circle text-danger mr-1"></i>
+                                مقادیر قبل از تغییر
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <pre class="bg-light p-3 rounded"><code>@Model.OldValuesFormatted</code></pre>
+                        </div>
+                    </div>
+                }
+
+                <!-- New Values -->
+                @if (!string.IsNullOrEmpty(Model.AuditLog.NewValues))
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-plus-circle text-success mr-1"></i>
+                                مقادیر بعد از تغییر
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <pre class="bg-light p-3 rounded"><code>@Model.NewValuesFormatted</code></pre>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Related Changes -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-link mr-1"></i>
+                            تغییرات مرتبط (@Model.RelatedAuditLogs.Count)
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.RelatedAuditLogs.Any())
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var relatedLog in Model.RelatedAuditLogs.Take(10))
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                                        <div>
+                                            <small class="text-muted">@relatedLog.Timestamp.ToString("MM/dd HH:mm")</small><br>
+                                            @{
+                                                var relatedActionClass = relatedLog.Action switch
+                                                {
+                                                    "Create" => "badge-success",
+                                                    "Update" => "badge-warning",
+                                                    "Delete" => "badge-danger",
+                                                    _ => "badge-secondary"
+                                                };
+                                                var relatedActionText = relatedLog.Action switch
+                                                {
+                                                    "Create" => "ایجاد",
+                                                    "Update" => "ویرایش",
+                                                    "Delete" => "حذف",
+                                                    _ => relatedLog.Action
+                                                };
+                                            }
+                                            <span class="badge @relatedActionClass badge-sm">@relatedActionText</span>
+                                        </div>
+                                        <a asp-action="Details" asp-route-id="@relatedLog.Id" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                            @if (Model.RelatedAuditLogs.Count > 10)
+                            {
+                                <div class="text-center mt-2">
+                                    <small class="text-muted">و @(Model.RelatedAuditLogs.Count - 10) تغییر دیگر...</small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                هیچ تغییر مرتبط دیگری یافت نشد.
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-bolt mr-1"></i>
+                            اقدامات سریع
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="btn-group-vertical d-block">
+                            <a asp-action="EntityTrail" asp-route-entityType="@Model.AuditLog.EntityType" asp-route-entityId="@Model.AuditLog.EntityId" class="btn btn-outline-primary mb-2">
+                                <i class="fas fa-history mr-1"></i>
+                                تاریخچه کامل موجودیت
+                            </a>
+                            <a asp-action="Index" asp-route-entityType="@Model.AuditLog.EntityType" class="btn btn-outline-secondary mb-2">
+                                <i class="fas fa-filter mr-1"></i>
+                                تغییرات مشابه
+                            </a>
+                            <a asp-action="Index" asp-route-userId="@Model.AuditLog.UserId" class="btn btn-outline-info">
+                                <i class="fas fa-user mr-1"></i>
+                                تغییرات کاربر
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

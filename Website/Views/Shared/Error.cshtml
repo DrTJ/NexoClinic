@@ -1,4 +1,6 @@
 ﻿@model ErrorViewModel
+@using Microsoft.AspNetCore.Hosting
+@inject IWebHostEnvironment WebHostEnvironment
 @{
     ViewData["Title"] = "خطا";
 }
@@ -13,13 +15,94 @@
     </p>
 }
 
-<h3>حالت توسعه</h3>
-<p>
-    تغییر به محیط <strong>توسعه</strong> اطلاعات جزئی‌تری درباره خطایی که رخ داده نمایش خواهد داد.
-</p>
-<p>
-    <strong>محیط توسعه نباید برای برنامه‌های مستقر شده فعال باشد.</strong>
-    این می‌تواند منجر به نمایش اطلاعات حساس از استثناها به کاربران نهایی شود.
-    برای اشکال‌زدایی محلی، محیط <strong>توسعه</strong> را با تنظیم متغیر محیطی <strong>ASPNETCORE_ENVIRONMENT</strong> به <strong>Development</strong> فعال کنید
-    و برنامه را مجدداً راه‌اندازی کنید.
-</p>
+@{
+    var isDevelopment = WebHostEnvironment.IsDevelopment();
+    var environmentName = WebHostEnvironment.EnvironmentName;
+}
+
+@if (isDevelopment)
+{
+    <div class="alert alert-success mt-4">
+        <h4><i class="fas fa-check-circle"></i> محیط توسعه فعال است</h4>
+        <p class="mb-0">
+            <strong>محیط فعلی:</strong> <code>@environmentName</code>
+        </p>
+    </div>
+}
+
+@if (Model.ShowExceptionDetails && Model.Exception != null)
+{
+    <div class="card card-danger mt-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-exclamation-triangle"></i> جزئیات خطا
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <strong>نوع خطا:</strong>
+                <code>@Model.Exception.GetType().FullName</code>
+            </div>
+            
+            <div class="mb-3">
+                <strong>پیام خطا:</strong>
+                <div class="alert alert-danger">
+                    @Model.ExceptionMessage
+                </div>
+            </div>
+
+            @if (Model.InnerException != null)
+            {
+                <div class="mb-3">
+                    <strong>خطای داخلی:</strong>
+                    <div class="alert alert-warning">
+                        <strong>@Model.InnerException.GetType().Name:</strong>
+                        @Model.InnerException.Message
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.StackTrace))
+            {
+                <div class="mb-3">
+                    <strong>Stack Trace:</strong>
+                    <pre class="bg-dark text-light p-3 rounded" style="max-height: 400px; overflow-y: auto; font-size: 12px;">@Model.StackTrace</pre>
+                </div>
+            }
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>توجه:</strong> این اطلاعات فقط در محیط توسعه نمایش داده می‌شود.
+            </div>
+        </div>
+    </div>
+}
+else if (isDevelopment && Model.Exception == null)
+{
+    <div class="alert alert-warning mt-4">
+        <h4><i class="fas fa-exclamation-circle"></i> خطای جزئیات در دسترس نیست</h4>
+        <p>
+            محیط توسعه فعال است اما جزئیات خطا در دسترس نیست. این ممکن است به این دلیل باشد که:
+        </p>
+        <ul>
+            <li>خطا قبل از رسیدن به middleware مدیریت خطا رخ داده است</li>
+            <li>خطا در مرحله اولیه راه‌اندازی برنامه رخ داده است</li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">
+        <h4><i class="fas fa-info-circle"></i> فعال‌سازی حالت توسعه</h4>
+        <p>
+            برای مشاهده جزئیات خطا، محیط <strong>توسعه</strong> را با تنظیم متغیر محیطی <strong>ASPNETCORE_ENVIRONMENT</strong> به <strong>Development</strong> فعال کنید
+            و برنامه را مجدداً راه‌اندازی کنید.
+        </p>
+        <p>
+            <strong>محیط فعلی:</strong> <code>@environmentName</code>
+        </p>
+        <p class="mb-0">
+            <strong>توجه:</strong> محیط توسعه نباید برای برنامه‌های مستقر شده فعال باشد.
+        </p>
+    </div>
+}

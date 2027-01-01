@@ -22,22 +22,28 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-
         <div class="row">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">لیست نوبت‌ها</h3>
                         <div class="card-tools">
+                            <div class="btn-group mr-2" role="group">
+                                <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-download"></i> خروجی
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="@Url.Action("Export", new { format = "excel", statusFilter = ViewBag.StatusFilter, dateFilter = ViewBag.DateFilter })" target="_blank">
+                                        <i class="fas fa-file-excel"></i> Excel
+                                    </a>
+                                    <a class="dropdown-item" href="@Url.Action("Export", new { format = "csv", statusFilter = ViewBag.StatusFilter, dateFilter = ViewBag.DateFilter })" target="_blank">
+                                        <i class="fas fa-file-csv"></i> CSV
+                                    </a>
+                                    <a class="dropdown-item" href="@Url.Action("Export", new { format = "pdf", statusFilter = ViewBag.StatusFilter, dateFilter = ViewBag.DateFilter })" target="_blank">
+                                        <i class="fas fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
                             <a asp-action="Create" class="btn btn-primary">
                                 <i class="fas fa-plus"></i> نوبت جدید
                             </a>
@@ -108,12 +114,12 @@
                                         <tr>
                                             <td>
                                                 <span class="badge badge-info">
-                                                    @appointment.AppointmentDate.ToString("yyyy/MM/dd")
+                                                    @appointment.StartTime.ToString("yyyy/MM/dd")
                                                 </span>
                                             </td>
                                             <td>
                                                 <span class="badge badge-primary">
-                                                    @appointment.AppointmentTime.ToString("HH:mm")
+                                                    @appointment.StartTime.ToString("HH:mm")
                                                 </span>
                                             </td>
                                             <td>
@@ -122,14 +128,14 @@
                                                 <small class="text-muted">@appointment.Patient.Phone</small>
                                             </td>
                                             <td>
-                                                @appointment.Employee.FirstName @appointment.Employee.LastName
+                                                @appointment.EmployeeId
                                                 <br>
-                                                <small class="text-muted">@appointment.Employee.Specialization</small>
+                                                <small class="text-muted">@appointment.EmployeeId</small>
                                             </td>
                                             <td>@appointment.Service.Name</td>
                                             <td>
                                                 @{
-                                                    var statusClass = appointment.Status switch
+                                                    var statusClass = appointment.AppointmentStatus.AppointmentStatusTitle switch
                                                     {
                                                         "Completed" => "badge-success",
                                                         "Confirmed" => "badge-info",
@@ -139,13 +145,13 @@
                                                         _ => "badge-secondary"
                                                     };
                                                 }
-                                                <span class="badge @statusClass">@appointment.Status</span>
+                                                <span class="badge @statusClass">@appointment.AppointmentStatus.AppointmentStatusTitle</span>
                                             </td>
                                             <td>
-                                                @if (!string.IsNullOrEmpty(appointment.Notes))
+                                                @if (!string.IsNullOrEmpty(appointment.TreatmentNotes))
                                                 {
-                                                    <span class="text-muted" title="@appointment.Notes">
-                                                        @(appointment.Notes.Length > 30 ? appointment.Notes.Substring(0, 30) + "..." : appointment.Notes)
+                                                    <span class="text-muted" title="@appointment.TreatmentNotes">
+                                                        @(appointment.TreatmentNotes.Length > 30 ? appointment.TreatmentNotes.Substring(0, 30) + "..." : appointment.TreatmentNotes)
                                                     </span>
                                                 }
                                                 else
@@ -155,36 +161,36 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group" role="group">
-                                                    <a asp-action="Details" asp-route-id="@appointment.Id" class="btn btn-info btn-sm" title="جزئیات">
+                                                    <a asp-action="Details" asp-route-id="@appointment.AppointmentId" class="btn btn-info btn-sm" title="جزئیات">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                    <a asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-warning btn-sm" title="ویرایش">
+                                                    <a asp-action="Edit" asp-route-id="@appointment.AppointmentId" class="btn btn-warning btn-sm" title="ویرایش">
                                                         <i class="fas fa-edit"></i>
                                                     </a>
-                                                    
-                                                    @if (appointment.Status != "Completed" && appointment.Status != "Cancelled")
+
+                                                    @if (appointment.AppointmentStatus.AppointmentStatusTitle != "Completed" && appointment.AppointmentStatus.AppointmentStatusTitle != "Cancelled")
                                                     {
                                                         <form asp-action="Complete" method="post" style="display: inline;">
-                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <input type="hidden" name="id" value="@appointment.AppointmentId" />
                                                             <button type="submit" class="btn btn-success btn-sm" title="تکمیل" 
                                                                     onclick="return confirm('آیا مطمئن هستید که این نوبت تکمیل شده است؟')">
                                                                 <i class="fas fa-check"></i>
                                                             </button>
                                                         </form>
                                                     }
-                                                    
-                                                    @if (appointment.Status != "Cancelled")
+
+                                                    @if (appointment.AppointmentStatus.AppointmentStatusTitle != "Cancelled")
                                                     {
                                                         <form asp-action="Cancel" method="post" style="display: inline;">
-                                                            <input type="hidden" name="id" value="@appointment.Id" />
+                                                            <input type="hidden" name="id" value="@appointment.AppointmentId" />
                                                             <button type="submit" class="btn btn-danger btn-sm" title="لغو" 
                                                                     onclick="return confirm('آیا مطمئن هستید که می‌خواهید این نوبت را لغو کنید؟')">
                                                                 <i class="fas fa-times"></i>
                                                             </button>
                                                         </form>
                                                     }
-                                                    
-                                                    <a asp-action="Delete" asp-route-id="@appointment.Id" class="btn btn-danger btn-sm" title="حذف">
+
+                                                    <a asp-action="Delete" asp-route-id="@appointment.AppointmentId" class="btn btn-danger btn-sm" title="حذف">
                                                         <i class="fas fa-trash"></i>
                                                     </a>
                                                 </div>

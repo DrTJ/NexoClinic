@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.AdminOnlyPolicy)]
     public class EmployeeController : Controller
     {
         private readonly ClinicDataContext _context;
@@ -17,7 +20,7 @@ namespace RoyaClinic.Website.Controllers
         public async Task<IActionResult> Index()
         {
             var employees = await _context.Employees
-                .Include(e => e.MainPosition)
+                // .Include(e => e.MainPosition)
                 .ToListAsync();
             return View(employees);
         }
@@ -31,8 +34,8 @@ namespace RoyaClinic.Website.Controllers
             }
 
             var employee = await _context.Employees
-                .Include(e => e.MainPosition)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                // .Include(e => e.MainPosition)
+                .FirstOrDefaultAsync(m => m.EmployeeId == id);
             if (employee == null)
             {
                 return NotFound();
@@ -86,7 +89,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(long id, [Bind("Id,ClinicId,ClinicBranchId,DepartmentId,FirstName,LastName,Email,Phone,MainPositionId,Specialization,LicenseNumber,Experience,Education,Availability,ConsultationFee,IsActive,HireDate,Address,EmergencyContact,EmergencyPhone,CreatedBy")] Employee employee)
         {
-            if (id != employee.Id)
+            if (id != employee.EmployeeId)
             {
                 return NotFound();
             }
@@ -101,7 +104,7 @@ namespace RoyaClinic.Website.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!EmployeeExists(employee.Id))
+                    if (!EmployeeExists(employee.EmployeeId))
                     {
                         return NotFound();
                     }
@@ -146,7 +149,7 @@ namespace RoyaClinic.Website.Controllers
 
         private bool EmployeeExists(long id)
         {
-            return _context.Employees.Any(e => e.Id == id);
+            return _context.Employees.Any(e => e.EmployeeId == id);
         }
     }
 }

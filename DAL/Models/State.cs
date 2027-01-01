@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace RoyaClinic.DAL.Models;
 
 [Table("States", Schema = "dbo")]
+[Index("StateName", Name = "IX_States_StateName")]
 public partial class State
 {
     [Key]
@@ -21,12 +22,10 @@ public partial class State
     [StringLength(100)]
     public string? Country { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime CreatedAt { get; set; }
 
     public long CreatedBy { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? UpdatedAt { get; set; }
 
     public long? UpdatedBy { get; set; }

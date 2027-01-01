@@ -10,7 +10,7 @@ namespace RoyaClinic.DAL.Models;
 public partial class SalaryPayment
 {
     [Key]
-    public int SalaryPaymentId { get; set; }
+    public long SalaryPaymentId { get; set; }
 
     public int ClinicId { get; set; }
 

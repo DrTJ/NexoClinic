@@ -9,9 +9,8 @@ namespace RoyaClinic.DAL.Models;
 
 [Table("AspNetUsers", Schema = "dbo")]
 [Index("NormalizedEmail", Name = "EmailIndex")]
-public partial class AspNetUser : IdentityUser
+public partial class AspNetUser : IdentityUser<int>
 {
-
     [InverseProperty("User")]
     public virtual ICollection<AspNetUserClaim> AspNetUserClaims { get; set; } = new List<AspNetUserClaim>();
 

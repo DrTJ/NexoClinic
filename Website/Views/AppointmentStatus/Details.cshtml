@@ -1,0 +1,122 @@
+@model RoyaClinic.DAL.Models.AppointmentStatus
+@{
+    ViewData["Title"] = "جزئیات وضعیت نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات وضعیت نوبت</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">وضعیت‌های نوبت</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات وضعیت نوبت</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.AppointmentStatusId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">شناسه وضعیت</label>
+                                    <p class="form-control-plaintext">@Model.AppointmentStatusId</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label font-weight-bold">عنوان وضعیت</label>
+                                    <p class="form-control-plaintext">@Model.AppointmentStatusTitle</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        @if (Model.Appointments != null && Model.Appointments.Any())
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label class="control-label font-weight-bold">تعداد نوبت‌های مرتبط</label>
+                                        <p class="form-control-plaintext">@Model.Appointments.Count() نوبت</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card card-secondary">
+                                        <div class="card-header">
+                                            <h3 class="card-title">نوبت‌های مرتبط</h3>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <table class="table table-sm table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>شناسه نوبت</th>
+                                                        <th>بیمار</th>
+                                                        <th>زمان شروع</th>
+                                                        <th>زمان پایان</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var appointment in Model.Appointments.Take(10))
+                                                    {
+                                                        <tr>
+                                                            <td>@appointment.AppointmentId</td>
+                                                            <td>@(appointment.Patient?.FirstName + " " + appointment.Patient?.LastName ?? "نامشخص")</td>
+                                                            <td>@appointment.StartTime.ToString("yyyy/MM/dd HH:mm")</td>
+                                                            <td>@appointment.EndTime.ToString("yyyy/MM/dd HH:mm")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                            @if (Model.Appointments.Count() > 10)
+                                            {
+                                                <div class="card-footer">
+                                                    <small class="text-muted">نمایش 10 مورد از @Model.Appointments.Count() نوبت</small>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle"></i> هیچ نوبتی با این وضعیت ثبت نشده است.
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

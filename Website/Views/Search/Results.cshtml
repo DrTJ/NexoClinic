@@ -1,0 +1,128 @@
+@model RoyaClinic.Website.Services.GlobalSearchResult
+@{
+    ViewData["Title"] = "نتایج جستجو";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">نتایج جستجو</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">جستجو</a></li>
+                    <li class="breadcrumb-item active">نتایج</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <!-- Search Summary -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5>عبارت جستجو: "@Model.Query"</h5>
+                                <p class="text-muted">@Model.TotalResults نتیجه یافت شد</p>
+                            </div>
+                            <div class="col-md-4 text-left">
+                                <a href="@Url.Action("Index")" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> جستجوی جدید
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                @if (Model.TotalResults == 0)
+                {
+                    <div class="card mt-4">
+                        <div class="card-body text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">نتیجه‌ای یافت نشد</h4>
+                            <p class="text-muted">برای عبارت جستجوی "@Model.Query" نتیجه‌ای یافت نشد.</p>
+                            <a href="@Url.Action("Index")" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> بازگشت به جستجو
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var entityGroup in Model.Results.Where(g => g.Value.Any()))
+                    {
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-@GetEntityIcon(entityGroup.Key) mr-2"></i>
+                                    @GetEntityTypeName(entityGroup.Key)
+                                    <span class="badge badge-primary">@entityGroup.Value.Count</span>
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group">
+                                    @foreach (var item in entityGroup.Value)
+                                    {
+                                        <a href="@item.Url" class="list-group-item list-group-item-action">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h6 class="mb-1">@item.Title</h6>
+                                                <small class="text-muted">@GetEntityTypeName(item.EntityType)</small>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(item.Subtitle))
+                                            {
+                                                <p class="mb-1 text-muted">@item.Subtitle</p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <small class="text-muted">@item.Description</small>
+                                            }
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@{
+    string GetEntityIcon(string entityType)
+    {
+        return entityType switch
+        {
+            "Patient" => "user",
+            "Appointment" => "calendar",
+            "Visit" => "stethoscope",
+            "Bill" => "file-invoice-dollar",
+            "Service" => "cogs",
+            "Employee" => "user-md",
+            _ => "circle"
+        };
+    }
+
+    string GetEntityTypeName(string entityType)
+    {
+        return entityType switch
+        {
+            "Patient" => "بیماران",
+            "Appointment" => "نوبت‌ها",
+            "Visit" => "ویزیت‌ها",
+            "Bill" => "صورتحساب‌ها",
+            "Service" => "خدمات",
+            "Employee" => "کارکنان",
+            _ => entityType
+        };
+    }
+}

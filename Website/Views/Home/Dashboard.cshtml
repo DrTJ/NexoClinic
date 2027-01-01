@@ -65,6 +65,283 @@
 </div>
 <!-- /.row -->
 
+<!-- Financial Metrics Row -->
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>@Model.FinancialMetrics.CurrentMonthRevenue.ToString("N0") تومان</h3>
+                <p>درآمد ماه جاری</p>
+                <div class="text-xs">
+                    @if (Model.FinancialMetrics.RevenueChangePercent >= 0)
+                    {
+                        <span class="text-success">
+                            <i class="fas fa-arrow-up"></i> @Model.FinancialMetrics.RevenueChangePercent.ToString("F1")%
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">
+                            <i class="fas fa-arrow-down"></i> @Math.Abs(Model.FinancialMetrics.RevenueChangePercent).ToString("F1")%
+                        </span>
+                    }
+                    <span class="text-muted">نسبت به ماه گذشته</span>
+                </div>
+            </div>
+            <div class="icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <a href="#" class="small-box-footer">گزارش مالی <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>@Model.FinancialMetrics.PendingPaymentsCount</h3>
+                <p>پرداخت‌های در انتظار</p>
+                <div class="text-xs">
+                    <span class="text-danger">@Model.FinancialMetrics.OverdueAmount.ToString("N0") تومان</span>
+                    <span class="text-muted">معوق</span>
+                </div>
+            </div>
+            <div class="icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <a href="#" class="small-box-footer">مشاهده فاکتورها <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>@Model.PatientStatistics.TotalPatients</h3>
+                <p>کل بیماران</p>
+                <div class="text-xs">
+                    <span class="text-success">+@Model.PatientStatistics.NewPatientsThisMonth</span>
+                    <span class="text-muted">بیمار جدید این ماه</span>
+                </div>
+            </div>
+            <div class="icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <a href="#" class="small-box-footer">مدیریت بیماران <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-secondary">
+            <div class="inner">
+                <h3>@Model.AppointmentAnalytics.UtilizationRate.ToString("F1")%</h3>
+                <p>نرخ بهره‌وری</p>
+                <div class="text-xs">
+                    <span class="text-info">@Model.AppointmentAnalytics.MonthlyCompletedAppointments</span>
+                    <span class="text-muted">نوبت تکمیل شده</span>
+                </div>
+            </div>
+            <div class="icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <a href="#" class="small-box-footer">گزارش نوبت‌ها <i class="fas fa-arrow-circle-right"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+    <!-- Revenue Trend Chart -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-line mr-1"></i>
+                    روند درآمد (۶ ماه گذشته)
+                </h3>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" style="height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Status Chart -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-pie mr-1"></i>
+                    وضعیت نوبت‌های امروز
+                </h3>
+            </div>
+            <div class="card-body">
+                <canvas id="appointmentStatusChart" style="height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Employee Performance and Upcoming Appointments Row -->
+<div class="row">
+    <!-- Top Performers -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-star mr-1"></i>
+                    بهترین عملکرد (بر اساس درآمد)
+                </h3>
+            </div>
+            <div class="card-body">
+                @if (Model.TopPerformers.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>رتبه</th>
+                                    <th>نام پزشک</th>
+                                    <th>نوبت‌ها</th>
+                                    <th>درآمد</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var rank = 1; }
+                                @foreach (var performer in Model.TopPerformers)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge badge-warning">@rank</span>
+                                        </td>
+                                        <td>@performer.EmployeeName</td>
+                                        <td>@performer.TotalAppointments</td>
+                                        <td>@performer.RevenueGenerated.ToString("N0") تومان</td>
+                                    </tr>
+                                    rank++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        اطلاعاتی برای نمایش وجود ندارد.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-calendar-alt mr-1"></i>
+                    نوبت‌های آینده (۷ روز)
+                </h3>
+            </div>
+            <div class="card-body">
+                @if (Model.UpcomingAppointments.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var appointment in Model.UpcomingAppointments.Take(10))
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@appointment.Patient.FirstName @appointment.Patient.LastName</strong><br>
+                                    <small class="text-muted">
+                                        @appointment.Service.Name -
+                                        @appointment.StartTime.ToString("yyyy/MM/dd") -
+                                        @appointment.StartTime.ToString("HH:mm")
+                                    </small>
+                                </div>
+                                <span class="badge badge-info">@appointment.Employee.FirstName @appointment.Employee.LastName</span>
+                            </div>
+                        }
+                    </div>
+                    @if (Model.UpcomingAppointments.Count > 10)
+                    {
+                        <div class="text-center mt-2">
+                            <small class="text-muted">و @(Model.UpcomingAppointments.Count - 10) نوبت دیگر...</small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        هیچ نوبتی برای روزهای آینده ثبت نشده است.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Payments Widget -->
+@if (Model.PendingPayments.Any())
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-money-bill-wave mr-1"></i>
+                        پرداخت‌های در انتظار تایید
+                    </h3>
+                    <div class="card-tools">
+                        <span class="badge badge-warning">@Model.PendingPayments.Count فاکتور</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>شماره فاکتور</th>
+                                    <th>بیمار</th>
+                                    <th>مبلغ</th>
+                                    <th>سررسید</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var bill in Model.PendingPayments.Take(5))
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge badge-light">@(bill.BillNumber ?? bill.Id.ToString())</span>
+                                        </td>
+                                        <td>@bill.Patient.FirstName @bill.Patient.LastName</td>
+                                        <td>@bill.PatientPayAmount.ToString("N0") تومان</td>
+                                        <td>
+                                            @if (bill.DueDate.HasValue)
+                                            {
+                                                <span class="@(bill.DueDate.Value < DateTime.Today ? "text-danger" : "text-muted")">
+                                                    @bill.DueDate.Value.ToString("yyyy/MM/dd")
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-warning">@bill.BillStatus.StatusName</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 <!-- Main row -->
 <div class="row">
     <!-- Today's Appointments -->
@@ -104,7 +381,7 @@
                                     <tr>
                                         <td>
                                             <span class="badge badge-info">
-                                                @appointment.AppointmentTime.ToString("HH:mm")
+                                                @appointment.StartTime.ToString("HH:mm")
                                             </span>
                                         </td>
                                         <td>
@@ -155,3 +432,534 @@
     </section>
 </div>
 <!-- /.row (main row) -->
+
+<!-- Daily Scheduling Section -->
+<div class="row mt-3">
+    <section class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">
+                    <i class="fas fa-calendar-plus mr-1"></i>
+                    برنامه‌ریزی روزانه
+                </h3>
+                <div>
+                    <span class="badge badge-light">تاریخ انتخاب‌شده: @RoyaClinic.Website.Helpers.PersianDateHelper.GregorianToPersian(Model.SelectedDate, "yyyy/MM/dd")</span>
+                </div>
+            </div>
+            <div class="card-body">
+                @Html.AntiForgeryToken()
+                <!-- Persian month days ribbon -->
+                <div class="d-flex flex-row flex-wrap mb-3" style="gap:8px;">
+                    @foreach (var d in Model.MonthDays)
+                    {
+                        var isSelected = d.Date == Model.SelectedDate.Date;
+                        var dayText = RoyaClinic.Website.Helpers.PersianDateHelper.GregorianToPersian(d, "dd");
+                        var pc2 = new System.Globalization.PersianCalendar();
+                        var monthIndex = pc2.GetMonth(d);
+                        var monthNames = new[] { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
+                        var monthNameFa = monthNames[Math.Max(1, Math.Min(12, monthIndex)) - 1];
+                        var dayName = new System.Globalization.CultureInfo("fa-IR").DateTimeFormat.GetDayName(d.DayOfWeek);
+                        <a class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-primary")"
+                           href="@Url.Action("Dashboard", "Home", new { date = d.ToString("yyyy-MM-dd") })">
+                            @($"{dayText} {monthNameFa}")<br><small class="">(@dayName)</small>
+                        </a>
+                    }
+                </div>
+
+                <!-- Hours list -->
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width:100px">ساعت</th>
+                                @* <th>بیماران (نام، سپس \", شماره‌اتاق\" برای تعیین اتاق)</th> *@
+                            </tr>
+                        </thead>
+                        <tbody id="daily-schedule-body">
+                            @if (Model.AvailableHours.Any())
+                            {
+                                foreach (var h in Model.AvailableHours)
+                                {
+                                    <tr data-hour="@h">
+                                        <td class="text-right">
+                                            <span class="badge badge-info">@h:00</span>
+                                        </td>
+                                        <td>
+                                            <div class="selected-badges mb-2" data-hour="@h"></div>
+                                            <input type="text" class="form-control schedule-input" placeholder="نام بیمار / کد اتاق" data-hour="@h" autocomplete="off" />
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">برای این تاریخ الگویی تعریف نشده است.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-left">
+                    <button id="saveScheduleBtn" class="btn btn-success">
+                        <i class="fas fa-save mr-1"></i> ذخیره برنامه
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let roomResults = [];
+
+    (function() {
+        const selectedDate = '@Model.SelectedDate.ToString("yyyy-MM-dd")';
+        const searchUrl = '@Url.Action("SearchPatients", "Appointment")';
+        const updateUrl = '@Url.Action("UpdateDailySchedule", "Appointment")';
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const preloaded = @Html.Raw(ViewBag.HourlySelectionsJson ?? "{}");
+        const rooms = @Html.Raw(ViewBag.RoomsJson ?? "[]");
+        const roomsById = {};
+        if (Array.isArray(rooms)) {
+            rooms.forEach(r => { roomsById[r.roomId] = r; });
+        }
+
+        // State: hour -> [{ patientId, fullName, roomId }]
+        const scheduleState = {};
+
+        // Debug: initialization
+        console.groupCollapsed('Dashboard Daily Scheduling');
+        console.log('init:selectedDate', selectedDate);
+        console.log('init:searchUrl', searchUrl);
+        console.log('init:updateUrl', updateUrl);
+        console.log('init:tokenPresent', !!token);
+        console.log('init:rooms', rooms);
+        console.log('init:roomsById', roomsById);
+        try { console.log('init:preloaded', preloaded); } catch(e) { console.log('init:preloaded parse error', e); }
+        console.log('init:roomsCount', Array.isArray(rooms) ? rooms.length : 0);
+
+        // Autocomplete dropdown element (single, reused)
+        const dropdown = document.createElement('div');
+        dropdown.className = 'dropdown-menu show';
+        dropdown.style.position = 'absolute';
+        dropdown.style.zIndex = 2000;
+        dropdown.style.display = 'none';
+        document.body.appendChild(dropdown);
+
+        let activeInput = null;
+        let highlightedIndex = -1;
+        let currentResults = [];
+        
+        let dropdownMode = 'patients'; // 'patients' | 'rooms'
+        let pendingPatient = null; // when switching to rooms mode
+
+        function closeDropdown() {
+            console.log('dropdown:close');
+            dropdown.style.display = 'none';
+            dropdown.innerHTML = '';
+            activeInput = null;
+            highlightedIndex = -1;
+            currentResults = [];
+            roomResults = [];
+            dropdownMode = 'patients';
+            pendingPatient = null;
+        }
+
+        function positionDropdown(input) {
+            const rect = input.getBoundingClientRect();
+            dropdown.style.left = (rect.left + window.scrollX) + 'px';
+            dropdown.style.top = (rect.top + window.scrollY + rect.height) + 'px';
+            dropdown.style.minWidth = rect.width + 'px';
+        }
+
+        function convertPersianToEnglishDigits(str) {
+            // Convert Persian/Farsi digits (۰۱۲۳۴۵۶۷۸۹) to English digits (0123456789)
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            let result = str;
+            for (let i = 0; i < 10; i++) {
+                result = result.replace(new RegExp(persianDigits[i], 'g'), englishDigits[i]);
+            }
+
+            console.log('convertPersianToEnglishDigits', { input: str, output: result });
+
+            return result;
+        }
+
+        function parseRoomId(text) {
+            // Expect pattern "... / 12"
+            const m = text.split('/').map(s => s.trim());
+            if (m.length >= 2) {
+                const last = convertPersianToEnglishDigits(m[m.length - 1]);
+                const num = parseInt(last, 10);
+                if (!isNaN(num)) return num;
+            }
+            return 0;
+        }
+
+        function filterRooms(query) {
+            const q = convertPersianToEnglishDigits((query || '').trim());
+            const qNum = parseInt(q, 10);
+            const isNum = !isNaN(qNum);
+            let list = Array.isArray(rooms) ? rooms : [];
+            if (!q) return list.slice(0, 20);
+            return list.filter(r => {
+                const idMatch = isNum && String(r.roomId).startsWith(String(qNum));
+                const codeMatch = (r.code || '').toLowerCase().includes(q.toLowerCase());
+                const titleMatch = (r.title || '').toLowerCase().includes(q.toLowerCase());
+                return idMatch || codeMatch || titleMatch;
+            }).slice(0, 20);
+        }
+
+        function addBadge(hour, item) {
+            scheduleState[hour] = scheduleState[hour] || [];
+            // Avoid duplicates by patientId
+            if (scheduleState[hour].some(x => x.patientId === item.patientId)) {
+                console.log('badge:duplicateIgnored', { hour, item });
+                return;
+            }
+            console.log('badge:add', { hour, item });
+            scheduleState[hour].push(item);
+            const container = document.querySelector('.selected-badges[data-hour="' + hour + '"]');
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-secondary mr-2 mb-1';
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.gap = '8px';
+            badge.style.padding = '8px 12px';
+            badge.style.lineHeight = '1.6';
+            
+            const room = (item.roomId != null) ? roomsById[item.roomId] : null;
+            const roomDisplay = room ? (room.code || room.title || '') : '';
+            
+            const textContainer = document.createElement('div');
+            textContainer.style.textAlign = 'right';
+            textContainer.style.fontSize = 'initial';
+            textContainer.style.fontWeight = 'normal';
+            textContainer.innerHTML = item.fullName + (roomDisplay ? ('<br><span style="color: white;">اتاق ' + roomDisplay + '</span>') : '');
+            
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'close';
+            close.style.margin = '0';
+            close.style.padding = '0';
+            close.style.fontSize = '1.5rem';
+            close.style.lineHeight = '1';
+            close.style.color = 'white';
+            close.style.opacity = '0.8';
+            close.innerHTML = '&times;';
+            close.onclick = function() {
+                // remove from state
+                scheduleState[hour] = scheduleState[hour].filter(x => x.patientId !== item.patientId);
+                badge.remove();
+                console.log('badge:remove', { hour, patientId: item.patientId, state: scheduleState[hour] });
+            };
+            
+            console.log('badge:roomCode', { itemRoomId: item.roomId, roomsById: roomsById, room, roomDisplay, badge });
+            
+            badge.appendChild(close);
+            badge.appendChild(textContainer);
+            container.appendChild(badge);
+            console.log('state:afterAdd', { hour, state: scheduleState[hour] });
+        }
+
+        function renderDropdown(results) {
+            dropdown.innerHTML = '';
+            if (dropdownMode === 'patients') {
+                console.log('dropdown:render:patients', { count: results.length, highlightedIndex });
+                results.forEach((r, idx) => {
+                    const a = document.createElement('a');
+                    a.className = 'dropdown-item' + (idx === highlightedIndex ? ' active' : '');
+                    a.href = '#';
+                    a.textContent = r.fullName + ' - ' + r.nationalCode;
+                    a.onclick = function(e) {
+                        e.preventDefault();
+                        selectResult(idx);
+                    };
+                    dropdown.appendChild(a);
+                });
+            } else {
+                console.log('dropdown:render:rooms', { count: results.length, highlightedIndex, pendingPatient });
+                results.forEach((r, idx) => {
+                    const a = document.createElement('a');
+                    a.className = 'dropdown-item' + (idx === highlightedIndex ? ' active' : '');
+                    a.href = '#';
+                    a.textContent = 'اتاق ' + (r.code ? (' - ' + r.code) : '') + (r.title ? (' - ' + r.title) : '');
+                    a.onclick = function(e) {
+                        e.preventDefault();
+                        selectResult(idx);
+                    };
+                    dropdown.appendChild(a);
+                });
+            }
+        }
+
+        function selectResult(index) {
+            console.log('selectResult', { index, mode: dropdownMode, highlightedIndex, pendingPatient });
+
+            if (!activeInput) {
+                console.log('select:ignored:noActiveInput');
+                return;
+            }
+            if (dropdownMode === 'patients') {
+                if (index < 0 || index >= currentResults.length) {
+                    console.log('select:ignored', { index, hasActive: !!activeInput, results: currentResults.length });
+                    return;
+                }
+                const hour = parseInt(activeInput.getAttribute('data-hour'), 10);
+                const roomId = parseRoomId(activeInput.value);
+                const chosen = currentResults[index];
+                console.log('select:chosenPatient', { hour, roomId, chosen });
+                addBadge(hour, { patientId: chosen.patientId, fullName: chosen.fullName, roomId: roomId });
+                activeInput.value = '';
+                closeDropdown();
+            } else {
+                // rooms mode
+                let chosenRoomId = -1;
+                if (index >= 0 && index < roomResults.length) {
+                    chosenRoomId = roomResults[index].roomId;
+                } else {
+                    chosenRoomId = parseRoomId(activeInput.value);
+                }
+                if (!pendingPatient || chosenRoomId < 0) {
+                    console.log('select:rooms:invalid', { pendingPatient, chosenRoomId });
+                    return;
+                }
+                const hour = parseInt(activeInput.getAttribute('data-hour'), 10);
+                console.log('select:chosenRoom', { hour, chosenRoomId, pendingPatient });
+                addBadge(hour, { patientId: pendingPatient.patientId, fullName: pendingPatient.fullName, roomId: chosenRoomId });
+                activeInput.value = '';
+                closeDropdown();
+            }
+        }
+
+        function onInputKeydown(e) {
+            if (dropdown.style.display !== 'none' && activeInput === e.target) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    highlightedIndex = Math.min(highlightedIndex + 1, currentResults.length - 1);
+                    console.log('keydown:ArrowDown', { highlightedIndex });
+                    renderDropdown(dropdownMode === 'patients' ? currentResults : roomResults);
+                    return;
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    highlightedIndex = Math.max(highlightedIndex - 1, 0);
+                    console.log('keydown:ArrowUp', { highlightedIndex });
+                    renderDropdown(dropdownMode === 'patients' ? currentResults : roomResults);
+                    return;
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    console.log('keydown:Enter', { highlightedIndex });
+                    if (dropdownMode === 'patients') {
+                        selectResult(highlightedIndex >= 0 ? highlightedIndex : 0);
+                    } else {
+                        // rooms mode: try selected room or parse from input
+                        let idx = highlightedIndex >= 0 ? highlightedIndex : -1;
+                        selectResult(idx);
+                    }
+                    return;
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    console.log('keydown:Escape');
+                    closeDropdown();
+                    return;
+                }
+            }
+        }
+
+        document.addEventListener('click', function(ev) {
+            if (dropdown.style.display !== 'none' && !dropdown.contains(ev.target)) {
+                if (!activeInput || ev.target !== activeInput) {
+                    console.log('document:clickOutsideDropdown');
+                    closeDropdown();
+                }
+            }
+        });
+
+        document.querySelectorAll('.schedule-input').forEach(function(input) {
+            input.addEventListener('input', function(ev) {
+                const text = ev.target.value.trim();
+                if (!text) { console.log('input:empty'); closeDropdown(); return; }
+                activeInput = ev.target;
+                positionDropdown(activeInput);
+                const slashIndex = text.indexOf('/');
+                if (slashIndex !== -1) {
+                    // Switch to rooms mode
+                    if (dropdownMode !== 'rooms') {
+                        dropdownMode = 'rooms';
+                        // pick current highlighted patient if available
+                        pendingPatient = (currentResults && currentResults.length > 0)
+                            ? currentResults[Math.max(0, highlightedIndex)]
+                            : pendingPatient;
+                        console.log('mode:switchToRooms', { pendingPatient });
+                        
+                        // Update input to show the selected patient's full name before the "/"
+                        if (pendingPatient && pendingPatient.fullName) {
+                            const roomQuery = text.substring(slashIndex + 1);
+                            ev.target.value = pendingPatient.fullName + ' / ' + roomQuery;
+                        }
+                    }
+                    const roomQuery = text.substring(slashIndex + 1).trim();
+                    roomResults = filterRooms(roomQuery);
+                    highlightedIndex = roomResults.length > 0 ? 0 : -1;
+                    if (roomResults.length > 0) {
+                        renderDropdown(roomResults);
+                        dropdown.style.display = 'block';
+                    } else {
+                        renderDropdown([]);
+                        dropdown.style.display = 'block';
+                    }
+                } else {
+                    // Patients mode
+                    dropdownMode = 'patients';
+                    pendingPatient = null;
+                    console.log('search:fetch', { q: text });
+                    fetch(searchUrl + '?q=' + encodeURIComponent(text))
+                        .then(r => r.json())
+                        .then(data => {
+                            currentResults = data || [];
+                            highlightedIndex = currentResults.length > 0 ? 0 : -1;
+                            console.log('search:results', { count: currentResults.length });
+                            if (currentResults.length > 0) {
+                                renderDropdown(currentResults);
+                                dropdown.style.display = 'block';
+                            } else {
+                                closeDropdown();
+                            }
+                        })
+                        .catch((err) => { console.log('search:error', err); closeDropdown(); });
+                }
+            });
+            input.addEventListener('keydown', onInputKeydown);
+            input.addEventListener('focus', function() {
+                activeInput = input;
+                console.log('input:focus', { hour: input.getAttribute('data-hour') });
+            });
+        });
+
+        document.getElementById('saveScheduleBtn').addEventListener('click', function() {
+            // Build payloads
+            const schedule = {};
+            const roomMap = {};
+            Object.keys(scheduleState).forEach(h => {
+                scheduleState[h].forEach(item => {
+                    schedule[item.patientId] = parseInt(h, 10);
+                    if (item.roomId) {
+                        roomMap[item.patientId] = item.roomId;
+                    }
+                });
+            });
+            console.log('save:payload', { scheduleCount: Object.keys(schedule).length, roomCount: Object.keys(roomMap).length, schedule, roomMap });
+            if (Object.keys(schedule).length === 0) {
+                Swal.fire({ icon: 'warning', title: 'موردی انتخاب نشده است.' });
+                return;
+            }
+            fetch(updateUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ date: selectedDate, schedule: schedule, roomMap: roomMap })
+            }).then(r => {
+                if (!r.ok) { console.log('save:serverNotOk', r.status); throw new Error('Failed'); }
+                return r.json();
+            }).then((resp) => {
+                console.log('save:success', resp);
+                Swal.fire({ icon: 'success', title: 'برنامه ذخیره شد.' }).then(() => {
+                    window.location.href = '@Url.Action("Dashboard","Home")' + '?date=' + encodeURIComponent(selectedDate);
+                });
+            }).catch((err) => {
+                console.log('save:error', err);
+                Swal.fire({ icon: 'error', title: 'خطا در ذخیره برنامه.' });
+            });
+        });
+
+        // Preload existing selections
+        if (preloaded && typeof preloaded === 'object') {
+            console.log('preload:start');
+            Object.keys(preloaded).forEach(h => {
+                const list = preloaded[h] || [];
+                console.log('preload:hour', { hour: h, count: list.length });
+                list.forEach(x => addBadge(parseInt(h, 10), { patientId: x.patientId, fullName: x.fullName, roomId: x.roomId }));
+            });
+            console.log('preload:done', scheduleState);
+        }
+        console.groupEnd();
+    })();
+
+    // Initialize Charts
+    (function() {
+        // Revenue Trend Chart
+        const revenueCtx = document.getElementById('revenueChart');
+        if (revenueCtx) {
+            const revenueData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueTrendData.Select(d => new { label = d.Label, value = d.Value })));
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: revenueData.map(d => d.label),
+                    datasets: [{
+                        label: 'درآمد (تومان)',
+                        data: revenueData.map(d => d.value),
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('fa-IR') + ' تومان';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Appointment Status Chart
+        const statusCtx = document.getElementById('appointmentStatusChart');
+        if (statusCtx) {
+            const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AppointmentStatusData));
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusData.map(d => d.label),
+                    datasets: [{
+                        data: statusData.map(d => d.value),
+                        backgroundColor: statusData.map(d => d.color),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+}

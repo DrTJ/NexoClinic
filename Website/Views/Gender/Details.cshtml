@@ -1,0 +1,117 @@
+@model RoyaClinic.DAL.Models.Gender
+@{
+    ViewData["Title"] = "جزئیات جنسیت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات جنسیت</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">جنسیت‌ها</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات جنسیت</h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.GenderId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">شناسه:</dt>
+                            <dd class="col-sm-8">@Model.GenderId</dd>
+                            
+                            <dt class="col-sm-4">نام جنسیت:</dt>
+                            <dd class="col-sm-8">@Model.GenderName</dd>
+                            
+                            <dt class="col-sm-4">تعداد بیماران مرتبط:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge badge-info badge-lg">@Model.Patients.Count بیمار</span>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                        </a>
+                    </div>
+                </div>
+
+                @if (Model.Patients.Any())
+                {
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h3 class="card-title">بیماران با این جنسیت</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>شناسه بیمار</th>
+                                            <th>نام</th>
+                                            <th>نام خانوادگی</th>
+                                            <th>شماره پرونده</th>
+                                            <th>عملیات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var patient in Model.Patients.Take(10))
+                                        {
+                                            <tr>
+                                                <td>@patient.PatientId</td>
+                                                <td>@patient.FirstName</td>
+                                                <td>@patient.LastName</td>
+                                                <td>@patient.PatientCode</td>
+                                                <td>
+                                                    <a href="@Url.Action("Details", "Patient", new { id = patient.PatientId })" class="btn btn-info btn-sm" title="جزئیات بیمار">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (Model.Patients.Count > 10)
+                            {
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-info-circle"></i> تنها 10 بیمار اول نمایش داده شده است. در مجموع @Model.Patients.Count بیمار با این جنسیت وجود دارد.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-info-circle"></i> هیچ بیماری با این جنسیت ثبت نشده است.
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+

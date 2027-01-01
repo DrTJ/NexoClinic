@@ -1,3 +1,4 @@
+@using RoyaClinic.DAL.Models
 @model RoyaClinic.DAL.Models.Patient
 @{
     ViewData["Title"] = "ویرایش بیمار";
@@ -23,24 +24,7 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
+        
         <div class="row">
             <div class="col-12">
                 <div class="card">
@@ -50,67 +34,115 @@
                     <form asp-action="Edit">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="PatientId" />
+                            
+                            <h5 class="text-primary border-bottom pb-2 mb-3">اطلاعات اولیه</h5>
                             
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="FirstName" class="control-label">First Name</label>
-                                        <input asp-for="FirstName" class="form-control" />
-                                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                                        <label for="PatientCode" class="control-label">کد بیمار <span class="text-danger">*</span></label>
+                                        <input asp-for="PatientCode" class="form-control" />
+                                        <span asp-validation-for="PatientCode" class="text-danger"></span>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="LastName" class="control-label">Last Name</label>
-                                        <input asp-for="LastName" class="form-control" />
-                                        <span asp-validation-for="LastName" class="text-danger"></span>
+                                        <label for="NationalCode" class="control-label">کد ملی <span class="text-danger">*</span></label>
+                                        <input asp-for="NationalCode" class="form-control" maxlength="20" />
+                                        <span asp-validation-for="NationalCode" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="GenderId" class="control-label">جنسیت</label>
+                                        <select asp-for="GenderId" class="form-control" asp-items="@(new SelectList(ViewBag.Genders, nameof(Gender.GenderId), nameof(Gender.GenderName)))">
+                                            <option value="">انتخاب جنسیت</option>
+                                        </select>
+                                        <span asp-validation-for="GenderId" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="FirstName" class="control-label">نام <span class="text-danger">*</span></label>
+                                        <input asp-for="FirstName" class="form-control" />
+                                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="LastName" class="control-label">نام خانوادگی <span class="text-danger">*</span></label>
+                                        <input asp-for="LastName" class="form-control" />
+                                        <span asp-validation-for="LastName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="FatherName" class="control-label">نام پدر</label>
+                                        <input asp-for="FatherName" class="form-control" />
+                                        <span asp-validation-for="FatherName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">اطلاعات تماس</h5>
+                            
+                            <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="Email" class="control-label">Email</label>
+                                        <label for="Email" class="control-label">ایمیل <span class="text-danger">*</span></label>
                                         <input asp-for="Email" class="form-control" type="email" />
                                         <span asp-validation-for="Email" class="text-danger"></span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="Phone" class="control-label">Phone</label>
+                                        <label for="Phone" class="control-label">تلفن <span class="text-danger">*</span></label>
                                         <input asp-for="Phone" class="form-control" />
                                         <span asp-validation-for="Phone" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
                             
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">تاریخ‌ها</h5>
+                            
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="DateOfBirth" class="control-label">Date of Birth</label>
+                                        <label for="DateOfBirth" class="control-label">تاریخ تولد <span class="text-danger">*</span></label>
                                         <input asp-for="DateOfBirth" class="form-control" type="date" />
                                         <span asp-validation-for="DateOfBirth" class="text-danger"></span>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="DateOfBirthShamsi" class="control-label">Date of Birth (Shamsi)</label>
-                                        <input asp-for="DateOfBirthShamsi" class="form-control" />
+                                        <label for="DateOfBirthShamsi" class="control-label">تاریخ تولد (شمسی) <span class="text-danger">*</span></label>
+                                        <input asp-for="DateOfBirthShamsi" class="form-control" placeholder="1400/01/01" />
                                         <span asp-validation-for="DateOfBirthShamsi" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="FirstVisitDate" class="control-label">تاریخ اولین مراجعه <span class="text-danger">*</span></label>
+                                        <input asp-for="FirstVisitDate" class="form-control" type="datetime-local" />
+                                        <span asp-validation-for="FirstVisitDate" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
                             
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">آدرس</h5>
+                            
                             <div class="form-group">
-                                <label for="Address" class="control-label">Address</label>
+                                <label for="Address" class="control-label">آدرس</label>
                                 <textarea asp-for="Address" class="form-control" rows="2"></textarea>
                                 <span asp-validation-for="Address" class="text-danger"></span>
                             </div>
                             
                             <div class="form-group">
-                                <label for="Address2" class="control-label">Address 2</label>
+                                <label for="Address2" class="control-label">آدرس 2</label>
                                 <textarea asp-for="Address2" class="form-control" rows="2"></textarea>
                                 <span asp-validation-for="Address2" class="text-danger"></span>
                             </div>
@@ -118,54 +150,88 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="StateId" class="control-label">State</label>
-                                        <select asp-for="StateId" class="form-control" asp-items="@(new SelectList(ViewBag.States, "StateId", "StateName"))">
-                                            <option value="">Select State</option>
+                                        <label for="StateId" class="control-label">استان</label>
+                                        <select asp-for="StateId" class="form-control" asp-items="@(new SelectList(ViewBag.States, nameof(State.StateId), nameof(State.StateName)))">
+                                            <option value="">انتخاب استان</option>
                                         </select>
                                         <span asp-validation-for="StateId" class="text-danger"></span>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="CityId" class="control-label">City</label>
-                                        <select asp-for="CityId" class="form-control" asp-items="@(new SelectList(ViewBag.Cities, "CityId", "CityName"))">
-                                            <option value="">Select City</option>
+                                        <label for="CityId" class="control-label">شهر</label>
+                                        <select asp-for="CityId" class="form-control" asp-items="@(new SelectList(ViewBag.Cities, nameof(City.CityId), nameof(City.CityName)))">
+                                            <option value="">انتخاب شهر</option>
                                         </select>
                                         <span asp-validation-for="CityId" class="text-danger"></span>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="PostalCode" class="control-label">Postal Code</label>
+                                        <label for="PostalCode" class="control-label">کد پستی</label>
                                         <input asp-for="PostalCode" class="form-control" />
                                         <span asp-validation-for="PostalCode" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
                             
-                            <div class="form-group">
-                                <label for="Notes" class="control-label">Notes</label>
-                                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
-                                <span asp-validation-for="Notes" class="text-danger"></span>
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">اطلاعات بیمه</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="InsuranceId" class="control-label">بیمه پایه</label>
+                                        <select asp-for="InsuranceId" class="form-control" asp-items="@(new SelectList(ViewBag.Insurances, nameof(Insurance.InsuranceId), nameof(Insurance.InsuranceName)))">
+                                            <option value="">انتخاب بیمه</option>
+                                        </select>
+                                        <span asp-validation-for="InsuranceId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="ComplementaryInsuranceId" class="control-label">بیمه تکمیلی</label>
+                                        <select asp-for="ComplementaryInsuranceId" class="form-control" asp-items="@(new SelectList(ViewBag.ComplementaryInsurances, nameof(Insurance.InsuranceId), nameof(Insurance.InsuranceName)))">
+                                            <option value="">انتخاب بیمه تکمیلی</option>
+                                        </select>
+                                        <span asp-validation-for="ComplementaryInsuranceId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="InsuranceNumber" class="control-label">شماره بیمه</label>
+                                        <input asp-for="InsuranceNumber" class="form-control" />
+                                        <span asp-validation-for="InsuranceNumber" class="text-danger"></span>
+                                    </div>
+                                </div>
                             </div>
                             
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">سوابق پزشکی و یادداشت‌ها</h5>
+                            
                             <div class="form-group">
-                                <label for="MedicalHistory" class="control-label">Medical History</label>
+                                <label for="MedicalHistory" class="control-label">سابقه پزشکی</label>
                                 <textarea asp-for="MedicalHistory" class="form-control" rows="3"></textarea>
                                 <span asp-validation-for="MedicalHistory" class="text-danger"></span>
                             </div>
                             
+                            <div class="form-group">
+                                <label for="Notes" class="control-label">یادداشت‌ها <span class="text-danger">*</span></label>
+                                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Notes" class="text-danger"></span>
+                            </div>
+                            
+                            <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">تماس اضطراری</h5>
+                            
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="EmergencyContact" class="control-label">Emergency Contact</label>
+                                        <label for="EmergencyContact" class="control-label">تماس اضطراری <span class="text-danger">*</span></label>
                                         <input asp-for="EmergencyContact" class="form-control" />
                                         <span asp-validation-for="EmergencyContact" class="text-danger"></span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="EmergencyPhone" class="control-label">Emergency Phone</label>
+                                        <label for="EmergencyPhone" class="control-label">تلفن اضطراری <span class="text-danger">*</span></label>
                                         <input asp-for="EmergencyPhone" class="form-control" />
                                         <span asp-validation-for="EmergencyPhone" class="text-danger"></span>
                                     </div>
@@ -173,10 +239,11 @@
                             </div>
                             
                             <input asp-for="CreatedBy" type="hidden" />
+                            <input asp-for="UpdatedBy" type="hidden" value="1" />
                         </div>
                         <div class="card-footer">
                             <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
-                            <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-info">مشاهده جزئیات</a>
+                            <a href="@Url.Action("Details", new { id = Model.PatientId })" class="btn btn-info">مشاهده جزئیات</a>
                             <a href="@Url.Action("Index")" class="btn btn-secondary">لغو</a>
                         </div>
                     </form>
@@ -187,5 +254,50 @@
 </section>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            // Load cities for the selected state on page load
+            var currentStateId = $('#StateId').val();
+            var currentCityId = $('#CityId').val();
+            
+            if (currentStateId) {
+                loadCities(currentStateId, currentCityId);
+            }
+            
+            // Handle state change
+            $('#StateId').change(function() {
+                var stateId = $(this).val();
+                loadCities(stateId, null);
+            });
+            
+            function loadCities(stateId, selectedCityId) {
+                var citySelect = $('#CityId');
+                
+                // Clear existing options except the first one
+                citySelect.empty();
+                citySelect.append('<option value="">انتخاب شهر</option>');
+                
+                if (stateId) {
+                    // Fetch cities for the selected state
+                    $.ajax({
+                        url: '@Url.Action("GetCitiesByState", "Patient")',
+                        type: 'GET',
+                        data: { stateId: stateId },
+                        success: function(cities) {
+                            $.each(cities, function(i, city) {
+                                var option = $('<option></option>').val(city.cityId).text(city.cityName);
+                                if (selectedCityId && city.cityId == selectedCityId) {
+                                    option.attr('selected', 'selected');
+                                }
+                                citySelect.append(option);
+                            });
+                        },
+                        error: function() {
+                            alert('خطایی در دریافت لیست شهرها رخ داد.');
+                        }
+                    });
+                }
+            }
+        });
+    </script>
 }

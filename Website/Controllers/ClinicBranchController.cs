@@ -1,152 +1,82 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize]
     public class ClinicBranchController : Controller
     {
-        private readonly ClinicDataContext _context;
+        private readonly ClinicBranchService _clinicBranchService;
 
-        public ClinicBranchController(ClinicDataContext context)
+        public ClinicBranchController(ClinicBranchService clinicBranchService)
         {
-            _context = context;
+            _clinicBranchService = clinicBranchService;
         }
 
-        // GET: ClinicBranch
+        /// <summary>
+        /// Switches the current clinic branch for the user
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> SwitchBranch(int branchId)
+        {
+            if (!await _clinicBranchService.UserHasAccessToBranch(branchId))
+            {
+                TempData["ErrorMessage"] = "You don't have access to this clinic branch.";
+                return Redirect(Request.Headers["Referer"].ToString() ?? Url.Action("Dashboard", "Home"));
+            }
+
+            if (await _clinicBranchService.SetCurrentClinicBranchId(branchId))
+            {
+                var branch = await _clinicBranchService.GetCurrentClinicBranch();
+                TempData["SuccessMessage"] = $"Switched to clinic branch: {branch?.BranchTitle}";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Failed to switch clinic branch.";
+            }
+
+            return Redirect(Request.Headers["Referer"].ToString() ?? Url.Action("Dashboard", "Home"));
+        }
+
+        /// <summary>
+        /// Clears the current clinic branch selection
+        /// </summary>
+        [HttpGet]
+        public IActionResult ClearBranch()
+        {
+            _clinicBranchService.ClearClinicBranchSelection();
+            TempData["SuccessMessage"] = "Clinic branch selection cleared.";
+            return Redirect(Request.Headers["Referer"].ToString() ?? Url.Action("Dashboard", "Home"));
+        }
+
+        /// <summary>
+        /// Shows clinic branch management page (admin only)
+        /// </summary>
+        [Authorize(Policy = AuthorizationConstants.AdminOnlyPolicy)]
         public async Task<IActionResult> Index()
         {
-            var clinicBranches = await _context.ClinicBranches
-                .Include(cb => cb.Clinic)
-                .ToListAsync();
-            return View(clinicBranches);
+            var branches = await _clinicBranchService.GetUserAccessibleClinicBranches();
+            var currentBranch = await _clinicBranchService.GetCurrentClinicBranch();
+
+            ViewBag.CurrentBranch = currentBranch;
+            return View(branches);
         }
 
-        // GET: ClinicBranch/Details/5
-        public async Task<IActionResult> Details(int? id)
+        /// <summary>
+        /// Gets clinic branch statistics (API endpoint)
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetStatistics(int branchId)
         {
-            if (id == null)
+            if (!await _clinicBranchService.UserHasAccessToBranch(branchId))
             {
-                return NotFound();
+                return Unauthorized("Access denied to this clinic branch");
             }
 
-            var clinicBranch = await _context.ClinicBranches
-                .Include(cb => cb.Clinic)
-                .FirstOrDefaultAsync(m => m.ClinicBranchId == id);
-            if (clinicBranch == null)
-            {
-                return NotFound();
-            }
-
-            return View(clinicBranch);
-        }
-
-        // GET: ClinicBranch/Create
-        public async Task<IActionResult> Create()
-        {
-            ViewData["ClinicId"] = await _context.Clinics.ToListAsync();
-            return View();
-        }
-
-        // POST: ClinicBranch/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ClinicBranchId,ClinicId,BranchTitle,Address,Ciity,State,ZipCode,CreatedBy")] ClinicBranch clinicBranch)
-        {
-            if (ModelState.IsValid)
-            {
-                clinicBranch.CreatedAt = DateTime.UtcNow;
-                _context.Add(clinicBranch);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["ClinicId"] = await _context.Clinics.ToListAsync();
-            return View(clinicBranch);
-        }
-
-        // GET: ClinicBranch/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var clinicBranch = await _context.ClinicBranches.FindAsync(id);
-            if (clinicBranch == null)
-            {
-                return NotFound();
-            }
-            ViewData["ClinicId"] = await _context.Clinics.ToListAsync();
-            return View(clinicBranch);
-        }
-
-        // POST: ClinicBranch/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ClinicBranchId,ClinicId,BranchTitle,Address,Ciity,State,ZipCode,CreatedBy")] ClinicBranch clinicBranch)
-        {
-            if (id != clinicBranch.ClinicBranchId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    clinicBranch.UpdatedAt = DateTime.UtcNow;
-                    _context.Update(clinicBranch);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ClinicBranchExists(clinicBranch.ClinicBranchId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["ClinicId"] = await _context.Clinics.ToListAsync();
-            return View(clinicBranch);
-        }
-
-        // POST: ClinicBranch/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
-        {
-            try
-            {
-                var clinicBranch = await _context.ClinicBranches.FindAsync(id);
-                if (clinicBranch != null)
-                {
-                    _context.ClinicBranches.Remove(clinicBranch);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = $"Clinic branch '{clinicBranch.BranchTitle}' has been deleted successfully.";
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = "Clinic branch not found.";
-                }
-            }
-            catch (Exception)
-            {
-                TempData["ErrorMessage"] = "An error occurred while deleting the clinic branch.";
-                // Log the exception if you have logging configured
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool ClinicBranchExists(int id)
-        {
-            return _context.ClinicBranches.Any(e => e.ClinicBranchId == id);
+            var statistics = await _clinicBranchService.GetClinicBranchStatistics(branchId);
+            return Json(statistics);
         }
     }
 }

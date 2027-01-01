@@ -1,0 +1,589 @@
+@model RoyaClinic.Website.Services.GlobalSearchResult
+@{
+    ViewData["Title"] = "جستجوی پیشرفته";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جستجوی پیشرفته</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">جستجو</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <!-- Search Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">جستجوی پیشرفته</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="searchForm" method="post" action="@Url.Action("GlobalSearch")">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label for="searchQuery">عبارت جستجو</label>
+                                        <input type="text" class="form-control" id="searchQuery" name="query"
+                                               placeholder="نام بیمار، کد ملی، شماره تلفن، نام خدمت و..." required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="entityTypes">نوع موجودیت‌ها</label>
+                                        <select class="form-control select2" id="entityTypes" name="entityTypes" multiple>
+                                            <option value="Patient">بیماران</option>
+                                            <option value="Appointment">نوبت‌ها</option>
+                                            <option value="Visit">ویزیت‌ها</option>
+                                            <option value="Bill">صورتحساب‌ها</option>
+                                            <option value="Service">خدمات</option>
+                                            <option value="Employee">کارکنان</option>
+                                        </select>
+                                        <small class="form-text text-muted">اگر چیزی انتخاب نکنید، همه موجودیت‌ها جستجو می‌شوند.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> جستجو
+                                    </button>
+                                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                        <i class="fas fa-undo"></i> پاک کردن
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Advanced Filters -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="card-title">فیلترهای پیشرفته</h3>
+                        <div class="card-tools">
+                            <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#saveFilterModal">
+                                <i class="fas fa-save"></i> ذخیره فیلتر
+                            </button>
+                            <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#loadFilterModal">
+                                <i class="fas fa-folder-open"></i> بارگذاری فیلتر
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <select class="form-control" id="filterEntityType">
+                                    <option value="Patient">بیماران</option>
+                                    <option value="Appointment">نوبت‌ها</option>
+                                    <option value="Visit">ویزیت‌ها</option>
+                                    <option value="Bill">صورتحساب‌ها</option>
+                                </select>
+                            </div>
+                            <div class="col-md-9">
+                                <div id="filterContainer">
+                                    <!-- Dynamic filters will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button type="button" class="btn btn-primary" id="applyFiltersBtn">
+                                    <i class="fas fa-filter"></i> اعمال فیلترها
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="clearFiltersBtn">
+                                    <i class="fas fa-eraser"></i> پاک کردن فیلترها
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div id="searchResults" class="mt-4" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">نتایج جستجو</h3>
+                            <div class="card-tools">
+                                <span id="resultsCount" class="badge badge-primary">0 نتیجه</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="resultsContainer">
+                                <!-- Results will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Save Filter Modal -->
+<div class="modal fade" id="saveFilterModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ذخیره فیلتر</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form id="saveFilterForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="filterName">نام فیلتر</label>
+                        <input type="text" class="form-control" id="filterName" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-success">ذخیره</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Load Filter Modal -->
+<div class="modal fade" id="loadFilterModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">بارگذاری فیلتر</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="savedFiltersList">
+                    <!-- Saved filters will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Initialize Select2 for entity types
+        $('#entityTypes').select2({
+            placeholder: 'انتخاب نوع موجودیت‌ها',
+            allowClear: true
+        });
+
+        // Load filters when entity type changes
+        $('#filterEntityType').change(function() {
+            loadFiltersForEntity($(this).val());
+        });
+
+        // Load filters for default entity type
+        loadFiltersForEntity('Patient');
+
+        // Search form submission
+        $('#searchForm').submit(function(e) {
+            e.preventDefault();
+            performGlobalSearch();
+        });
+
+        // Apply filters button
+        $('#applyFiltersBtn').click(function() {
+            performAdvancedFilter();
+        });
+
+        // Clear filters button
+        $('#clearFiltersBtn').click(function() {
+            clearFilters();
+        });
+
+        // Save filter form
+        $('#saveFilterForm').submit(function(e) {
+            e.preventDefault();
+            saveCurrentFilter();
+        });
+
+        // Load saved filters modal
+        $('#loadFilterModal').on('show.bs.modal', function() {
+            loadSavedFilters();
+        });
+    });
+
+    function loadFiltersForEntity(entityType) {
+        var filtersHtml = '';
+
+        switch (entityType) {
+            case 'Patient':
+                filtersHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>نام</label>
+                                <input type="text" class="form-control filter-input" data-field="firstname">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>نام خانوادگی</label>
+                                <input type="text" class="form-control filter-input" data-field="lastname">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>کد ملی</label>
+                                <input type="text" class="form-control filter-input" data-field="nationalcode">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>تلفن</label>
+                                <input type="text" class="form-control filter-input" data-field="phone">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                break;
+            case 'Appointment':
+                filtersHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>از تاریخ</label>
+                                <input type="date" class="form-control filter-input" data-field="appointmentdatefrom">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>تا تاریخ</label>
+                                <input type="date" class="form-control filter-input" data-field="appointmentdateto">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>وضعیت</label>
+                                <select class="form-control filter-input" data-field="status">
+                                    <option value="">همه</option>
+                                    <option value="Scheduled">زمان‌بندی شده</option>
+                                    <option value="Completed">تکمیل شده</option>
+                                    <option value="Cancelled">لغو شده</option>
+                                    <option value="NoShow">عدم حضور</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                break;
+            case 'Visit':
+                filtersHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>از تاریخ</label>
+                                <input type="date" class="form-control filter-input" data-field="visitdatefrom">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>تا تاریخ</label>
+                                <input type="date" class="form-control filter-input" data-field="visitdateto">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                break;
+            case 'Bill':
+                filtersHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>حداقل مبلغ</label>
+                                <input type="number" class="form-control filter-input" data-field="totalcostmin">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>حداکثر مبلغ</label>
+                                <input type="number" class="form-control filter-input" data-field="totalcostmax">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                break;
+        }
+
+        $('#filterContainer').html(filtersHtml);
+    }
+
+    function performGlobalSearch() {
+        var formData = new FormData(document.getElementById('searchForm'));
+
+        $.ajax({
+            url: '@Url.Action("GlobalSearch")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    displaySearchResults(response);
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('خطا در انجام جستجو');
+            }
+        });
+    }
+
+    function performAdvancedFilter() {
+        var entityType = $('#filterEntityType').val();
+        var filters = {};
+
+        $('.filter-input').each(function() {
+            var value = $(this).val();
+            if (value && value.trim() !== '') {
+                filters[$(this).data('field')] = value;
+            }
+        });
+
+        if (Object.keys(filters).length === 0) {
+            toastr.warning('لطفاً حداقل یک فیلتر وارد کنید');
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("AdvancedFilter")',
+            type: 'POST',
+            data: {
+                entityType: entityType,
+                filters: JSON.stringify(filters),
+                page: 1,
+                pageSize: 20
+            },
+            success: function(response) {
+                if (response.success) {
+                    displayFilterResults(response);
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('خطا در اعمال فیلترها');
+            }
+        });
+    }
+
+    function displaySearchResults(response) {
+        var html = '';
+        var totalResults = response.totalResults;
+
+        if (totalResults === 0) {
+            html = '<div class="text-center py-5"><i class="fas fa-search fa-3x text-muted mb-3"></i><h4 class="text-muted">نتیجه‌ای یافت نشد</h4><p class="text-muted">برای عبارت جستجوی "' + response.query + '" نتیجه‌ای یافت نشد.</p></div>';
+        } else {
+            for (var entityType in response.results) {
+                var items = response.results[entityType];
+                if (items.length > 0) {
+                    html += '<div class="mb-4"><h5 class="border-bottom pb-2"><i class="fas fa-' + getEntityIcon(entityType) + ' mr-2"></i>' + getEntityTypeName(entityType) + ' (' + items.length + ' نتیجه)</h5>';
+                    html += '<div class="list-group">';
+
+                    items.forEach(function(item) {
+                        html += `
+                            <a href="${item.url}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">${item.title}</h6>
+                                    <small class="text-muted">${getEntityTypeName(item.entityType)}</small>
+                                </div>
+                                ${item.subtitle ? '<p class="mb-1 text-muted">' + item.subtitle + '</p>' : ''}
+                                ${item.description ? '<small class="text-muted">' + item.description + '</small>' : ''}
+                            </a>
+                        `;
+                    });
+
+                    html += '</div></div>';
+                }
+            }
+        }
+
+        $('#resultsContainer').html(html);
+        $('#resultsCount').text(totalResults + ' نتیجه');
+        $('#searchResults').show();
+
+        // Scroll to results
+        $('html, body').animate({
+            scrollTop: $('#searchResults').offset().top - 100
+        }, 500);
+    }
+
+    function displayFilterResults(response) {
+        // Similar to displaySearchResults but for filtered results
+        var html = '';
+        var items = response.items;
+
+        if (!items || items.length === 0) {
+            html = '<div class="text-center py-5"><i class="fas fa-filter fa-3x text-muted mb-3"></i><h4 class="text-muted">نتیجه‌ای یافت نشد</h4><p class="text-muted">هیچ نتیجه‌ای با فیلترهای اعمال شده یافت نشد.</p></div>';
+        } else {
+            html += '<div class="table-responsive"><table class="table table-bordered table-striped">';
+            html += '<thead><tr>';
+
+            // Dynamic headers based on entity type
+            switch (response.entityType.toLowerCase()) {
+                case 'patient':
+                    html += '<th>کد بیمار</th><th>نام</th><th>نام خانوادگی</th><th>کد ملی</th><th>عملیات</th>';
+                    break;
+                case 'appointment':
+                    html += '<th>بیمار</th><th>خدمت</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th>';
+                    break;
+                // Add more cases as needed
+            }
+
+            html += '</tr></thead><tbody>';
+
+            items.forEach(function(item) {
+                html += '<tr>';
+                // Dynamic columns based on entity type
+                switch (response.entityType.toLowerCase()) {
+                    case 'patient':
+                        html += `<td>${item.PatientCode}</td><td>${item.FirstName}</td><td>${item.LastName}</td><td>${item.NationalCode}</td>`;
+                        html += `<td><a href="/Patient/Details/${item.PatientId}" class="btn btn-sm btn-primary">مشاهده</a></td>`;
+                        break;
+                    case 'appointment':
+                        html += `<td>${item.Patient?.FirstName} ${item.Patient?.LastName}</td><td>${item.Service?.Name}</td><td>${item.AppointmentDate}</td><td>${item.Status}</td>`;
+                        html += `<td><a href="/Appointment/Details/${item.Id}" class="btn btn-sm btn-primary">مشاهده</a></td>`;
+                        break;
+                }
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+        }
+
+        $('#resultsContainer').html(html);
+        $('#resultsCount').text(response.totalCount + ' نتیجه');
+        $('#searchResults').show();
+    }
+
+    function clearFilters() {
+        $('.filter-input').val('');
+        $('#resultsContainer').html('');
+        $('#searchResults').hide();
+    }
+
+    function saveCurrentFilter() {
+        var filterName = $('#filterName').val();
+        var entityType = $('#filterEntityType').val();
+        var filters = {};
+
+        $('.filter-input').each(function() {
+            var value = $(this).val();
+            if (value && value.trim() !== '') {
+                filters[$(this).data('field')] = value;
+            }
+        });
+
+        if (Object.keys(filters).length === 0) {
+            toastr.warning('هیچ فیلتری برای ذخیره وجود ندارد');
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("SaveFilter")',
+            type: 'POST',
+            data: {
+                filterName: filterName,
+                entityType: entityType,
+                filters: JSON.stringify(filters)
+            },
+            success: function(response) {
+                if (response.success) {
+                    toastr.success('فیلتر با موفقیت ذخیره شد');
+                    $('#saveFilterModal').modal('hide');
+                    $('#filterName').val('');
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('خطا در ذخیره فیلتر');
+            }
+        });
+    }
+
+    function loadSavedFilters() {
+        $.ajax({
+            url: '@Url.Action("LoadSavedFilters")',
+            type: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    var html = '<div class="list-group">';
+
+                    if (response.filters.length === 0) {
+                        html += '<div class="text-center py-3"><i class="fas fa-folder-open fa-2x text-muted mb-2"></i><p class="text-muted">هیچ فیلتری ذخیره نشده</p></div>';
+                    } else {
+                        response.filters.forEach(function(filter) {
+                            html += `
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">${filter.filterName}</h6>
+                                        <small class="text-muted">${getEntityTypeName(filter.entityType)} - ${filter.filterCount} فیلتر</small>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-primary mr-2" onclick="loadFilter(${filter.id})">
+                                            <i class="fas fa-play"></i> بارگذاری
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteFilter(${filter.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    html += '</div>';
+                    $('#savedFiltersList').html(html);
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('خطا در بارگذاری فیلترها');
+            }
+        });
+    }
+
+    function getEntityIcon(entityType) {
+        switch (entityType) {
+            case 'Patient': return 'user';
+            case 'Appointment': return 'calendar';
+            case 'Visit': return 'stethoscope';
+            case 'Bill': return 'file-invoice-dollar';
+            case 'Service': return 'cogs';
+            case 'Employee': return 'user-md';
+            default: return 'circle';
+        }
+    }
+
+    function getEntityTypeName(entityType) {
+        switch (entityType) {
+            case 'Patient': return 'بیماران';
+            case 'Appointment': return 'نوبت‌ها';
+            case 'Visit': return 'ویزیت‌ها';
+            case 'Bill': return 'صورتحساب‌ها';
+            case 'Service': return 'خدمات';
+            case 'Employee': return 'کارکنان';
+            default: return entityType;
+        }
+    }
+</script>

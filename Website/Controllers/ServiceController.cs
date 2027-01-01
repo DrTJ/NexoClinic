@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.AdminOnlyPolicy)]
     public class ServiceController : Controller
     {
         private readonly ClinicDataContext _context;
@@ -32,7 +35,7 @@ namespace RoyaClinic.Website.Controllers
 
             var service = await _context.Services
                 .Include(s => s.Department)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(m => m.ServiceId == id);
             if (service == null)
             {
                 return NotFound();
@@ -86,7 +89,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,DepartmentId,Name,Description,Price,Duration,Category,IsActive,CreatedBy")] Service service)
         {
-            if (id != service.Id)
+            if (id != service.ServiceId)
             {
                 return NotFound();
             }
@@ -101,7 +104,7 @@ namespace RoyaClinic.Website.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!ServiceExists(service.Id))
+                    if (!ServiceExists(service.ServiceId))
                     {
                         return NotFound();
                     }
@@ -144,9 +147,9 @@ namespace RoyaClinic.Website.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ServiceExists(int id)
+        private bool ServiceExists(long id)
         {
-            return _context.Services.Any(e => e.Id == id);
+            return _context.Services.Any(e => e.ServiceId == id);
         }
     }
 }

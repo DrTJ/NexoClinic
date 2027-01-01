@@ -1,0 +1,227 @@
+@model RoyaClinic.DAL.Models.Room
+@{
+    ViewData["Title"] = "جزئیات اتاق";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">جزئیات اتاق</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">اتاق‌ها</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-door-open"></i> اطلاعات اتاق
+                        </h3>
+                        <div class="card-tools">
+                            <a href="@Url.Action("Edit", new { id = Model.RoomId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-sm-4">شناسه اتاق:</dt>
+                            <dd class="col-sm-8">@Model.RoomId</dd>
+
+                            <dt class="col-sm-4">کد اتاق:</dt>
+                            <dd class="col-sm-8">@(Model.RoomCode ?? "-")</dd>
+
+                            <dt class="col-sm-4">عنوان اتاق:</dt>
+                            <dd class="col-sm-8"><strong>@Model.RoomTitle</strong></dd>
+
+                            <dt class="col-sm-4">نوع اتاق:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge badge-primary">@Model.RoomType?.RoomTypeTitle</span>
+                            </dd>
+
+                            <dt class="col-sm-4">بخش:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge badge-info">@Model.Department?.DepartmentTitle</span>
+                            </dd>
+
+                            <dt class="col-sm-4">آدرس:</dt>
+                            <dd class="col-sm-8">@Model.Address</dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                        </a>
+                        <button type="button" class="btn btn-danger float-left" data-toggle="modal" data-target="#deleteModal">
+                            <i class="fas fa-trash"></i> حذف اتاق
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-info-circle"></i> خلاصه
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <div class="display-4">
+                                <i class="fas fa-door-open text-primary"></i>
+                            </div>
+                            <h5 class="mt-2">@Model.RoomTitle</h5>
+                            <p class="text-muted">@Model.RoomType?.RoomTypeTitle</p>
+                        </div>
+                        <hr>
+                        <div class="row text-center">
+                            <div class="col-12">
+                                <div class="mb-2">
+                                    <span class="text-muted">تعداد خدمات:</span>
+                                    <br>
+                                    <strong class="h4">@Model.Services.Count</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Services != null && Model.Services.Any())
+        {
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-stethoscope"></i> خدمات موجود در این اتاق
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>نام خدمت</th>
+                                            <th>توضیحات</th>
+                                            <th>قیمت</th>
+                                            <th>مدت زمان</th>
+                                            <th>دسته‌بندی</th>
+                                            <th>وضعیت</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var service in Model.Services)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <a href="@Url.Action("Details", "Service", new { id = service.ServiceId })">
+                                                        @service.Name
+                                                    </a>
+                                                </td>
+                                                <td>@(service.Description != null && service.Description.Length > 50 ? service.Description.Substring(0, 50) + "..." : service.Description)</td>
+                                                <td>$@service.Price.ToString("F2")</td>
+                                                <td>@service.Duration دقیقه</td>
+                                                <td>@service.Category</td>
+                                                <td>
+                                                    @if (service.IsActive)
+                                                    {
+                                                        <span class="badge badge-success">فعال</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge badge-danger">غیرفعال</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-stethoscope"></i> خدمات موجود در این اتاق
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> هیچ خدمتی برای این اتاق تعریف نشده است.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle"></i> تأیید حذف اتاق
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> هشدار!</h6>
+                    آیا مطمئن هستید که می‌خواهید این اتاق را حذف کنید؟ این عمل قابل بازگشت نیست.
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">نام اتاق:</label>
+                    <p class="form-control-plaintext">@Model.RoomTitle</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <form method="post" asp-action="Delete" asp-route-id="@Model.RoomId">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> حذف اتاق
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times"></i> انصراف
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Any additional scripts for the details page
+        });
+    </script>
+}
+

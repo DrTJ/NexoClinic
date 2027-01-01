@@ -1,0 +1,219 @@
+@model RoyaClinic.Website.Models.PatientDocumentListViewModel
+
+@{
+    ViewData["Title"] = $"اسناد بیمار - {@Model.PatientName}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Patient" asp-action="Index">بیماران</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName</a></li>
+                    <li class="breadcrumb-item active">اسناد</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">اسناد بیمار: @Model.PatientName</h3>
+                <div class="card-tools">
+                    <a asp-action="Upload" asp-route-patientId="@Model.PatientId" class="btn btn-success btn-sm">
+                        <i class="fas fa-upload"></i> آپلود سند جدید
+                    </a>
+                    <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> بازگشت به پروفایل بیمار
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.Documents.Any())
+                {
+                    <div class="row">
+                        @foreach (var document in Model.Documents)
+                        {
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="@document.FileIcon fa-2x mr-3"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="card-title mb-1 text-truncate" title="@document.OriginalFileName">
+                                                    @document.OriginalFileName
+                                                </h6>
+                                                <small class="text-muted">@document.DocumentTypeName</small>
+                                            </div>
+                                            @if (document.IsConfidential)
+                                            {
+                                                <i class="fas fa-lock text-warning" title="سند محرمانه"></i>
+                                            }
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(document.Description))
+                                        {
+                                            <p class="card-text small text-muted">@document.Description</p>
+                                        }
+
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar"></i> @document.UploadedAt.ToShortDateString()
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-user"></i> @document.UploadedByName
+                                            </small>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">@document.FormattedFileSize</small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-eye"></i> @document.AccessCount
+                                            </small>
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(document.Tags))
+                                        {
+                                            <div class="mt-2">
+                                                @foreach (var tag in document.Tags.Split(','))
+                                                {
+                                                    var trimmedTag = tag.Trim();
+                                                    if (!string.IsNullOrEmpty(trimmedTag))
+                                                    {
+                                                        <span class="badge badge-secondary mr-1">@trimmedTag</span>
+                                                    }
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="card-footer bg-transparent">
+                                        <div class="btn-group btn-group-sm w-100">
+                                            <a asp-action="Download" asp-route-id="@document.PatientDocumentId"
+                                               class="btn btn-primary" title="دانلود">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            <a asp-action="Preview" asp-route-id="@document.PatientDocumentId"
+                                               class="btn btn-info" title="پیش‌نمایش">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@document.PatientDocumentId"
+                                               class="btn btn-secondary" title="جزئیات">
+                                                <i class="fas fa-info-circle"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-danger delete-btn"
+                                                    data-id="@document.PatientDocumentId"
+                                                    data-filename="@document.OriginalFileName"
+                                                    title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">هیچ سندی برای این بیمار یافت نشد</h4>
+                        <p class="text-muted">برای آپلود اولین سند، روی دکمه "آپلود سند جدید" کلیک کنید.</p>
+                        <a asp-action="Upload" asp-route-patientId="@Model.PatientId" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> آپلود سند جدید
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Document Type Statistics -->
+        @if (Model.Documents.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">آمار اسناد</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @foreach (var stat in Model.Documents.GroupBy(d => d.DocumentTypeName)
+                                                      .Select(g => new { Type = g.Key, Count = g.Count(), Size = g.Sum(d => d.FileSize) })
+                                                      .OrderByDescending(s => s.Count))
+                        {
+                            <div class="col-md-3 mb-3">
+                                <div class="small-box bg-light">
+                                    <div class="inner">
+                                        <h3>@stat.Count</h3>
+                                        <p>@stat.Type</p>
+                                        <div class="text-muted small">@PatientDocumentViewModel.FormatFileSize(stat.Size) کل حجم</div>
+                                    </div>
+                                    <div class="icon">
+                                        <i class="fas fa-file"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأیید حذف</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>آیا مطمئن هستید که می‌خواهید فایل "<span id="fileName"></span>" را حذف کنید؟</p>
+                <p class="text-danger small">این عملیات قابل بازگشت نیست.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">لغو</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.delete-btn').on('click', function () {
+                var documentId = $(this).data('id');
+                var fileName = $(this).data('filename');
+
+                $('#fileName').text(fileName);
+                $('#deleteForm').attr('action', '@Url.Action("Delete", "PatientDocument")/' + documentId);
+
+                $('#deleteModal').modal('show');
+            });
+        });
+
+        function FormatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+}

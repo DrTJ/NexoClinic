@@ -1,0 +1,71 @@
+@model RoyaClinic.Website.Services.AppointmentAnalyticsData
+
+@{
+    ViewData["Title"] = "تحلیل نوبت‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">گزارش‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.TotalAppointments</h3>
+                        <p>کل نوبت‌ها</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.CompletionRate.ToString("F1")%</h3>
+                        <p>نرخ تکمیل</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.NoShowRate.ToString("F1")%</h3>
+                        <p>نرخ غیبت</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>@Model.CancellationRate.ToString("F1")%</h3>
+                        <p>نرخ لغو</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">آمار نوبت‌ها</h3>
+            </div>
+            <div class="card-body">
+                <p>گزارش تحلیل نوبت‌ها در بازه زمانی انتخاب شده.</p>
+            </div>
+        </div>
+    </div>
+</section>

@@ -11,12 +11,16 @@ namespace RoyaClinic.DAL.Models;
 [Index("IsActive", Name = "IX_Doctors_IsActive")]
 [Index("LicenseNumber", Name = "IX_Doctors_LicenseNumber")]
 [Index("Specialization", Name = "IX_Doctors_Specialization")]
+[Index("Email", Name = "IX_Employees_Email")]
+[Index("IsActive", Name = "IX_Employees_IsActive")]
+[Index("LicenseNumber", Name = "IX_Employees_LicenseNumber")]
+[Index("Specialization", Name = "IX_Employees_Specialization")]
 [Index("Email", Name = "UQ__Doctors__A9D105342432C5A1", IsUnique = true)]
 [Index("LicenseNumber", Name = "UQ__Doctors__E8890166347398C8", IsUnique = true)]
 public partial class Employee
 {
     [Key]
-    public long Id { get; set; }
+    public long EmployeeId { get; set; }
 
     public int ClinicId { get; set; }
 
@@ -77,16 +81,37 @@ public partial class Employee
 
     public long? UpdatedBy { get; set; }
 
+    public bool IsDeleted { get; set; }
+
+    [Column(TypeName = "datetime")]
+    public DateTime? DeletedAt { get; set; }
+
+    public long? DeletedBy { get; set; }
+
     [InverseProperty("Employee")]
     public virtual ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+
+    [InverseProperty("CreatedByNavigation")]
+    public virtual ICollection<AvailabilityPattern> AvailabilityPatternCreatedByNavigations { get; set; } = new List<AvailabilityPattern>();
+
+    [InverseProperty("UpdatedByNavigation")]
+    public virtual ICollection<AvailabilityPattern> AvailabilityPatternUpdatedByNavigations { get; set; } = new List<AvailabilityPattern>();
 
     [InverseProperty("Employee")]
     public virtual ICollection<EmployeePosition> EmployeePositions { get; set; } = new List<EmployeePosition>();
 
-    [ForeignKey("MainPositionId")]
-    [InverseProperty("Employees")]
-    public virtual Position? MainPosition { get; set; }
+    [InverseProperty("Employee")]
+    public virtual ICollection<PatientVisitService> PatientVisitServices { get; set; } = new List<PatientVisitService>();
+
+    [InverseProperty("Employee")]
+    public virtual ICollection<RecurringAvailability> RecurringAvailabilities { get; set; } = new List<RecurringAvailability>();
 
     [InverseProperty("Employee")]
     public virtual ICollection<SalaryPayment> SalaryPayments { get; set; } = new List<SalaryPayment>();
+
+    [InverseProperty("MainPractitioner")]
+    public virtual ICollection<Visit> Visits { get; set; } = new List<Visit>();
+
+    [InverseProperty("Employee")]
+    public virtual ICollection<Waitlist> Waitlists { get; set; } = new List<Waitlist>();
 }

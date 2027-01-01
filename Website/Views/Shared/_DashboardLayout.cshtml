@@ -12,11 +12,13 @@
     <!-- Font Awesome CDN Fallback -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- AdminLTE CSS -->
-    <link rel="stylesheet" href="~/lib/adminlte/adminlte.min.css">
+    <link rel="stylesheet" href="~/lib/adminlte/adminlte.min.rtl.css">
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
@@ -37,6 +39,24 @@
 
             <!-- Right navbar links -->
             <ul class="navbar-nav ml-auto">
+                <!-- Clinic Branch Selector -->
+                @await Html.PartialAsync("_ClinicBranchSelector")
+
+                <!-- Global Search -->
+                <li class="nav-item">
+                    <form class="form-inline ml-3" action="@Url.Action("Results", "Search")" method="get">
+                        <div class="input-group input-group-sm">
+                            <input class="form-control form-control-navbar" type="search" name="query"
+                                   placeholder="جستجو در کلینیک..." aria-label="Search" required>
+                            <div class="input-group-append">
+                                <button class="btn btn-navbar" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </li>
+
                 <!-- Appointments Dropdown -->
                 <li class="nav-item dropdown">
                     <a class="nav-link" data-toggle="dropdown" href="#">
@@ -132,20 +152,45 @@
                         <img src="/images/logo3.png" class="img-circle elevation-2" alt="User Image">
                     </div>
                     <div class="info">
-                        <a href="#" class="d-block">دکتر اسمیت</a>
-                        <small class="text-muted">مدیر ارشد پزشکی</small>
+                        <a href="#" class="d-block">@User.Identity?.Name</a>
+                        <small class="text-muted">
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <span>مدیر کل</span>
+                            }
+                            else if (User.IsInRole("Admin"))
+                            {
+                                <span>مدیر سیستم</span>
+                            }
+                            else if (User.IsInRole("Doctor"))
+                            {
+                                <span>پزشک</span>
+                            }
+                            else if (User.IsInRole("Receptionist"))
+                            {
+                                <span>منشی</span>
+                            }
+                            else if (User.IsInRole("Nurse"))
+                            {
+                                <span>پرستار</span>
+                            }
+                            else
+                            {
+                                <span>کاربر</span>
+                            }
+                        </small>
                     </div>
                 </div>
 
                 <!-- SidebarSearch Form -->
                 <div class="form-inline">
                     <div class="input-group" data-widget="sidebar-search">
+                        <input class="form-control form-control-sidebar" type="search" placeholder="جستجوی بیماران، نوبت‌ها..." aria-label="Search">
                         <div class="input-group-prepend">
                             <button class="btn btn-sidebar">
                                 <i class="fas fa-search fa-fw"></i>
                             </button>
                         </div>
-                        <input class="form-control form-control-sidebar" type="search" placeholder="جستجوی بیماران، نوبت‌ها..." aria-label="Search">
                     </div>
                 </div>
 
@@ -160,6 +205,14 @@
                             </a>
                         </li>
 
+                        <!-- Search -->
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Search")" class="nav-link">
+                                <i class="nav-icon fas fa-search"></i>
+                                <p>جستجوی پیشرفته</p>
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Patient")" class="nav-link">
                                 <i class="nav-icon fas fa-users"></i>
@@ -167,12 +220,72 @@
                             </a>
                         </li>
                         
-                        <li class="nav-item">
-                            <a href="@Url.Action("Index", "Employee")" class="nav-link">
-                                <i class="nav-icon fas fa-user-md"></i>
-                                <p>کارکنان</p>
-                            </a>
-                        </li>
+                        @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "Employee")" class="nav-link">
+                                    <i class="nav-icon fas fa-user-md"></i>
+                                    <p>کارکنان</p>
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <i class="nav-icon fas fa-crown"></i>
+                                    <p>
+                                        مدیریت سیستم
+                                        <i class="fas fa-angle-left right"></i>
+                                    </p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="@Url.Action("Index", "RoleManagement")" class="nav-link">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>مدیریت کاربران</p>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="@Url.Action("Index", "Role")" class="nav-link">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>مدیریت نقش‌ها</p>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "RoleManagement")" class="nav-link">
+                                    <i class="nav-icon fas fa-user-shield"></i>
+                                    <p>مدیریت نقش‌ها</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "AuditLog")" class="nav-link">
+                                    <i class="nav-icon fas fa-history"></i>
+                                    <p>لاگ حسابرسی</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "Import")" class="nav-link">
+                                    <i class="nav-icon fas fa-file-import"></i>
+                                    <p>واردات داده</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "Notification")" class="nav-link">
+                                    <i class="nav-icon fas fa-bell"></i>
+                                    <p>اعلان‌ها</p>
+                                </a>
+                            </li>
+                        }
 
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Appointment")" class="nav-link">
@@ -181,6 +294,41 @@
                                     نوبت‌ها
                                     <span class="badge badge-info right">5</span>
                                 </p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Visit")" class="nav-link">
+                                <i class="nav-icon fas fa-user-md"></i>
+                                <p>ویزیت‌ها</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Waitlist")" class="nav-link">
+                                <i class="nav-icon fas fa-list-alt"></i>
+                                <p>لیست انتظار</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "AvailabilityPattern")" class="nav-link">
+                                <i class="nav-icon fas fa-clock"></i>
+                                <p>الگوهای زمان‌بندی</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "AppointmentStatus")" class="nav-link">
+                                <i class="nav-icon fas fa-tasks"></i>
+                                <p>وضعیت‌های نوبت</p>
+                                </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Bill")" class="nav-link">
+                                <i class="nav-icon fas fa-file-invoice-dollar"></i>
+                                <p>فاکتورها</p>
                             </a>
                         </li>
 
@@ -197,14 +345,56 @@
                                 <p>خدمات</p>
                             </a>
                         </li>
+                        
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Room")" class="nav-link">
+                                <i class="nav-icon fas fa-door-open"></i>
+                                <p>اتاق‌ها</p>
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "RoomType")" class="nav-link">
+                                <i class="nav-icon fas fa-home"></i>
+                                <p>انواع اتاق</p>
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Gender")" class="nav-link">
+                                <i class="nav-icon fas fa-venus-mars"></i>
+                                <p>جنسیت‌ها</p>
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Insurance")" class="nav-link">
+                                <i class="nav-icon fas fa-shield-alt"></i>
+                                <p>بیمه‌ها</p>
+                            </a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "InsuranceType")" class="nav-link">
+                                <i class="nav-icon fas fa-tags"></i>
+                                <p>انواع بیمه</p>
+                            </a>
+                        </li>
 
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "ComplementaryInsurance")" class="nav-link">
+                                <i class="nav-icon fas fa-plus-circle"></i>
+                                <p>بیمه‌های تکمیلی</p>
+                            </a>
+                        </li>
+@*
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Clinic")" class="nav-link">
                                 <i class="nav-icon fas fa-hospital"></i>
                                 <p>کلینیک‌ها</p>
                             </a>
                         </li>
-                        
+                         *@
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "State")" class="nav-link">
                                 <i class="nav-icon fas fa-map-marked-alt"></i>
@@ -242,6 +432,30 @@
 
                         <li class="nav-item">
                             <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-file-invoice"></i>
+                                <p>
+                                    مالی
+                                    <i class="fas fa-angle-left right"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="@Url.Action("Index", "Bill")" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>فاکتورها</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="@Url.Action("Index", "BillPayment")" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>پرداخت‌ها</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-chart-bar"></i>
                                 <p>
                                     گزارش‌ها
@@ -250,19 +464,19 @@
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="@Url.Action("PatientStatistics", "Report")" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>آمار بیماران</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="@Url.Action("Financial", "Report")" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>گزارش‌های مالی</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="@Url.Action("AppointmentAnalytics", "Report")" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>تحلیل نوبت‌ها</p>
                                     </a>
@@ -298,6 +512,15 @@
                                     </a>
                                 </li>
                             </ul>
+                        </li>
+
+                        <!-- API Documentation -->
+                        <li class="nav-item">
+                            <a href="/api-docs" class="nav-link" target="_blank">
+                                <i class="nav-icon fas fa-code"></i>
+                                <p>API Documentation</p>
+                                <i class="fas fa-external-link-alt right"></i>
+                            </a>
                         </li>
 
                         <!-- Help & Support -->
@@ -343,10 +566,19 @@
 
     <!-- jQuery -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- jQuery Validation -->
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
     <!-- Bootstrap 4 -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE App -->
     <script src="~/lib/adminlte/adminlte.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- TempData messages partial (must be before tempdata-alerts.js) -->
+    @await Html.PartialAsync("_TempDataScript")
+    <!-- TempData alerts handler -->
+    <script src="~/js/tempdata-alerts.js" asp-append-version="true"></script>
     <!-- Custom scripts -->
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

@@ -1,0 +1,146 @@
+@model IEnumerable<System.Security.Claims.Claim>
+
+@{
+    ViewData["Title"] = $"مدیریت کلایم‌های نقش - {ViewBag.RoleName}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var roleId = ViewBag.RoleId;
+    var roleName = ViewBag.RoleName;
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">مدیریت کلایم‌های نقش</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Role")">مدیریت نقش‌ها</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", "Role", new { id = roleId })">@roleName</a></li>
+                    <li class="breadcrumb-item active">کلایم‌ها</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Add Claim Form -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">افزودن کلایم جدید</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="AddClaim" method="post">
+                    <input type="hidden" name="roleId" value="@roleId" />
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="claimType">نوع کلایم</label>
+                                <input type="text" id="claimType" name="claimType" class="form-control" placeholder="مثال: PatientManagement" required />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label for="claimValue">مقدار کلایم</label>
+                                <input type="text" id="claimValue" name="claimValue" class="form-control" placeholder="مثال: true" required />
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-success btn-block">
+                                    <i class="fas fa-plus"></i> افزودن
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Existing Claims -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">کلایم‌های موجود</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نوع کلایم</th>
+                                    <th>مقدار کلایم</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model)
+                                {
+                                    <tr>
+                                        <td>@claim.Type</td>
+                                        <td>@claim.Value</td>
+                                        <td>
+                                            <form asp-action="RemoveClaim" method="post" style="display: inline;">
+                                                <input type="hidden" name="roleId" value="@roleId" />
+                                                <input type="hidden" name="claimType" value="@claim.Type" />
+                                                <input type="hidden" name="claimValue" value="@claim.Value" />
+                                                <button type="button" class="btn btn-danger btn-sm delete-claim-btn"
+                                                        data-claim-type="@claim.Type" data-claim-value="@claim.Value">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">هیچ کلایمی برای این نقش تعریف نشده است.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-body">
+                <a asp-action="Details" asp-route-id="@roleId" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> بازگشت به جزئیات نقش
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.delete-claim-btn').on('click', function () {
+                var claimType = $(this).data('claim-type');
+                var claimValue = $(this).data('claim-value');
+                var button = $(this);
+
+                Swal.fire({
+                    title: 'آیا مطمئن هستید؟',
+                    text: `کلایم "${claimType}: ${claimValue}" حذف خواهد شد.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'بله، حذف کن!',
+                    cancelButtonText: 'لغو'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        button.closest('form').submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

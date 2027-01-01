@@ -22,24 +22,7 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
+        
         <div class="row">
             <div class="col-12">
                 <div class="card">
@@ -64,12 +47,12 @@
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="btn-group float-right" role="group">
+                                <div class="btn-group float-left" role="group">
                                     <button type="button" class="btn btn-outline-primary btn-sm" id="exportBtn">
-                                        <i class="fas fa-download"></i> Export
+                                        <i class="fas fa-download"></i> خروجی
                                     </button>
                                     <button type="button" class="btn btn-outline-success btn-sm" id="printBtn">
-                                        <i class="fas fa-print"></i> Print
+                                        <i class="fas fa-print"></i> چاپ
                                     </button>
                                 </div>
                             </div>
@@ -154,7 +137,6 @@
         </div>
     </div>
 </div>
-
 
 @section Scripts {
     <script>

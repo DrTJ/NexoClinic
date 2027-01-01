@@ -32,7 +32,7 @@
                     <form asp-action="Edit">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="AppointmentId" />
                             <input type="hidden" asp-for="CreatedAt" />
                             <input type="hidden" asp-for="CreatedBy" />
                             
@@ -40,7 +40,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label asp-for="PatientId" class="control-label">بیمار *</label>
-                                        <select asp-for="PatientId" class="form-control" asp-items="@(new SelectList(ViewBag.Patients, "Value", "Text"))">
+                                        <select asp-for="PatientId" id="PatientId" class="form-control searchable-select" asp-items="@(new SelectList(ViewBag.Patients, "Value", "Text"))">
                                             <option value="">انتخاب بیمار</option>
                                         </select>
                                         <span asp-validation-for="PatientId" class="text-danger"></span>
@@ -49,7 +49,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label asp-for="EmployeeId" class="control-label">پزشک *</label>
-                                        <select asp-for="EmployeeId" class="form-control" asp-items="@(new SelectList(ViewBag.Employees, "Value", "Text"))">
+                                        <select asp-for="EmployeeId" id="EmployeeId" class="form-control searchable-select" asp-items="@(new SelectList(ViewBag.Employees, "Value", "Text"))">
                                             <option value="">انتخاب پزشک</option>
                                         </select>
                                         <span asp-validation-for="EmployeeId" class="text-danger"></span>
@@ -61,7 +61,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label asp-for="ServiceId" class="control-label">خدمت *</label>
-                                        <select asp-for="ServiceId" class="form-control" asp-items="@(new SelectList(ViewBag.Services, "Value", "Text"))">
+                                        <select asp-for="ServiceId" id="ServiceId" class="form-control searchable-select" asp-items="@(new SelectList(ViewBag.Services, "Value", "Text"))">
                                             <option value="">انتخاب خدمت</option>
                                         </select>
                                         <span asp-validation-for="ServiceId" class="text-danger"></span>
@@ -69,11 +69,11 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label asp-for="Status" class="control-label">وضعیت *</label>
-                                        <select asp-for="Status" class="form-control" asp-items="@(new SelectList(ViewBag.StatusOptions))">
+                                        <label asp-for="AppointmentStatusId" class="control-label">وضعیت *</label>
+                                        <select asp-for="AppointmentStatusId" id="AppointmentStatusId" class="form-control" asp-items="@(new SelectList(ViewBag.AppointmentStatuses, "AppointmentStatusId", "AppointmentStatusTitle"))">
                                             <option value="">انتخاب وضعیت</option>
                                         </select>
-                                        <span asp-validation-for="Status" class="text-danger"></span>
+                                        <span asp-validation-for="AppointmentStatusId" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
@@ -81,16 +81,39 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label asp-for="AppointmentDate" class="control-label">تاریخ نوبت *</label>
-                                        <input asp-for="AppointmentDate" class="form-control" type="date" />
-                                        <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                                        <label for="AppointmentDate" class="control-label">تاریخ نوبت *</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                            </div>
+                                            <input type="text" id="AppointmentDate" name="AppointmentDate" class="form-control persian-date-input" placeholder="1403/01/01" required />
+                                        </div>
+                                        <span asp-validation-for="StartTime" class="text-danger"></span>
+                                        <input type="hidden" asp-for="StartTime" id="StartTime" />
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label asp-for="AppointmentTime" class="control-label">زمان نوبت *</label>
-                                        <input asp-for="AppointmentTime" class="form-control" type="time" />
-                                        <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+                                        <label for="AppointmentTime" class="control-label">زمان نوبت *</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="fas fa-clock"></i></span>
+                                            </div>
+                                            <input type="time" id="AppointmentTime" name="AppointmentTime" class="form-control" required />
+                                        </div>
+                                        <div class="mt-2">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="13:00">13:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="14:00">14:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="15:00">15:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="16:00">16:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="17:00">17:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="18:00">18:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="19:00">19:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="20:00">20:00</button>
+                                                <button type="button" class="btn btn-outline-secondary quick-time" data-time="21:00">21:00</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -98,9 +121,9 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label asp-for="Notes" class="control-label">یادداشت</label>
-                                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="یادداشت‌های اضافی..."></textarea>
-                                        <span asp-validation-for="Notes" class="text-danger"></span>
+                                        <label asp-for="TreatmentNotes" class="control-label">یادداشت</label>
+                                        <textarea asp-for="TreatmentNotes" class="form-control" rows="3" placeholder="یادداشت‌های اضافی..."></textarea>
+                                        <span asp-validation-for="TreatmentNotes" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
@@ -121,5 +144,382 @@
 </section>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <!-- Persian Date Picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize Persian Date Picker
+            $('#AppointmentDate').persianDatepicker({
+                observer: true,
+                format: 'YYYY/MM/DD',
+                altField: '#AppointmentDateGregorian',
+                altFormat: 'YYYY-MM-DD',
+                calendarType: 'persian',
+                timePicker: {
+                    enabled: false
+                },
+                navigator: {
+                    text: {
+                        btnNextText: '<',
+                        btnPrevText: '>'
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            
+            // Create hidden field for Gregorian date
+            if ($('#AppointmentDateGregorian').length === 0) {
+                $('#AppointmentDate').after('<input type="hidden" id="AppointmentDateGregorian" />');
+            }
+            
+            // Helper function to convert Persian numerals to English
+            function convertPersianToEnglishNumbers(str) {
+                if (!str) return str;
+                var persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+                var englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+                var result = str;
+                for (var i = 0; i < persianDigits.length; i++) {
+                    result = result.replace(new RegExp(persianDigits[i], 'g'), englishDigits[i]);
+                }
+                return result;
+            }
+            
+            // Helper function to convert Persian date string to Gregorian
+            function persianToGregorian(persianDateStr) {
+                if (!persianDateStr) return null;
+                
+                try {
+                    // Convert Persian numerals to English numerals
+                    persianDateStr = convertPersianToEnglishNumbers(persianDateStr);
+                    
+                    // Use the altField from persianDatepicker which automatically converts
+                    var gregorianValue = $('#AppointmentDateGregorian').val();
+                    if (gregorianValue) {
+                        // Also convert any Persian numerals in the gregorian value
+                        gregorianValue = convertPersianToEnglishNumbers(gregorianValue);
+                        // Verify it's a valid date format
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(gregorianValue)) {
+                            return gregorianValue;
+                        }
+                    }
+                    
+                    // Fallback: Parse Persian date (format: YYYY/MM/DD or YYYY-MM-DD)
+                    var parts;
+                    if (persianDateStr.indexOf('/') > -1) {
+                        parts = persianDateStr.split('/');
+                    } else if (persianDateStr.indexOf('-') > -1) {
+                        parts = persianDateStr.split('-');
+                    } else {
+                        return null;
+                    }
+                    
+                    if (parts.length !== 3) return null;
+                    
+                    var year = parseInt(parts[0]);
+                    var month = parseInt(parts[1]);
+                    var day = parseInt(parts[2]);
+                    
+                    if (isNaN(year) || isNaN(month) || isNaN(day)) {
+                        return null;
+                    }
+                    
+                    // Create Persian date object using PersianDate constructor
+                    var pDate = new PersianDate([year, month, day]);
+                    
+                    // Convert to Gregorian
+                    var gregDate = pDate.toCalendar('gregorian');
+                    
+                    // Format as YYYY-MM-DD with English numerals
+                    var gregYear = gregDate.year();
+                    var gregMonth = String(gregDate.month()).padStart(2, '0');
+                    var gregDay = String(gregDate.day()).padStart(2, '0');
+                    
+                    return gregYear + '-' + gregMonth + '-' + gregDay;
+                } catch (e) {
+                    console.error('Error converting Persian date:', e, persianDateStr);
+                    return null;
+                }
+            }
+            
+            // Helper function to convert Gregorian date to Persian
+            function gregorianToPersian(gregorianDateStr) {
+                if (!gregorianDateStr) return null;
+                
+                try {
+                    // Parse Gregorian date (format: YYYY-MM-DD or ISO format)
+                    var dateObj = new Date(gregorianDateStr);
+                    if (isNaN(dateObj.getTime())) return null;
+                    
+                    var year = dateObj.getFullYear();
+                    var month = dateObj.getMonth() + 1;
+                    var day = dateObj.getDate();
+                    
+                    // Create Gregorian date object using PersianDate constructor
+                    var gregDate = new PersianDate([year, month, day], 'gregorian');
+                    
+                    // Convert to Persian
+                    var persDate = gregDate.toCalendar('persian');
+                    
+                    // Format as YYYY/MM/DD
+                    var persYear = persDate.year();
+                    var persMonth = String(persDate.month()).padStart(2, '0');
+                    var persDay = String(persDate.day()).padStart(2, '0');
+                    
+                    return persYear + '/' + persMonth + '/' + persDay;
+                } catch (e) {
+                    console.error('Error converting Gregorian date:', e);
+                    return null;
+                }
+            }
+            
+            // Auto-focus first field
+            $('#PatientId').focus();
+            
+            // Make select dropdowns expandable and keyboard-friendly
+            $('.searchable-select').each(function() {
+                var $select = $(this);
+                $select.on('focus', function() {
+                    // Expand dropdown to show more options
+                    this.size = Math.min(15, this.options.length);
+                }).on('blur', function() {
+                    // Reset to normal size
+                    this.size = 1;
+                }).on('keydown', function(e) {
+                    // Allow typing to jump to matching options
+                    if (e.key.length === 1 || e.key === 'Backspace') {
+                        var char = e.key.toLowerCase();
+                        var options = this.options;
+                        var startIndex = this.selectedIndex + 1;
+                        if (e.key === 'Backspace') {
+                            startIndex = 1; // Restart search from beginning
+                        }
+                        
+                        // Find next option starting with the character
+                        for (var i = startIndex; i < options.length; i++) {
+                            if (options[i].text.toLowerCase().charAt(0) === char) {
+                                this.selectedIndex = i;
+                                break;
+                            }
+                        }
+                        // If not found, search from beginning
+                        if (this.selectedIndex === startIndex - 1) {
+                            for (var j = 1; j < startIndex; j++) {
+                                if (options[j].text.toLowerCase().charAt(0) === char) {
+                                    this.selectedIndex = j;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // Quick time selection buttons
+            $('.quick-time').on('click', function() {
+                var timeValue = $(this).data('time');
+                $('#AppointmentTime').val(timeValue);
+                combineDateTime();
+                // Visual feedback
+                $('.quick-time').removeClass('active');
+                $(this).addClass('active');
+                setTimeout(function() {
+                    $('.quick-time').removeClass('active');
+                }, 500);
+            });
+            
+            // Keyboard navigation: Enter key moves to next field
+            $('select, input[type="date"], input[type="time"]').on('keydown', function(e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                    var $inputs = $('select, input[type="date"], input[type="time"]').filter(':visible');
+                    var currentIndex = $inputs.index(this);
+                    if (currentIndex < $inputs.length - 1) {
+                        $inputs.eq(currentIndex + 1).focus();
+                    } else {
+                        // Last field, move to submit button
+                        $('input[type="submit"]').focus();
+                    }
+                }
+            });
+            
+            // Keyboard shortcut: Ctrl+S or Ctrl+Enter to submit
+            $(document).on('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.keyCode === 13)) {
+                    e.preventDefault();
+                    var form = $('form')[0];
+                    if (form.checkValidity()) {
+                        form.submit();
+                    } else {
+                        form.reportValidity();
+                    }
+                }
+            });
+            
+            // Tab key optimization - skip hidden fields
+            $('form').find('input, select, textarea, button').attr('tabindex', function(i) {
+                if ($(this).is(':hidden') || $(this).css('display') === 'none') {
+                    return -1;
+                }
+                return i + 1;
+            });
+            
+            // Extract date and time from StartTime value if it exists
+            var startTimeValue = $('#StartTime').val();
+            if (startTimeValue) {
+                try {
+                    var dateTime = new Date(startTimeValue);
+                    if (!isNaN(dateTime.getTime())) {
+                        // Convert Gregorian date to Persian
+                        var gregorianDateStr = dateTime.getFullYear() + '-' + 
+                                            String(dateTime.getMonth() + 1).padStart(2, '0') + '-' + 
+                                            String(dateTime.getDate()).padStart(2, '0');
+                        var persianDateStr = gregorianToPersian(gregorianDateStr);
+                        if (persianDateStr) {
+                            $('#AppointmentDate').val(persianDateStr);
+                            // Trigger datepicker to update altField
+                            $('#AppointmentDate').trigger('change');
+                        }
+                        
+                        // Extract time part (HH:mm)
+                        var timeString = String(dateTime.getHours()).padStart(2, '0') + ':' + 
+                                       String(dateTime.getMinutes()).padStart(2, '0');
+                        $('#AppointmentTime').val(timeString);
+                    }
+                } catch (e) {
+                    console.error('Error parsing StartTime:', e);
+                }
+            } else {
+                // Set default date to today in Persian calendar if no existing value
+                var today = new Date();
+                var gregorianDateStr = today.getFullYear() + '-' + 
+                                    String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                                    String(today.getDate()).padStart(2, '0');
+                var persianDateStr = gregorianToPersian(gregorianDateStr);
+                if (persianDateStr) {
+                    $('#AppointmentDate').val(persianDateStr);
+                }
+                
+                // Set default time to next hour (rounded to nearest 15 minutes)
+                var now = new Date();
+                var nextHour = new Date(now.getTime() + 60 * 60 * 1000);
+                var minutes = Math.ceil(nextHour.getMinutes() / 15) * 15;
+                if (minutes >= 60) {
+                    nextHour.setHours(nextHour.getHours() + 1);
+                    minutes = 0;
+                }
+                var timeString = nextHour.getHours().toString().padStart(2, '0') + ':' + 
+                               minutes.toString().padStart(2, '0');
+                $('#AppointmentTime').val(timeString);
+            }
+            
+            // Combine date and time into StartTime hidden field
+            function combineDateTime() {
+                var persianDateValue = $('#AppointmentDate').val();
+                var timeValue = $('#AppointmentTime').val();
+                
+                if (persianDateValue && timeValue) {
+                    // Convert Persian numerals to English in the date value
+                    persianDateValue = convertPersianToEnglishNumbers(persianDateValue);
+                    
+                    // Always convert manually to ensure we get the correct format
+                    var gregorianDateStr = persianToGregorian(persianDateValue);
+                    
+                    // Also check altField as backup
+                    if (!gregorianDateStr) {
+                        var altFieldValue = $('#AppointmentDateGregorian').val();
+                        if (altFieldValue) {
+                            gregorianDateStr = convertPersianToEnglishNumbers(altFieldValue);
+                        }
+                    }
+                    
+                    if (!gregorianDateStr) {
+                        console.error('Invalid Persian date format:', persianDateValue);
+                        return;
+                    }
+                    
+                    // Ensure gregorianDateStr has English numerals and correct format
+                    gregorianDateStr = convertPersianToEnglishNumbers(gregorianDateStr);
+                    
+                    // Validate format: YYYY-MM-DD
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(gregorianDateStr)) {
+                        console.error('Invalid Gregorian date format:', gregorianDateStr);
+                        return;
+                    }
+                    
+                    // Create datetime string in format: YYYY-MM-DDTHH:mm:ss (ISO format for ASP.NET Core)
+                    // If time doesn't have seconds, add :00
+                    var timeParts = timeValue.split(':');
+                    if (timeParts.length === 2) {
+                        timeValue = timeValue + ':00';
+                    }
+                    var dateTimeString = gregorianDateStr + 'T' + timeValue;
+                    // Set the hidden field value in ISO format
+                    $('#StartTime').val(dateTimeString);
+                }
+            }
+            
+            // Update StartTime when date or time changes
+            $('#AppointmentDate').on('change', function() {
+                // Ensure altField is updated
+                setTimeout(function() {
+                    combineDateTime();
+                }, 100);
+            });
+            
+            $('#AppointmentTime').on('change', combineDateTime);
+            
+            // Also listen to persianDatepicker events
+            $('#AppointmentDate').on('pdp:change', combineDateTime);
+            
+            // Initial combination
+            setTimeout(function() {
+                combineDateTime();
+            }, 200);
+            
+            // Validate form before submit
+            $('form').on('submit', function(e) {
+                var dateValue = $('#AppointmentDate').val();
+                var timeValue = $('#AppointmentTime').val();
+                
+                if (!dateValue || !timeValue) {
+                    e.preventDefault();
+                    alert('لطفاً تاریخ و زمان نوبت را وارد کنید.');
+                    return false;
+                }
+                
+                // Force combineDateTime to ensure proper conversion
+                combineDateTime();
+                
+                // Verify the StartTime field has a valid Gregorian date
+                var startTimeValue = $('#StartTime').val();
+                if (!startTimeValue || startTimeValue.indexOf('۱۴۰') >= 0 || startTimeValue.indexOf('۱۴') >= 0) {
+                    e.preventDefault();
+                    console.error('Invalid date conversion. StartTime:', startTimeValue);
+                    alert('خطا در تبدیل تاریخ. لطفاً دوباره تلاش کنید.');
+                    return false;
+                }
+                
+                // Double-check: ensure we have a proper Gregorian date format
+                var datePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
+                if (!datePattern.test(startTimeValue)) {
+                    e.preventDefault();
+                    console.error('Invalid date format. StartTime:', startTimeValue);
+                    // Try one more time to convert
+                    combineDateTime();
+                    startTimeValue = $('#StartTime').val();
+                    if (!datePattern.test(startTimeValue)) {
+                        alert('خطا در فرمت تاریخ. لطفاً دوباره تلاش کنید.');
+                        return false;
+                    }
+                }
+            });
+        });
+    </script>
 }
+

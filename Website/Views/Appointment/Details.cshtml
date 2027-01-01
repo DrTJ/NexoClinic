@@ -29,9 +29,15 @@
                     <div class="card-header">
                         <h3 class="card-title">اطلاعات نوبت</h3>
                         <div class="card-tools">
-                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                            <a asp-action="Edit" asp-route-id="@Model.AppointmentId" class="btn btn-warning btn-sm">
                                 <i class="fas fa-edit"></i> ویرایش
                             </a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-action="EntityTrail" asp-controller="AuditLog" asp-route-entityType="Appointment" asp-route-entityId="@Model.AppointmentId.ToString()" class="btn btn-info btn-sm">
+                                    <i class="fas fa-history"></i> تاریخچه
+                                </a>
+                            }
                             <a asp-action="Index" class="btn btn-secondary btn-sm">
                                 <i class="fas fa-arrow-right"></i> بازگشت
                             </a>
@@ -46,7 +52,7 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">تاریخ نوبت</span>
-                                        <span class="info-box-number">@Model.AppointmentDate.ToString("yyyy/MM/dd")</span>
+                                        <span class="info-box-number">@Model.StartTime.ToString("yyyy/MM/dd")</span>
                                     </div>
                                 </div>
                             </div>
@@ -57,7 +63,7 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">زمان نوبت</span>
-                                        <span class="info-box-number">@Model.AppointmentTime.ToString("HH:mm")</span>
+                                        <span class="info-box-number">@Model.StartTime.ToString("HH:mm")</span>
                                     </div>
                                 </div>
                             </div>
@@ -104,25 +110,25 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="info-box">
-                                    <span class="info-box-icon @(Model.Status switch {
-                                        "Completed" => "bg-success",
-                                        "Confirmed" => "bg-info", 
-                                        "Pending" => "bg-warning",
-                                        "Cancelled" => "bg-danger",
-                                        "No-Show" => "bg-secondary",
+                                    <span class="info-box-icon @(Model.AppointmentStatusId switch {
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2 => "bg-success",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Confirmed_6 => "bg-info", 
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Pending_0 => "bg-warning",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4 => "bg-danger",
+                                        RoyaClinic.Website.Controllers.AppointmentStatus.NoShow_5 => "bg-secondary",
                                         _ => "bg-secondary"
                                     })">
                                         <i class="fas fa-flag"></i>
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">وضعیت</span>
-                                        <span class="info-box-number">@Model.Status</span>
+                                        <span class="info-box-number">@Model.AppointmentStatus.AppointmentStatusTitle</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        @if (!string.IsNullOrEmpty(Model.PatientNotes))
                         {
                             <div class="row">
                                 <div class="col-12">
@@ -134,7 +140,7 @@
                                             </h3>
                                         </div>
                                         <div class="card-body">
-                                            <p class="text-muted">@Model.Notes</p>
+                                            <p class="text-muted">@Model.PatientNotes</p>
                                         </div>
                                     </div>
                                 </div>
@@ -167,7 +173,7 @@
                             </div>
                         </div>
 
-                        @if (Model.Status != "Completed" && Model.Status != "Cancelled")
+                        @if (Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2 && Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4)
                         {
                             <div class="row">
                                 <div class="col-12">
@@ -179,29 +185,76 @@
                                             </h3>
                                         </div>
                                         <div class="card-body">
-                                            <div class="btn-group" role="group">
-                                                @if (Model.Status != "Completed")
+                                            <div class="btn-group flex-wrap" role="group">
+                                                @if (Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2)
                                                 {
                                                     <form asp-action="Complete" method="post" style="display: inline;">
-                                                        <input type="hidden" name="id" value="@Model.Id" />
-                                                        <button type="submit" class="btn btn-success" 
+                                                        <input type="hidden" name="id" value="@Model.AppointmentId" />
+                                                        <button type="submit" class="btn btn-success"
                                                                 onclick="return confirm('آیا مطمئن هستید که این نوبت تکمیل شده است؟')">
                                                             <i class="fas fa-check"></i> تکمیل نوبت
                                                         </button>
                                                     </form>
                                                 }
-                                                
-                                                @if (Model.Status != "Cancelled")
+
+                                                @if (Model.AppointmentStatusId !=  RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4)
                                                 {
                                                     <form asp-action="Cancel" method="post" style="display: inline;">
-                                                        <input type="hidden" name="id" value="@Model.Id" />
-                                                        <button type="submit" class="btn btn-danger" 
+                                                        <input type="hidden" name="id" value="@Model.AppointmentId" />
+                                                        <button type="submit" class="btn btn-danger"
                                                                 onclick="return confirm('آیا مطمئن هستید که می‌خواهید این نوبت را لغو کنید؟')">
                                                             <i class="fas fa-times"></i> لغو نوبت
                                                         </button>
                                                     </form>
                                                 }
                                             </div>
+
+                                            @if (ViewBag.WorkflowActions != null)
+                                            {
+                                                var actions = ViewBag.WorkflowActions as RoyaClinic.Website.Services.AppointmentWorkflowActions;
+                                                if (actions != null)
+                                                {
+                                                    <hr>
+                                                    <h5>عملیات گردش کار</h5>
+                                                    <div class="btn-group flex-wrap" role="group">
+                                                        @if (actions.CanCreateVisit)
+                                                        {
+                                                            <form asp-action="CreateVisit" method="post" style="display: inline;">
+                                                                <input type="hidden" name="id" value="@Model.AppointmentId" />
+                                                                <button type="submit" class="btn btn-primary"
+                                                                        onclick="return confirm('آیا مطمئن هستید که می‌خواهید ویزیت از این نوبت ایجاد کنید؟')">
+                                                                    <i class="fas fa-user-md"></i> ایجاد ویزیت
+                                                                </button>
+                                                            </form>
+                                                        }
+
+                                                        @if (actions.CanGenerateBill)
+                                                        {
+                                                            <form asp-action="GenerateBill" method="post" style="display: inline;">
+                                                                <input type="hidden" name="id" value="@Model.AppointmentId" />
+                                                                <button type="submit" class="btn btn-warning"
+                                                                        onclick="return confirm('آیا مطمئن هستید که می‌خواهید فاکتور از این نوبت ایجاد کنید؟')">
+                                                                    <i class="fas fa-file-invoice-dollar"></i> ایجاد فاکتور
+                                                                </button>
+                                                            </form>
+                                                        }
+
+                                                        @if (actions.HasVisit)
+                                                        {
+                                                            <a asp-controller="Visit" asp-action="Details" asp-route-id="@actions.VisitId" class="btn btn-info">
+                                                                <i class="fas fa-eye"></i> مشاهده ویزیت
+                                                            </a>
+                                                        }
+
+                                                        @if (actions.HasBill)
+                                                        {
+                                                            <a asp-controller="Bill" asp-action="Details" asp-route-id="@actions.BillId" class="btn btn-success">
+                                                                <i class="fas fa-eye"></i> مشاهده فاکتور
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                }
+                                            }
                                         </div>
                                     </div>
                                 </div>

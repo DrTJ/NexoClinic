@@ -13,9 +13,11 @@ namespace RoyaClinic.DAL.Models;
 public partial class Service
 {
     [Key]
-    public int Id { get; set; }
+    public long ServiceId { get; set; }
 
-    public int? DepartmentId { get; set; }
+    public long DepartmentId { get; set; }
+
+    public long RoomId { get; set; }
 
     [StringLength(100)]
     public string Name { get; set; } = null!;
@@ -43,6 +45,8 @@ public partial class Service
 
     public long? UpdatedBy { get; set; }
 
+    public bool IsDeleted { get; set; }
+
     [InverseProperty("Service")]
     public virtual ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
 
@@ -51,5 +55,18 @@ public partial class Service
 
     [ForeignKey("DepartmentId")]
     [InverseProperty("Services")]
-    public virtual Department? Department { get; set; }
+    public virtual Department Department { get; set; } = null!;
+
+    [InverseProperty("Service")]
+    public virtual ICollection<PatientVisitService> PatientVisitServices { get; set; } = new List<PatientVisitService>();
+
+    [InverseProperty("Service")]
+    public virtual ICollection<RecurringAvailability> RecurringAvailabilities { get; set; } = new List<RecurringAvailability>();
+
+    [InverseProperty("Service")]
+    public virtual ICollection<Waitlist> Waitlists { get; set; } = new List<Waitlist>();
+
+    [ForeignKey("ServiceId")]
+    [InverseProperty("Services")]
+    public virtual ICollection<Room> Rooms { get; set; } = new List<Room>();
 }

@@ -1,0 +1,128 @@
+@model RoyaClinic.Website.Models.VisitCreateViewModel
+
+@{
+    ViewData["Title"] = "ایجاد ویزیت جدید";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">ویزیت‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">فرم ایجاد ویزیت</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group">
+                        <label asp-for="PatientId" class="control-label"></label>
+                        <select asp-for="PatientId" class="form-control" asp-items="@(new SelectList(ViewBag.Patients, "Value", "Text"))">
+                            <option value="">انتخاب بیمار</option>
+                        </select>
+                        <span asp-validation-for="PatientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="PractitionerId" class="control-label"></label>
+                        <select asp-for="PractitionerId" class="form-control" asp-items="@(new SelectList(ViewBag.Practitioners, "Value", "Text"))">
+                            <option value="">انتخاب پزشک</option>
+                        </select>
+                        <span asp-validation-for="PractitionerId" class="text-danger"></span>
+                    </div>
+
+                    @if (Model.AppointmentId.HasValue)
+                    {
+                        <div class="form-group">
+                            <label asp-for="AppointmentId" class="control-label"></label>
+                            <input asp-for="AppointmentId" class="form-control" readonly />
+                            <span asp-validation-for="AppointmentId" class="text-danger"></span>
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label asp-for="VisitTypeId" class="control-label"></label>
+                        <select asp-for="VisitTypeId" class="form-control" asp-items="@(new SelectList(ViewBag.VisitTypes, "VisitTypeId", "TypeName"))"></select>
+                        <span asp-validation-for="VisitTypeId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="VisitDateTime" class="control-label"></label>
+                        <input asp-for="VisitDateTime" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="VisitDateTime" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="control-label">خدمات ارائه شده</label>
+                        <div class="border p-3">
+                            @foreach (var service in ViewBag.Services)
+                            {
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input service-checkbox" name="SelectedServiceIds" value="@service.Value" @(Model.SelectedServiceIds.Contains(service.Value) ? "checked" : "") />
+                                    <label class="form-check-label">@service.Text</label>
+                                </div>
+                            }
+                        </div>
+                        <small class="form-text text-muted">خدمات مورد نظر را انتخاب کنید.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> ایجاد ویزیت
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> بازگشت به لیست
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        $(document).ready(function () {
+            // Auto-populate patient if coming from patient details
+            @if (ViewContext.HttpContext.Request.Query.ContainsKey("patientId"))
+            {
+                <text>
+                $('select[name="PatientId"]').val('@ViewContext.HttpContext.Request.Query["patientId"]');
+                </text>
+            }
+
+            // Set default datetime if not set
+            if (!$('input[name="VisitDateTime"]').val()) {
+                var now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                $('input[name="VisitDateTime"]').val(now.toISOString().slice(0,16));
+            }
+        });
+    </script>
+}

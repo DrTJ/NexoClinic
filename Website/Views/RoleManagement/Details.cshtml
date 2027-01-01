@@ -1,0 +1,263 @@
+@model RoyaClinic.Website.Models.UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "جزئیات کاربر";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "RoleManagement")">مدیریت نقش‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">اطلاعات کاربر</h3>
+                <div class="card-tools">
+                    <a asp-action="EditUser" asp-route-id="@Model.UserId" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> ویرایش کاربر
+                    </a>
+                    <a asp-action="ResetPassword" asp-route-id="@Model.UserId" class="btn btn-warning btn-sm">
+                        <i class="fas fa-key"></i> بازنشانی رمز عبور
+                    </a>
+                    <form asp-action="ToggleLockout" asp-route-id="@Model.UserId" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm @(Model.IsLockedOut ? "btn-success" : "btn-danger")">
+                            <i class="fas fa-@(Model.IsLockedOut ? "unlock" : "lock")"></i>
+                            @(Model.IsLockedOut ? "باز کردن قفل" : "قفل کردن")
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">نام کاربری:</dt>
+                            <dd class="col-sm-8">@Html.DisplayFor(model => model.UserName)</dd>
+
+                            <dt class="col-sm-4">ایمیل:</dt>
+                            <dd class="col-sm-8">@Html.DisplayFor(model => model.Email)</dd>
+
+                            <dt class="col-sm-4">شماره تلفن:</dt>
+                            <dd class="col-sm-8">@Html.DisplayFor(model => model.PhoneNumber)</dd>
+
+                            <dt class="col-sm-4">نام کارمند:</dt>
+                            <dd class="col-sm-8">@Html.DisplayFor(model => model.EmployeeName)</dd>
+
+                            <dt class="col-sm-4">وضعیت قفل:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge @(Model.IsLockedOut ? "badge-danger" : "badge-success")">
+                                    @(Model.IsLockedOut ? "قفل شده" : "باز")
+                                </span>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dt>نقش‌ها:</dt>
+                        <dd>
+                            @if (Model.CurrentRoles.Any())
+                            {
+                                @foreach (var role in Model.CurrentRoles)
+                                {
+                                    <span class="badge badge-primary ml-1">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">بدون نقش</span>
+                            }
+                        </dd>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Claims -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">کلایم‌های کاربر</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#addClaimModal">
+                        <i class="fas fa-plus"></i> افزودن کلایم
+                    </button>
+                    <a asp-action="ManageClaims" asp-route-id="@Model.UserId" class="btn btn-primary btn-sm">
+                        <i class="fas fa-cog"></i> مدیریت کلایم‌ها
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.UserClaims.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نوع کلایم</th>
+                                    <th>مقدار کلایم</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model.UserClaims)
+                                {
+                                    <tr>
+                                        <td>@claim.ClaimType</td>
+                                        <td>@claim.ClaimValue</td>
+                                        <td>
+                                            <form asp-action="RemoveClaim" asp-route-userId="@Model.UserId" method="post" style="display: inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="claimType" value="@claim.ClaimType" />
+                                                <input type="hidden" name="claimValue" value="@claim.ClaimValue" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('آیا مطمئن هستید؟')">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">هیچ کلایمی یافت نشد.</p>
+                }
+            </div>
+        </div>
+
+        <!-- User Tokens -->
+        @if (Model.UserTokens.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">توکن‌های کاربر</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ارائه‌دهنده ورود</th>
+                                    <th>نام</th>
+                                    <th>مقدار</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var token in Model.UserTokens)
+                                {
+                                    <tr>
+                                        <td>@token.LoginProvider</td>
+                                        <td>@token.Name</td>
+                                        <td>@token.Value</td>
+                                        <td>
+                                            <form asp-action="RemoveToken" asp-route-userId="@Model.UserId" method="post" style="display: inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="loginProvider" value="@token.LoginProvider" />
+                                                <input type="hidden" name="name" value="@token.Name" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('آیا مطمئن هستید؟')">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- User Logins -->
+        @if (Model.UserLogins.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">ورودهای خارجی</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ارائه‌دهنده</th>
+                                    <th>کلید ارائه‌دهنده</th>
+                                    <th>نام نمایشی</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var login in Model.UserLogins)
+                                {
+                                    <tr>
+                                        <td>@login.LoginProvider</td>
+                                        <td>@login.ProviderKey</td>
+                                        <td>@login.ProviderDisplayName</td>
+                                        <td>
+                                            <form asp-action="RemoveLogin" asp-route-userId="@Model.UserId" method="post" style="display: inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="loginProvider" value="@login.LoginProvider" />
+                                                <input type="hidden" name="providerKey" value="@login.ProviderKey" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('آیا مطمئن هستید؟')">
+                                                    <i class="fas fa-trash"></i> حذف
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Add Claim Modal -->
+<div class="modal fade" id="addClaimModal" tabindex="-1" role="dialog" aria-labelledby="addClaimModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-action="AddClaim" asp-route-userId="@Model.UserId" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addClaimModalLabel">افزودن کلایم جدید</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="claimType">نوع کلایم</label>
+                        <input type="text" class="form-control" id="claimType" name="claimType" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="claimValue">مقدار کلایم</label>
+                        <input type="text" class="form-control" id="claimValue" name="claimValue" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">لغو</button>
+                    <button type="submit" class="btn btn-primary">افزودن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

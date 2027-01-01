@@ -1,7 +1,14 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using System.Text;
+using System.Text.Encodings.Web;
 using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Models;
+using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Authorization;
+using System.Security.Claims;
 
 namespace RoyaClinic.Website.Controllers
 {
@@ -9,16 +16,22 @@ namespace RoyaClinic.Website.Controllers
     {
         private readonly UserManager<AspNetUser> _userManager;
         private readonly SignInManager<AspNetUser> _signInManager;
+        private readonly RoleManager<AspNetRole> _roleManager;
         private readonly ILogger<AccountController> _logger;
+        private readonly IEmailService _emailService;
 
         public AccountController(
             UserManager<AspNetUser> userManager,
             SignInManager<AspNetUser> signInManager,
-            ILogger<AccountController> logger)
+            RoleManager<AspNetRole> roleManager,
+            ILogger<AccountController> logger,
+            IEmailService emailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManager = roleManager;
             _logger = logger;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -69,6 +82,10 @@ namespace RoyaClinic.Website.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Check if this is the first user in the system (before creating the new user)
+                var existingUserCount = await _userManager.Users.CountAsync();
+                var isFirstUser = existingUserCount == 0;
+
                 var user = new AspNetUser
                 {
                     UserName = model.UserName,
@@ -82,6 +99,32 @@ namespace RoyaClinic.Website.Controllers
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    if (isFirstUser)
+                    {
+                        // Ensure Admin role exists
+                        if (!await _roleManager.RoleExistsAsync(AuthorizationConstants.AdminRole))
+                        {
+                            var adminRole = new AspNetRole
+                            {
+                                Name = AuthorizationConstants.AdminRole,
+                                NormalizedName = AuthorizationConstants.AdminRole.ToUpper()
+                            };
+                            await _roleManager.CreateAsync(adminRole);
+                            _logger.LogInformation("Admin role created for first user setup.");
+                        }
+
+                        // Assign Admin role to the first user
+                        await _userManager.AddToRoleAsync(user, AuthorizationConstants.AdminRole);
+                        _logger.LogInformation("First user {Email} has been assigned Admin role with all privileges.", user.Email);
+                    }
+
+                    // Store first and last name as claims (employee onboarding will create the Employee record later)
+                    await _userManager.AddClaimsAsync(user, new[]
+                    {
+                        new Claim(ClaimTypes.GivenName, model.FirstName),
+                        new Claim(ClaimTypes.Surname, model.LastName)
+                    });
 
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     return RedirectToAction("Index", "Home");
@@ -107,6 +150,121 @@ namespace RoyaClinic.Website.Controllers
 
         [HttpGet]
         public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                {
+                    // Don't reveal that the user does not exist or is not confirmed
+                    // This prevents user enumeration attacks
+                    return RedirectToAction(nameof(ForgotPasswordConfirmation));
+                }
+
+                // Generate password reset token
+                var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+                var callbackUrl = Url.Action(
+                    action: nameof(ResetPassword),
+                    controller: "Account",
+                    values: new { code, email = user.Email },
+                    protocol: Request.Scheme);
+
+                // Send email
+                var emailBody = $@"
+                    <div style='font-family: Tahoma, Arial, sans-serif; direction: rtl; text-align: right;'>
+                        <h2>بازنشانی رمز عبور</h2>
+                        <p>سلام،</p>
+                        <p>برای بازنشانی رمز عبور خود، لطفاً روی لینک زیر کلیک کنید:</p>
+                        <p><a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;'>بازنشانی رمز عبور</a></p>
+                        <p>یا لینک زیر را در مرورگر خود کپی کنید:</p>
+                        <p style='word-break: break-all;'>{HtmlEncoder.Default.Encode(callbackUrl ?? "")}</p>
+                        <p>اگر شما این درخواست را نکرده‌اید، لطفاً این ایمیل را نادیده بگیرید.</p>
+                        <p>با تشکر،<br/>تیم کلینیک رویا</p>
+                    </div>";
+
+                await _emailService.SendEmailAsync(
+                    user.Email ?? "",
+                    "بازنشانی رمز عبور - کلینیک رویا",
+                    emailBody);
+
+                _logger.LogInformation("Password reset email sent to {Email}", user.Email);
+                return RedirectToAction(nameof(ForgotPasswordConfirmation));
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPasswordConfirmation()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult ResetPassword(string? code = null, string? email = null)
+        {
+            if (code == null)
+            {
+                return BadRequest("کد بازنشانی رمز عبور الزامی است.");
+            }
+
+            var model = new ResetPasswordViewModel
+            {
+                Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code)),
+                Email = email ?? string.Empty
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                // Don't reveal that the user does not exist
+                return RedirectToAction(nameof(ResetPasswordConfirmation));
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, model.Code, model.NewPassword);
+            if (result.Succeeded)
+            {
+                _logger.LogInformation("Password reset successful for user {Email}", model.Email);
+                return RedirectToAction(nameof(ResetPasswordConfirmation));
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult ResetPasswordConfirmation()
         {
             return View();
         }

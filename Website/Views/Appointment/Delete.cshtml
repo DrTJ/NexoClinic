@@ -46,7 +46,7 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">تاریخ نوبت</span>
-                                        <span class="info-box-number">@Model.AppointmentDate.ToString("yyyy/MM/dd")</span>
+                                        <span class="info-box-number">@Model.StartTime.ToString("yyyy/MM/dd")</span>
                                     </div>
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">زمان نوبت</span>
-                                        <span class="info-box-number">@Model.AppointmentTime.ToString("HH:mm")</span>
+                                        <span class="info-box-number">@Model.StartTime.ToString("HH:mm")</span>
                                     </div>
                                 </div>
                             </div>
@@ -83,8 +83,8 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">پزشک</span>
-                                        <span class="info-box-number">@Model.Employee.FirstName @Model.Employee.LastName</span>
-                                        <small class="text-muted">@Model.Employee.Specialization</small>
+                                        <span class="info-box-number">@Model.EmployeeId @Model.EmployeeId</span>
+                                        <small class="text-muted">@Model.EmployeeId</small>@*Specialization*@
                                     </div>
                                 </div>
                             </div>
@@ -104,7 +104,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="info-box">
-                                    <span class="info-box-icon @(Model.Status switch {
+                                    <span class="info-box-icon @(Model.AppointmentStatus.AppointmentStatusTitle switch {
                                         "Completed" => "bg-success",
                                         "Confirmed" => "bg-info", 
                                         "Pending" => "bg-warning",
@@ -116,13 +116,13 @@
                                     </span>
                                     <div class="info-box-content">
                                         <span class="info-box-text">وضعیت</span>
-                                        <span class="info-box-number">@Model.Status</span>
+                                        <span class="info-box-number">@Model.AppointmentStatus.AppointmentStatusTitle</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        @if (!string.IsNullOrEmpty(Model.TreatmentNotes))
                         {
                             <div class="row">
                                 <div class="col-12">
@@ -134,7 +134,7 @@
                                             </h3>
                                         </div>
                                         <div class="card-body">
-                                            <p class="text-muted">@Model.Notes</p>
+                                            <p class="text-muted">@Model.TreatmentNotes</p>
                                         </div>
                                     </div>
                                 </div>
@@ -143,7 +143,7 @@
                     </div>
                     <div class="card-footer">
                         <form asp-action="Delete">
-                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="AppointmentId" />
                             <button type="submit" class="btn btn-danger">
                                 <i class="fas fa-trash"></i> حذف نوبت
                             </button>

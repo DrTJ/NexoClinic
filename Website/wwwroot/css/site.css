@@ -140,3 +140,78 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: #0056b3;
 }
+
+/* Fix select dropdown positioning in RTL layouts */
+html[dir="rtl"] .form-group {
+  position: relative;
+  overflow: visible;
+}
+
+html[dir="rtl"] select.form-control {
+  position: relative;
+  direction: rtl;
+}
+
+/* Fix for card-body to allow dropdown to overflow */
+html[dir="rtl"] .card-body {
+  overflow: visible !important;
+}
+
+/* Fix for form container to allow dropdown to overflow */
+html[dir="rtl"] form {
+  overflow: visible;
+}
+
+/* Ensure parent containers don't clip dropdowns */
+html[dir="rtl"] .card {
+  overflow: visible;
+}
+
+/* Quick time selection buttons */
+.quick-time {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.quick-time:hover {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.quick-time.active {
+  background-color: #0056b3;
+  color: white;
+  border-color: #0056b3;
+  font-weight: bold;
+}
+
+/* Expanded select dropdowns */
+.searchable-select[size] {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Smooth transitions for form fields */
+.form-control, .searchable-select {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+/* Better focus states for faster entry */
+.form-control:focus, .searchable-select:focus {
+  border-color: #007bff;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Auth pages */
+.auth-bg {
+  background: linear-gradient(135deg, #f8f9fa 0%, #eef4ff 50%, #e6f0ff 100%);
+  min-height: 100vh;
+}
+
+.auth-card {
+  border-radius: 0.75rem;
+}

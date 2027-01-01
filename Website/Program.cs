@@ -1,16 +1,119 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Filters;
+using RoyaClinic.Website.Authorization;
+using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Middleware;
+using RoyaClinic.DAL;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<ExcludeNavigationPropertiesAttribute>();
+});
 
-// Add Entity Framework
-builder.Services.AddDbContext<ClinicDataContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") 
-        ?? "Server=ipv4.royapajoohesh.ir;Database=royapajo_ClinicData;User Id=royapajo_ClinicUser;Password=666666;TrustServerCertificate=true;Persist Security Info=False;MultipleActiveResultSets=True;Encrypt=True;App=EntityFramework"));
+// Add session support
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Add API controllers
+builder.Services.AddControllers();
+
+// Add API versioning
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new Microsoft.AspNetCore.Mvc.ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+});
+
+// Add Swagger/OpenAPI
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Roya Clinic API",
+        Version = "v1",
+        Description = "API for Roya Clinic management system"
+    });
+
+    // Add JWT Bearer authentication to Swagger
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Enter your JWT token"
+    });
+
+    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+// Configure JWT Authentication
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "RoyaClinic",
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? "RoyaClinicAPI",
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+            builder.Configuration["Jwt:Key"] ?? "YourSuperSecretKeyHere12345678901234567890"))
+    };
+});
+
+// Add HttpContext accessor for audit logging
+builder.Services.AddHttpContextAccessor();
+
+// Register audit interceptor
+builder.Services.AddSingleton<AuditLogInterceptor>();
+
+// Add Entity Framework with audit interceptor
+builder.Services.AddDbContext<ClinicDataContext>((serviceProvider, options) =>
+{
+    var interceptor = serviceProvider.GetRequiredService<AuditLogInterceptor>();
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+        // ?? "Server=ipv4.royapajoohesh.ir;Database=royapajo_ClinicData;User Id=royapajo_ClinicUser;Password=666666;TrustServerCertificate=true;Persist Security Info=False;MultipleActiveResultSets=True;Encrypt=True;App=EntityFramework")
+        .AddInterceptors(interceptor);
+});
+
+// Register application services
+builder.Services.AddScoped<AuditService>();
 
 // Add Identity services
 builder.Services.AddIdentity<AspNetUser, AspNetRole>(options =>
@@ -35,6 +138,25 @@ builder.Services.AddIdentity<AspNetUser, AspNetRole>(options =>
 .AddEntityFrameworkStores<ClinicDataContext>()
 .AddDefaultTokenProviders();
 
+// Configure authorization policies
+builder.Services.AddAuthorization(options =>
+{
+    AuthorizationPolicies.ConfigurePolicies(options);
+});
+
+// Register custom services
+builder.Services.AddScoped<PermissionService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<ExportService>();
+builder.Services.AddScoped<ImportService>();
+builder.Services.AddScoped<ApiAuthService>();
+builder.Services.AddScoped<ClinicBranchService>();
+builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
+builder.Services.AddHttpContextAccessor();
+
+// Register background services
+builder.Services.AddHostedService<ReminderBackgroundService>();
+
 // Configure cookie settings
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -48,6 +170,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// Add global exception handler middleware (should be early in pipeline)
+app.UseGlobalExceptionHandler();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -56,13 +181,32 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Enable session middleware
+app.UseSession();
+
 app.UseRouting();
+
+// Enable Swagger in development
+// if (app.Environment.IsDevelopment())
+// {
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Roya Clinic API v1");
+        options.RoutePrefix = "api-docs";
+    });
+// }
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Map API controllers
+app.MapControllers();
+
+// Map MVC controllers
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -1,6 +1,6 @@
 @model RoyaClinic.DAL.Models.Employee
 @{
-    ViewData["Title"] = "Employee Details";
+    ViewData["Title"] = "جزئیات کارمند";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -8,13 +8,13 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">Employee Details</h1>
+                <h1 class="m-0">جزئیات کارمند</h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-left">
-                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">Home</a></li>
-                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">Employees</a></li>
-                    <li class="breadcrumb-item active">Details</li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">کارمندان</a></li>
+                    <li class="breadcrumb-item active">جزئیات</li>
                 </ol>
             </div>
         </div>
@@ -27,57 +27,63 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">Employee Information</h3>
+                        <h3 class="card-title">اطلاعات کارمند</h3>
                         <div class="card-tools">
-                            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning btn-sm">
-                                <i class="fas fa-edit"></i> Edit
+                            <a href="@Url.Action("Edit", new { id = Model.EmployeeId })" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> ویرایش
                             </a>
                             <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
-                                <i class="fas fa-arrow-left"></i> Back to List
+                                <i class="fas fa-arrow-left"></i> بازگشت به لیست
                             </a>
                         </div>
                     </div>
                     <div class="card-body">
+                        <h5 class="text-primary border-bottom pb-2 mb-3">اطلاعات اولیه</h5>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">First Name</label>
+                                    <label class="control-label font-weight-bold">نام</label>
                                     <p class="form-control-plaintext">@Model.FirstName</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Last Name</label>
+                                    <label class="control-label font-weight-bold">نام خانوادگی</label>
                                     <p class="form-control-plaintext">@Model.LastName</p>
                                 </div>
                             </div>
                         </div>
                         
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">اطلاعات تماس</h5>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Email</label>
+                                    <label class="control-label font-weight-bold">ایمیل</label>
                                     <p class="form-control-plaintext">@Model.Email</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Phone</label>
+                                    <label class="control-label font-weight-bold">تلفن</label>
                                     <p class="form-control-plaintext">@Model.Phone</p>
                                 </div>
                             </div>
                         </div>
                         
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">اطلاعات تخصصی</h5>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Specialization</label>
+                                    <label class="control-label font-weight-bold">تخصص</label>
                                     <p class="form-control-plaintext">@Model.Specialization</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">License Number</label>
+                                    <label class="control-label font-weight-bold">شماره مجوز</label>
                                     <p class="form-control-plaintext">@Model.LicenseNumber</p>
                                 </div>
                             </div>
@@ -86,83 +92,91 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Experience</label>
-                                    <p class="form-control-plaintext">@Model.Experience years</p>
+                                    <label class="control-label font-weight-bold">تجربه</label>
+                                    <p class="form-control-plaintext">@Model.Experience سال</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Consultation Fee</label>
-                                    <p class="form-control-plaintext">$@Model.ConsultationFee.ToString("F2")</p>
+                                    <label class="control-label font-weight-bold">حق مشاوره</label>
+                                    <p class="form-control-plaintext">@Model.ConsultationFee.ToString("N0") تومان</p>
                                 </div>
                             </div>
                         </div>
                         
                         <div class="form-group">
-                            <label class="control-label font-weight-bold">Education</label>
+                            <label class="control-label font-weight-bold">تحصیلات</label>
                             <p class="form-control-plaintext">@Model.Education</p>
                         </div>
                         
                         <div class="form-group">
-                            <label class="control-label font-weight-bold">Availability</label>
+                            <label class="control-label font-weight-bold">دسترسی و در دسترس بودن</label>
                             <p class="form-control-plaintext">@Model.Availability</p>
                         </div>
                         
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">اطلاعات استخدام</h5>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Main Position</label>
-                                    <p class="form-control-plaintext">@Model.MainPosition?.PositionTitle</p>
+                                    <label class="control-label font-weight-bold">سمت اصلی</label>
+                                    <p class="form-control-plaintext">@(Model.MainPositionId?.ToString() ?? "-")</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Hire Date</label>
-                                    <p class="form-control-plaintext">@(Model.HireDate?.ToString("MMM dd, yyyy") ?? "Not specified")</p>
+                                    <label class="control-label font-weight-bold">تاریخ استخدام</label>
+                                    <p class="form-control-plaintext">@(Model.HireDate?.ToString("yyyy-MM-dd") ?? "تعیین نشده")</p>
                                 </div>
                             </div>
                         </div>
+                        
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">آدرس</h5>
                         
                         <div class="form-group">
-                            <label class="control-label font-weight-bold">Address</label>
-                            <p class="form-control-plaintext">@(Model.Address ?? "Not specified")</p>
+                            <label class="control-label font-weight-bold">آدرس</label>
+                            <p class="form-control-plaintext">@(Model.Address ?? "-")</p>
                         </div>
+                        
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">تماس اضطراری</h5>
                         
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Emergency Contact</label>
-                                    <p class="form-control-plaintext">@(Model.EmergencyContact ?? "Not specified")</p>
+                                    <label class="control-label font-weight-bold">تماس اضطراری</label>
+                                    <p class="form-control-plaintext">@(Model.EmergencyContact ?? "-")</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Emergency Phone</label>
-                                    <p class="form-control-plaintext">@(Model.EmergencyPhone ?? "Not specified")</p>
+                                    <label class="control-label font-weight-bold">تلفن اضطراری</label>
+                                    <p class="form-control-plaintext">@(Model.EmergencyPhone ?? "-")</p>
                                 </div>
                             </div>
                         </div>
                         
+                        <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">سایر اطلاعات</h5>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Status</label>
+                                    <label class="control-label font-weight-bold">وضعیت</label>
                                     <p class="form-control-plaintext">
                                         @if (Model.IsActive)
                                         {
-                                            <span class="badge badge-success">Active</span>
+                                            <span class="badge badge-success">فعال</span>
                                         }
                                         else
                                         {
-                                            <span class="badge badge-danger">Inactive</span>
+                                            <span class="badge badge-danger">غیرفعال</span>
                                         }
                                     </p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Employee ID</label>
-                                    <p class="form-control-plaintext">@Model.Id</p>
+                                    <label class="control-label font-weight-bold">شناسه کارمند</label>
+                                    <p class="form-control-plaintext">@Model.EmployeeId</p>
                                 </div>
                             </div>
                         </div>
@@ -170,31 +184,23 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Created At</label>
-                                    <p class="form-control-plaintext">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                                    <label class="control-label font-weight-bold">تاریخ ایجاد</label>
+                                    <p class="form-control-plaintext">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label class="control-label font-weight-bold">Last Updated</label>
-                                    <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "Never")</p>
+                                    <label class="control-label font-weight-bold">آخرین بروزرسانی</label>
+                                    <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "هرگز")</p>
                                 </div>
                             </div>
                         </div>
                         
-                        @if (Model.Appointments != null && Model.Appointments.Any())
-                        {
-                            <div class="form-group">
-                                <label class="control-label font-weight-bold">Related Appointments</label>
-                                <p class="form-control-plaintext">@Model.Appointments.Count() appointment(s) scheduled</p>
-                            </div>
-                        }
-                        
                         @if (Model.SalaryPayments != null && Model.SalaryPayments.Any())
                         {
                             <div class="form-group">
-                                <label class="control-label font-weight-bold">Salary Payments</label>
-                                <p class="form-control-plaintext">@Model.SalaryPayments.Count() payment(s) recorded</p>
+                                <label class="control-label font-weight-bold">پرداخت‌های حقوق</label>
+                                <p class="form-control-plaintext">@Model.SalaryPayments.Count() پرداخت ثبت شده</p>
                             </div>
                         }
                     </div>
@@ -202,4 +208,5 @@
             </div>
         </div>
     </div>
+</section>
 </section>

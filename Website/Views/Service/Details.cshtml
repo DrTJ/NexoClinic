@@ -29,7 +29,7 @@
                     <div class="card-header">
                         <h3 class="card-title">اطلاعات خدمت</h3>
                         <div class="card-tools">
-                            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning btn-sm">
+                            <a href="@Url.Action("Edit", new { id = Model.ServiceId })" class="btn btn-warning btn-sm">
                                 <i class="fas fa-edit"></i> ویرایش
                             </a>
                             <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
@@ -48,7 +48,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="control-label font-weight-bold">Service ID</label>
-                                    <p class="form-control-plaintext">@Model.Id</p>
+                                    <p class="form-control-plaintext">@Model.ServiceId</p>
                                 </div>
                             </div>
                         </div>
@@ -107,7 +107,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="control-label font-weight-bold">Department ID</label>
-                                    <p class="form-control-plaintext">@(Model.DepartmentId?.ToString() ?? "Not assigned")</p>
+                                    <p class="form-control-plaintext">@(Model.Department?.DepartmentTitle ?? "Not assigned")</p>
                                 </div>
                             </div>
                         </div>

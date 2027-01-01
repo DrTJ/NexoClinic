@@ -1,0 +1,65 @@
+@model RoyaClinic.DAL.Models.AppointmentStatus
+@{
+    ViewData["Title"] = "ایجاد وضعیت نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">ایجاد وضعیت نوبت</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">وضعیت‌های نوبت</a></li>
+                    <li class="breadcrumb-item active">ایجاد</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">افزودن وضعیت نوبت جدید</h3>
+                    </div>
+                    <form asp-action="Create">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            
+                            <div class="form-group">
+                                <label for="AppointmentStatusId" class="control-label">شناسه وضعیت</label>
+                                <input asp-for="AppointmentStatusId" class="form-control" placeholder="شناسه وضعیت را وارد کنید" />
+                                <span asp-validation-for="AppointmentStatusId" class="text-danger"></span>
+                                <small class="form-text text-muted">لطفاً یک شناسه یکتا برای وضعیت نوبت وارد کنید.</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="AppointmentStatusTitle" class="control-label">عنوان وضعیت</label>
+                                <input asp-for="AppointmentStatusTitle" class="form-control" placeholder="عنوان وضعیت را وارد کنید" maxlength="50" />
+                                <span asp-validation-for="AppointmentStatusTitle" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> ایجاد
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> لغو
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+

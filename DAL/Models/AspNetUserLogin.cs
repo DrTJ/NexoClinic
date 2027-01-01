@@ -21,7 +21,7 @@ public partial class AspNetUserLogin
 
     public string? ProviderDisplayName { get; set; }
 
-    public string UserId { get; set; } = null!;
+    public int UserId { get; set; }
 
     [ForeignKey("UserId")]
     [InverseProperty("AspNetUserLogins")]

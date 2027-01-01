@@ -4,6 +4,16 @@ namespace RoyaClinic.Website.Models
 {
     public class RegisterViewModel
     {
+        [Required(ErrorMessage = "نام لازم است")]
+        [StringLength(50, ErrorMessage = "نام نباید بیشتر از 50 کاراکتر باشد")]
+        [Display(Name = "نام")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "نام خانوادگی لازم است")]
+        [StringLength(50, ErrorMessage = "نام خانوادگی نباید بیشتر از 50 کاراکتر باشد")]
+        [Display(Name = "نام خانوادگی")]
+        public string LastName { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Email is required")]
         [EmailAddress(ErrorMessage = "Invalid email format")]
         [Display(Name = "Email")]

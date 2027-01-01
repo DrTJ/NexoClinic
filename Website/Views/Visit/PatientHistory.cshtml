@@ -1,0 +1,231 @@
+@model RoyaClinic.Website.Models.PatientVisitHistoryViewModel
+
+@{
+    ViewData["Title"] = "تاریخچه ویزیت‌های بیمار";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"] - @Model.PatientName</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">ویزیت‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Patient Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.TotalVisits</h3>
+                        <p>کل ویزیت‌ها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.PatientId" class="small-box-footer">
+                        مشاهده پرونده بیمار <i class="fas fa-arrow-circle-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@Model.TotalSpent.ToString("N0")</h3>
+                        <p>مجموع هزینه‌ها (ریال)</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="small-box-footer">&nbsp;</div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@(Model.LastVisitDate.HasValue ? Model.LastVisitDate.Value.ToString("yyyy/MM/dd") : "N/A")</h3>
+                        <p>آخرین ویزیت</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="small-box-footer">&nbsp;</div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>@Model.AverageVisitDuration.ToString("F1")</h3>
+                        <p>میانگین مدت ویزیت (دقیقه)</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="small-box-footer">&nbsp;</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visits Timeline -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">تاریخچه ویزیت‌ها</h3>
+                <div class="card-tools">
+                    <a asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> ویزیت جدید
+                    </a>
+                    <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-info btn-sm">
+                        <i class="fas fa-user"></i> پرونده بیمار
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.Visits.Any())
+                {
+                    <div class="timeline timeline-inverse">
+                        @foreach (var visit in Model.Visits.OrderByDescending(v => v.VisitDateTime))
+                        {
+                            <div class="time-label">
+                                <span class="bg-blue">@visit.VisitDateTime.ToString("yyyy/MM/dd")</span>
+                            </div>
+
+                            <div>
+                                <i class="fas fa-stethoscope bg-blue"></i>
+                                <div class="timeline-item">
+                                    <span class="time">
+                                        <i class="fas fa-clock"></i> @visit.VisitDateTime.ToString("HH:mm")
+                                    </span>
+                                    <h3 class="timeline-header">
+                                        <strong>@visit.PractitionerName</strong> -
+                                        <span class="badge badge-info">@visit.VisitTypeName</span>
+                                        @if (visit.HasPrescription)
+                                        {
+                                            <span class="badge badge-warning">
+                                                <i class="fas fa-prescription"></i> نسخه
+                                            </span>
+                                        }
+                                    </h3>
+                                    <div class="timeline-body">
+                                        <p>@visit.Description</p>
+
+                                        @if (visit.ServicesCount > 0)
+                                        {
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <strong>تعداد خدمات:</strong> @visit.ServicesCount
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>مجموع هزینه:</strong> @visit.TotalCost.ToString("N0") ریال
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">هیچ خدمتی ثبت نشده</span>
+                                        }
+                                    </div>
+                                    <div class="timeline-footer">
+                                        <a asp-action="Details" asp-route-id="@visit.VisitId" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye"></i> مشاهده جزئیات
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@visit.VisitId" class="btn btn-secondary btn-sm">
+                                            <i class="fas fa-edit"></i> ویرایش
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div>
+                            <i class="fas fa-clock bg-gray"></i>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> هیچ ویزیتی برای این بیمار ثبت نشده است.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Visits Table -->
+        @if (Model.Visits.Any())
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">جدول ویزیت‌ها</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>تاریخ و زمان</th>
+                                    <th>پزشک</th>
+                                    <th>نوع ویزیت</th>
+                                    <th>توضیحات</th>
+                                    <th>خدمات</th>
+                                    <th>هزینه کل</th>
+                                    <th>نسخه</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var visit in Model.Visits)
+                                {
+                                    <tr>
+                                        <td>@visit.VisitDateTime.ToString("yyyy/MM/dd HH:mm")</td>
+                                        <td>@visit.PractitionerName</td>
+                                        <td>@visit.VisitTypeName</td>
+                                        <td>
+                                            <span title="@visit.Description">
+                                                @(visit.Description.Length > 50 ? visit.Description.Substring(0, 50) + "..." : visit.Description)
+                                            </span>
+                                        </td>
+                                        <td>@visit.ServicesCount</td>
+                                        <td>@visit.TotalCost.ToString("N0") ریال</td>
+                                        <td>
+                                            @if (visit.HasPrescription)
+                                            {
+                                                <i class="fas fa-prescription text-warning"></i>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Details" asp-route-id="@visit.VisitId" class="btn btn-info btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@visit.VisitId" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

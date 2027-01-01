@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "گزارش‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>مالی</h3>
+                        <p>گزارش‌های مالی و درآمد</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <a asp-action="Financial" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>نوبت‌ها</h3>
+                        <p>تحلیل نوبت‌ها و آمار</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <a asp-action="AppointmentAnalytics" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>کارکنان</h3>
+                        <p>گزارش عملکرد کارکنان</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <a asp-action="EmployeeProductivity" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>خدمات</h3>
+                        <p>گزارش عملکرد خدمات</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <a asp-action="ServicePerformance" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-secondary">
+                    <div class="inner">
+                        <h3>بیماران</h3>
+                        <p>آمار بیماران و ویزیت‌ها</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <a asp-action="PatientStatistics" class="small-box-footer">
+                        مشاهده گزارش <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -24,24 +24,7 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
+        
         <div class="row">
             <div class="col-12">
                 <div class="card">
@@ -51,7 +34,7 @@
                     <form asp-action="Edit">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="DepartmentId" />
                             
                             <div class="form-group">
                                 <label for="DepartmentTitle" class="control-label">عنوان بخش</label>
@@ -61,7 +44,7 @@
                             
                             <div class="form-group">
                                 <label for="ClinicBranchId" class="control-label">شعبه کلینیک</label>
-                                <select asp-for="ClinicBranchId" class="form-control" asp-items="@(new SelectList(ViewData["ClinicBranchId"] as IEnumerable<ClinicBranch>, "Id", "BranchTitle"))">
+                                <select asp-for="ClinicBranchId" class="form-control col-8" asp-items="@(new SelectList(ViewData["ClinicBranchId"] as IEnumerable<ClinicBranch>, nameof(ClinicBranch.ClinicBranchId), nameof(ClinicBranch.BranchTitle)))">
                                     <option value="">انتخاب شعبه کلینیک</option>
                                 </select>
                                 <span asp-validation-for="ClinicBranchId" class="text-danger"></span>
@@ -73,7 +56,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> ذخیره تغییرات
                             </button>
-                            <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-info">
+                            <a href="@Url.Action("Details", new { id = Model.DepartmentId })" class="btn btn-info">
                                 <i class="fas fa-eye"></i> مشاهده جزئیات
                             </a>
                             <a href="@Url.Action("Index")" class="btn btn-secondary">
@@ -87,6 +70,3 @@
     </div>
 </section>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

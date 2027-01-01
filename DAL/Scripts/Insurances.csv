@@ -1,0 +1,64 @@
+InsuranceName,InsuranceCode,ContactPhone,ContactEmail,Address,Website,InsuranceTypeId,IsActive,Notes
+بیمه ایران,10001,021-88773200,info@bimehiran.ir,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 36,www.bimehiran.ir,1,True,بیمه دولتی ایران
+بیمه آسیا,10002,021-88776500,info@asiainsurance.ir,تهران، میدان ونک، خیابان ملاصدرا، پلاک 145,www.asiainsurance.ir,1,True,بیمه آسیا
+بیمه البرز,10003,021-88888200,info@alborzins.com,تهران، خیابان جردن، خیابان ناهید، پلاک 98,www.alborzins.com,1,True,بیمه البرز
+بیمه دانا,10004,021-88772800,info@danainsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 85,www.danainsurance.com,1,True,بیمه دانا
+بیمه پارسیان,10005,021-88776400,info@parsianins.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 28,www.parsianins.com,1,True,بیمه پارسیان
+بیمه رازی,10006,021-88776000,info@raziinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 189,www.raziinsurance.com,1,True,بیمه رازی
+بیمه کارآفرین,10007,021-88772600,info@karafarininsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 63,www.karafarininsurance.com,1,True,بیمه کارآفرین
+بیمه سینا,10008,021-88776600,info@sinainsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 104,www.sinainsurance.com,1,True,بیمه سینا
+بیمه ملت,10009,021-88772900,info@melatininsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 91,www.melatininsurance.com,1,True,بیمه ملت
+بیمه دی,10010,021-88776100,info@dainsurance.ir,تهران، میدان ونک، خیابان ملاصدرا، پلاک 156,www.dainsurance.ir,1,True,بیمه دی
+بیمه سامان,10011,021-88776200,info@samanninsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 37,www.samanninsurance.com,1,True,بیمه سامان
+بیمه نوین,10012,021-88776300,info@novininsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 47,www.novininsurance.com,1,True,بیمه نوین
+بیمه پاسارگاد,10013,021-88776500,info@pasargadinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 112,www.pasargadinsurance.com,1,True,بیمه پاسارگاد
+بیمه معلم,10014,021-88776700,info@moaleminsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 76,www.moaleminsurance.com,1,True,بیمه معلم
+بیمه میهن,10015,021-88776800,info@meihanninsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 142,www.meihanninsurance.com,1,True,بیمه میهن
+بیمه کوثر,10016,021-88776900,info@kosarinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 31,www.kosarinsurance.com,1,True,بیمه کوثر
+بیمه ما,10017,021-88777000,info@mainnsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 54,www.mainnsurance.com,1,True,بیمه ما
+بیمه آرمان,10018,021-88777100,info@armanninsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 119,www.armanninsurance.com,1,True,بیمه آرمان
+بیمه تعاون,10019,021-88777200,info@tavoninsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 82,www.tavoninsurance.com,1,True,بیمه تعاون
+بیمه سرمد,10020,021-88777300,info@sarmadinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 167,www.sarmadinsurance.com,1,True,بیمه سرمد
+بیمه تجارت نو,10021,021-88777400,info@tejaratnoinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 42,www.tejaratnoinsurance.com,1,True,بیمه تجارت نو
+بیمه حکمت صبا,10022,021-88777500,info@hekmatssaba.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 58,www.hekmatssaba.com,1,True,بیمه حکمت صبا
+بیمه زندگی خاورمیانه,10023,021-88777600,info@mezinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 127,www.mezinsurance.com,1,True,بیمه زندگی خاورمیانه
+بیمه زندگی باران,10024,021-88777700,info@baranninsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 89,www.baranninsurance.com,1,True,بیمه زندگی باران
+بیمه امید,10025,021-88777800,info@omidinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 173,www.omidinsurance.com,1,True,بیمه امید
+بیمه حافظ,10026,021-88777900,info@hafezinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 48,www.hafezinsurance.com,1,True,بیمه حافظ
+بیمه ایران معین,10027,021-88778000,info@iranmoeeninsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 66,www.iranmoeeninsurance.com,1,True,بیمه ایران معین
+بیمه آسماری,10028,021-88778100,info@asmarininsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 135,www.asmarininsurance.com,1,True,بیمه آسماری
+بیمه متقابل کیش,10029,021-88778200,info@kishmutual.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 94,www.kishmutual.com,1,True,بیمه متقابل کیش
+بیمه متقابل اطمینان متحد قشم,10030,021-88778300,info@qeshmutual.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 185,www.qeshmutual.com,1,True,بیمه متقابل اطمینان متحد قشم
+بیمه اتکایی امین,10031,021-88778400,info@aminreinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 53,www.aminreinsurance.com,1,True,بیمه اتکایی امین
+بیمه اتکایی ایرانیان,10032,021-88778500,info@irannreinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 71,www.irannreinsurance.com,1,True,بیمه اتکایی ایرانیان
+بیمه توسعه,10033,021-88778600,info@tosehinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 145,www.tosehinsurance.com,1,True,بیمه توسعه
+بیمه آتیه سازان حافظ,10034,021-88778700,info@atiehsazan.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 98,www.atiehsazan.com,1,True,بیمه آتیه سازان حافظ
+بیمه اتکایی شرق,10035,021-88778800,info@sharqreinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 198,www.sharqreinsurance.com,1,True,بیمه اتکایی شرق
+بیمه اتکایی مرکزی ایران,10036,021-88778900,info@centralreinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 59,www.centralreinsurance.com,1,True,بیمه اتکایی مرکزی ایران
+بیمه سرمایه گذاری,10037,021-88779000,info@sarmayeinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 77,www.sarmayeinsurance.com,1,True,بیمه سرمایه گذاری
+بیمه پناه,10038,021-88779100,info@panahinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 152,www.panahinsurance.com,1,True,بیمه پناه
+بیمه بانک تجارت,10039,021-88779200,info@tejaratinsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 105,www.tejaratinsurance.com,1,True,بیمه بانک تجارت
+بیمه بانک صادرات,10040,021-88779300,info@saderatinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 203,www.saderatinsurance.com,1,True,بیمه بانک صادرات
+بیمه بانک ملی,10041,021-88779400,info@melliinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 64,www.melliinsurance.com,1,True,بیمه بانک ملی
+بیمه بانک کشاورزی,10042,021-88779500,info@keshavarziinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 84,www.keshavarziinsurance.com,1,True,بیمه بانک کشاورزی
+بیمه بانک سپه,10043,021-88779600,info@sepahinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 158,www.sepahinsurance.com,1,True,بیمه بانک سپه
+بیمه بانک مسکن,10044,021-88779700,info@maskaninsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 112,www.maskaninsurance.com,1,True,بیمه بانک مسکن
+بیمه بانک توسعه تعاون,10045,021-88779800,info@toseheteavoninsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 215,www.toseheteavoninsurance.com,1,True,بیمه بانک توسعه تعاون
+بیمه بانک ملت,10046,021-88779900,info@mellatbankinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 73,www.mellatbankinsurance.com,1,True,بیمه بانک ملت
+بیمه بانک پاسارگاد,10047,021-88780000,info@pasargadbankinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 91,www.pasargadbankinsurance.com,1,True,بیمه بانک پاسارگاد
+بیمه بانک سینا,10048,021-88780100,info@sinabankinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 165,www.sinabankinsurance.com,1,True,بیمه بانک سینا
+بیمه بانک پارسیان,10049,021-88780200,info@parsianbankinsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 118,www.parsianbankinsurance.com,1,True,بیمه بانک پارسیان
+بیمه بانک آینده,10050,021-88780300,info@ayandehbankinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 227,www.ayandehbankinsurance.com,1,True,بیمه بانک آینده
+بیمه بانک قوامین,10051,021-88780400,info@ghavaminbankinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 82,www.ghavaminbankinsurance.com,1,True,بیمه بانک قوامین
+بیمه بانک اقتصاد نوین,10052,021-88780500,info@eghtesadnovinbankinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 98,www.eghtesadnovinbankinsurance.com,1,True,بیمه بانک اقتصاد نوین
+بیمه بانک سامان,10053,021-88780600,info@samannbankinsurance.com,تهران، خیابان جردن، خیابان ناهید، پلاک 172,www.samannbankinsurance.com,1,True,بیمه بانک سامان
+بیمه بانک کارآفرین,10054,021-88780700,info@karafarinbankinsurance.com,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 125,www.karafarinbankinsurance.com,1,True,بیمه بانک کارآفرین
+بیمه بانک دی,10055,021-88780800,info@daybankinsurance.com,تهران، میدان ونک، خیابان ملاصدرا، پلاک 239,www.daybankinsurance.com,1,True,بیمه بانک دی
+بیمه بانک خاورمیانه,10056,021-88780900,info@mebankinsurance.com,تهران، خیابان ولیعصر، خیابان بهشتی، پلاک 91,www.mebankinsurance.com,1,True,بیمه بانک خاورمیانه
+بیمه بانک پاسارگاد نوین,10057,021-88781000,info@pasargadnovinbankinsurance.com,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 105,www.pasargadnovinbankinsurance.com,1,True,بیمه بانک پاسارگاد نوین
+بیمه سازمان تأمین اجتماعی,10058,021-88790000,info@tamin.org.ir,تهران، خیابان میرداماد، خیابان رودبار جنوبی، پلاک 100,www.tamin.org.ir,1,True,بیمه پایه سازمان تأمین اجتماعی
+بیمه سلامت ایران,10059,021-88790100,info@shaparak.ir,تهران، میدان ونک، خیابان ملاصدرا، پلاک 200,www.shaparak.ir,1,True,بیمه پایه سلامت ایران
+بیمه خدمات درمانی,10060,021-88790200,info@darman.ir,تهران، خیابان جردن، خیابان ناهید، پلاک 150,www.darman.ir,1,True,بیمه پایه خدمات درمانی
+بیمه کارگران,10061,021-88790300,info@karafarin.ir,تهران، خیابان پاسداران، خیابان دشتستان، پلاک 120,www.karafarin.ir,1,True,بیمه پایه کارگران
+بیمه روستاییان و عشایر,10062,021-88790400,info@roosta.ir,تهران، میدان ونک، خیابان ملاصدرا، پلاک 210,www.roosta.ir,1,True,بیمه پایه روستاییان و عشایر
+

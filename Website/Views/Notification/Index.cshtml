@@ -1,0 +1,121 @@
+@{
+    ViewData["Title"] = "مدیریت اعلان‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h5 class="card-title">قالب‌های اعلان</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">مدیریت قالب‌های ایمیل، پیامک و اعلان‌های ارسال شده</p>
+                        <a asp-action="Templates" class="btn btn-primary">مشاهده قالب‌ها</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <div class="card card-info card-outline">
+                    <div class="card-header">
+                        <h5 class="card-title">لاگ اعلان‌ها</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">مشاهده تاریخچه اعلان‌های ارسال شده و وضعیت آنها</p>
+                        <a asp-action="Logs" class="btn btn-info">مشاهده لاگ‌ها</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <div class="card card-warning card-outline">
+                    <div class="card-header">
+                        <h5 class="card-title">پردازش اعلان‌ها</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">پردازش دستی اعلان‌های در انتظار ارسال</p>
+                        <form asp-action="ProcessPendingNotifications" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-warning">پردازش اعلان‌ها</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">آمار اعلان‌ها</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="small-box bg-success">
+                                    <div class="inner">
+                                        <h3>@ViewBag.TotalSent</h3>
+                                        <p>ارسال شده</p>
+                                    </div>
+                                    <div class="icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="small-box bg-warning">
+                                    <div class="inner">
+                                        <h3>@ViewBag.TotalPending</h3>
+                                        <p>در انتظار</p>
+                                    </div>
+                                    <div class="icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="small-box bg-danger">
+                                    <div class="inner">
+                                        <h3>@ViewBag.TotalFailed</h3>
+                                        <p>ناموفق</p>
+                                    </div>
+                                    <div class="icon">
+                                        <i class="fas fa-times-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="small-box bg-info">
+                                    <div class="inner">
+                                        <h3>@ViewBag.TotalTemplates</h3>
+                                        <p>قالب فعال</p>
+                                    </div>
+                                    <div class="icon">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

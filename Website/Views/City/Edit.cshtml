@@ -24,24 +24,6 @@
 
 <section class="content">
     <div class="container-fluid">
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        }
         <div class="row">
             <div class="col-12">
                 <div class="card">
@@ -63,7 +45,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="StateId" class="control-label">استان</label>
-                                        <select asp-for="StateId" class="form-control" asp-items="@(new SelectList(ViewData["StateId"] as IEnumerable<State>, "StateId", "StateName"))">
+                                        <select asp-for="StateId" class="form-control" asp-items="@(new SelectList(ViewData["StateId"] as IEnumerable<State>, nameof(State.StateId), nameof(State.StateName)))">
                                             <option value="">انتخاب استان</option>
                                         </select>
                                         <span asp-validation-for="StateId" class="text-danger"></span>
@@ -98,6 +80,3 @@
     </div>
 </section>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}

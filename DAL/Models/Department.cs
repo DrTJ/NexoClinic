@@ -10,7 +10,7 @@ namespace RoyaClinic.DAL.Models;
 public partial class Department
 {
     [Key]
-    public int Id { get; set; }
+    public long DepartmentId { get; set; }
 
     public int ClinicBranchId { get; set; }
 
@@ -30,6 +30,9 @@ public partial class Department
     [ForeignKey("ClinicBranchId")]
     [InverseProperty("Departments")]
     public virtual ClinicBranch ClinicBranch { get; set; } = null!;
+
+    [InverseProperty("Department")]
+    public virtual ICollection<Room> Rooms { get; set; } = new List<Room>();
 
     [InverseProperty("Department")]
     public virtual ICollection<Service> Services { get; set; } = new List<Service>();

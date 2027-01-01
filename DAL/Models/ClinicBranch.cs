@@ -39,6 +39,13 @@ public partial class ClinicBranch
 
     public long? UpdatedBy { get; set; }
 
+    public bool IsDeleted { get; set; }
+
+    [Column(TypeName = "datetime")]
+    public DateTime? DeletedAt { get; set; }
+
+    public long? DeletedBy { get; set; }
+
     [ForeignKey("ClinicId")]
     [InverseProperty("ClinicBranches")]
     public virtual Clinic Clinic { get; set; } = null!;
