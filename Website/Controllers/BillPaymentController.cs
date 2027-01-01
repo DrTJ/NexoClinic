@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Helpers;
 using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
@@ -39,9 +40,9 @@ namespace RoyaClinic.Website.Controllers
                     return RedirectToAction("Index", "Bill");
                 }
 
-                if (bill.IsPaid)
+                if (bill.IsPaid || bill.BillStatusId == BillingStatus.Cancelled)
                 {
-                    TempData["ErrorMessage"] = "صورتحساب کاملاً پرداخت شده است";
+                    TempData["ErrorMessage"] = "این صورتحساب پرداخت شده یا لغو شده است";
                     return RedirectToAction("Details", "Bill", new { id = billId });
                 }
 
@@ -50,15 +51,16 @@ namespace RoyaClinic.Website.Controllers
                 ViewBag.Bill = bill;
                 ViewBag.OutstandingBalance = outstandingBalance;
 
-                ViewBag.PaymentMethods = await _context.PaymentMethods
-                    .Where(pm => pm.IsActive)
-                    .OrderBy(pm => pm.MethodName)
+                ViewBag.PaymentMethods = (await _context.PaymentMethods
+                        .Where(pm => pm.IsActive)
+                        .OrderBy(pm => pm.PaymentMethodId)
+                        .ToListAsync())
                     .Select(pm => new SelectListItem
                     {
                         Value = pm.PaymentMethodId.ToString(),
-                        Text = pm.MethodName
+                        Text = BillingDisplay.Method(pm)
                     })
-                    .ToListAsync();
+                    .ToList();
 
                 ViewBag.BankAccounts = await _context.BankAccounts
                     // .Where(ba => ba.IsDeleted == false)
@@ -83,7 +85,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: BillPayment/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, string? notes)
+        public async Task<IActionResult> Create(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, string? referenceNumber)
         {
             try
             {
@@ -97,11 +99,11 @@ namespace RoyaClinic.Website.Controllers
                 if (ModelState.IsValid)
                 {
                     var currentUserId = GetCurrentUserId();
-                    var payment = await _billingService.RecordPayment(billId, paymentAmount, paymentMethodId, bankAccountId, currentUserId);
+                    var payment = await _billingService.RecordPayment(billId, paymentAmount, paymentMethodId, bankAccountId, currentUserId, referenceNumber);
 
                     if (payment != null)
                     {
-                        TempData["SuccessMessage"] = $"پرداخت به مبلغ {paymentAmount:C} با موفقیت ثبت شد";
+                        TempData["SuccessMessage"] = $"پرداخت به مبلغ {BillingDisplay.Money(paymentAmount)} با موفقیت ثبت شد";
                         return RedirectToAction("Receipt", new { paymentId = payment.BillId, sequenceId = payment.PaymentId });
                     }
                     else
@@ -128,8 +130,7 @@ namespace RoyaClinic.Website.Controllers
                 var payment = await _context.BillPayments
                     .Include(bp => bp.Bill)
                     .ThenInclude(b => b.Patient)
-                    .Include(bp => bp.Bill)
-                    .ThenInclude(b => b.PaymentMethod)
+                    .Include(bp => bp.PaymentMethod)
                     .Include(bp => bp.BankAccount)
                     .FirstOrDefaultAsync(bp => bp.BillId == paymentId && bp.PaymentId == sequenceId);
 
@@ -190,6 +191,8 @@ namespace RoyaClinic.Website.Controllers
                 var payment = await _context.BillPayments
                     .Include(bp => bp.Bill)
                     .ThenInclude(b => b.Patient)
+                    .Include(bp => bp.Bill)
+                    .ThenInclude(b => b.BillPayments)
                     .Include(bp => bp.PaymentMethod)
                     .Include(bp => bp.BankAccount)
                     .FirstOrDefaultAsync(bp => bp.BillId == paymentId && bp.PaymentId == sequenceId);
@@ -218,6 +221,8 @@ namespace RoyaClinic.Website.Controllers
                 var payment = await _context.BillPayments
                     .Include(bp => bp.Bill)
                     .ThenInclude(b => b.Patient)
+                    .Include(bp => bp.Bill)
+                    .ThenInclude(b => b.BillPayments)
                     .Include(bp => bp.PaymentMethod)
                     .FirstOrDefaultAsync(bp => bp.BillId == paymentId && bp.PaymentId == sequenceId);
 
@@ -227,11 +232,9 @@ namespace RoyaClinic.Website.Controllers
                     return RedirectToAction("Index", "Bill");
                 }
 
-                // Check if refund is possible (e.g., not already refunded, within time limit)
-                var daysSincePayment = (DateTime.UtcNow - payment.PaidAt).TotalDays;
-                if (daysSincePayment > 30) // 30-day refund policy
+                if (!BillingService.CanRefund(payment.Bill, payment))
                 {
-                    TempData["ErrorMessage"] = "مهلت بازپرداخت گذشته است (حداکثر 30 روز)";
+                    TempData["ErrorMessage"] = "این پرداخت قابل بازپرداخت نیست: قبلاً بازپرداخت شده یا مهلت آن گذشته است";
                     return RedirectToAction("Details", new { paymentId = paymentId, sequenceId = sequenceId });
                 }
 
@@ -254,7 +257,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 var refund = await _billingService.RefundPayment(paymentId, sequenceId, refundReason, GetCurrentUserId());
 
-                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {-refund.TotalPaid:C} با موفقیت ثبت شد";
+                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {BillingDisplay.Money(-refund.TotalPaid)} با موفقیت ثبت شد";
                 return RedirectToAction("History", new { billId = paymentId });
             }
             catch (InvalidOperationException ex)
@@ -269,32 +272,6 @@ namespace RoyaClinic.Website.Controllers
                 _logger.LogError(ex, $"Error processing refund for payment {paymentId}/{sequenceId}");
                 TempData["ErrorMessage"] = "خطا در ثبت بازپرداخت";
                 return RedirectToAction("Refund", new { paymentId = paymentId, sequenceId = sequenceId });
-            }
-        }
-
-        // POST: BillPayment/PrintReceipt/5/1
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> PrintReceipt(long paymentId, int sequenceId)
-        {
-            try
-            {
-                // Update print status if needed
-                var payment = await _context.BillPayments.FindAsync(paymentId, sequenceId);
-                if (payment != null)
-                {
-                    // You could add a PrintedAt field to BillPayment model if needed
-                    // payment.PrintedAt = DateTime.UtcNow;
-                    // await _context.SaveChangesAsync();
-                }
-
-                return RedirectToAction("Receipt", new { paymentId = paymentId, sequenceId = sequenceId });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error printing receipt for payment {paymentId}/{sequenceId}");
-                TempData["ErrorMessage"] = "خطا در چاپ رسید";
-                return RedirectToAction("Receipt", new { paymentId = paymentId, sequenceId = sequenceId });
             }
         }
 
@@ -339,13 +316,16 @@ namespace RoyaClinic.Website.Controllers
         {
             try
             {
-                var reportDate = date ?? DateTime.Today;
+                // Payments are stored in UTC; the report covers a local calendar day.
+                var reportDate = (date ?? DateTime.Today).Date;
+                var dayStart = DateTime.SpecifyKind(reportDate, DateTimeKind.Local).ToUniversalTime();
+                var dayEnd = DateTime.SpecifyKind(reportDate.AddDays(1), DateTimeKind.Local).ToUniversalTime();
 
                 var payments = await _context.BillPayments
                     .Include(bp => bp.Bill)
                     .ThenInclude(b => b.Patient)
                     .Include(bp => bp.PaymentMethod)
-                    .Where(bp => bp.PaidAt.Date == reportDate.Date)
+                    .Where(bp => bp.PaidAt >= dayStart && bp.PaidAt < dayEnd)
                     .OrderBy(bp => bp.PaidAt)
                     .ToListAsync();
 

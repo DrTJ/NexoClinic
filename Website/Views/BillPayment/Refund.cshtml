@@ -1,0 +1,61 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model BillPayment
+@{
+    ViewData["Title"] = "بازپرداخت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", "Bill", new { id = Model.BillId })">@Model.Bill.BillNumber</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card card-outline card-danger">
+                    <form asp-action="Refund" asp-route-paymentId="@Model.BillId" asp-route-sequenceId="@Model.PaymentId" method="post">
+                        <div class="card-body">
+                            <p>کل مبلغ این پرداخت به بیمار بازگردانده می‌شود. این کار فقط یک بار ممکن است.</p>
+                            <dl class="row">
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8">@Model.Bill.Patient.FirstName @Model.Bill.Patient.LastName</dd>
+                        <dt class="col-sm-4">صورتحساب</dt>
+                        <dd class="col-sm-8">@Model.Bill.BillNumber</dd>
+                        <dt class="col-sm-4">مبلغ</dt>
+                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Math.Abs(Model.TotalPaid))</strong></dd>
+                        <dt class="col-sm-4">تاریخ</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.PaidAt.ToLocalTime()) @Model.PaidAt.ToLocalTime().ToString("HH:mm")</dd>
+                        <dt class="col-sm-4">روش پرداخت</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Method(Model.PaymentMethod)</dd>
+                            </dl>
+                        <div class="form-group">
+                            <label for="refundReason" class="control-label">دلیل بازپرداخت *</label>
+                            <input type="text" id="refundReason" name="refundReason" class="form-control" maxlength="200" required />
+                        </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-danger"><i class="fas fa-undo"></i> بازپرداخت @BillingDisplay.Money(Model.TotalPaid)</button>
+                            <a asp-action="Details" asp-route-paymentId="@Model.BillId" asp-route-sequenceId="@Model.PaymentId" class="btn btn-secondary">لغو</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

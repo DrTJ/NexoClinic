@@ -1,0 +1,95 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model IEnumerable<BillPayment>
+@{
+    ViewData["Title"] = $"پرداخت‌های {BillingDisplay.Date(ViewBag.ReportDate)}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <form asp-action="DailyPaymentsReport" method="get" class="form-inline mb-3">
+            <label for="date" class="ml-2">تاریخ</label>
+            <input type="date" id="date" name="date" value="@ViewBag.ReportDate.ToString("yyyy-MM-dd")" class="form-control ml-2" />
+            <button type="submit" class="btn btn-primary">نمایش</button>
+        </form>
+
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.TotalPayments)</h4><p>خالص دریافتی</p></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner"><h4>@ViewBag.PaymentCount</h4><p>تعداد پرداخت</p></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-secondary">
+                    <div class="inner"><h4>@ViewBag.RefundCount</h4><p>تعداد بازپرداخت</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <p class="text-center text-muted py-4">در این روز پرداختی ثبت نشده است.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>صورتحساب</th><th>بیمار</th>
+                                    <th>نوع</th>
+                                    <th>مبلغ</th>
+                                    <th>تاریخ</th>
+                                    <th>روش</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in Model)
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Bill" asp-action="Details" asp-route-id="@payment.BillId">@payment.Bill.BillNumber</a></td>
+                                        <td>@payment.Bill.Patient.FirstName @payment.Bill.Patient.LastName</td>
+                                        <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
+                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
+                                        <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
+                                        <td class="text-nowrap">
+                                            <a asp-controller="BillPayment" asp-action="Details" asp-route-paymentId="@payment.BillId" asp-route-sequenceId="@payment.PaymentId" class="btn btn-info btn-sm" title="جزئیات" aria-label="جزئیات"><i class="fas fa-eye"></i></a>
+                                            <a asp-controller="BillPayment" asp-action="Receipt" asp-route-paymentId="@payment.BillId" asp-route-sequenceId="@payment.PaymentId" class="btn btn-secondary btn-sm" title="رسید" aria-label="رسید"><i class="fas fa-receipt"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

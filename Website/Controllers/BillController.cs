@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Helpers;
+using System.Security.Claims;
 using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
@@ -46,7 +48,7 @@ namespace RoyaClinic.Website.Controllers
                     .Include(b => b.Service)
                     .Include(b => b.Appointment)
                     .Include(b => b.Visit)
-                    .AsQueryable();
+                    .AsNoTracking();
 
                 // Apply clinic branch filtering
                 bills = _clinicBranchService.ApplyClinicBranchFilter(bills);
@@ -79,7 +81,7 @@ namespace RoyaClinic.Website.Controllers
                 }
                 if (dateTo.HasValue)
                 {
-                    bills = bills.Where(b => b.CreatedAt <= dateTo.Value.Date.AddDays(1));
+                    bills = bills.Where(b => b.CreatedAt < dateTo.Value.Date.AddDays(1));
                 }
 
                 // Apply payment status filter
@@ -87,6 +89,9 @@ namespace RoyaClinic.Website.Controllers
                 {
                     bills = bills.Where(b => b.IsPaid == isPaidFilter.Value);
                 }
+
+                page = Math.Max(page, 1);
+                pageSize = Math.Clamp(pageSize, 1, 100);
 
                 // Order by creation date (newest first)
                 bills = bills.OrderByDescending(b => b.CreatedAt);
@@ -101,11 +106,15 @@ namespace RoyaClinic.Website.Controllers
                     .Take(pageSize)
                     .ToListAsync();
 
-                // Calculate outstanding balances
-                foreach (var bill in billsList)
-                {
-                    bill.PatientPayAmount = await _billingService.CalculateOutstandingBalance(bill.Id);
-                }
+                // What is still owed on each bill, worked out from its payments
+                var billIds = billsList.Select(b => b.Id).ToList();
+                var paid = await _context.BillPayments
+                    .Where(bp => billIds.Contains(bp.BillId))
+                    .GroupBy(bp => bp.BillId)
+                    .Select(g => new { BillId = g.Key, Total = g.Sum(bp => bp.TotalPaid) })
+                    .ToDictionaryAsync(x => x.BillId, x => x.Total);
+                ViewBag.Outstanding = billsList.ToDictionary(
+                    b => b.Id, b => b.PatientPayAmount - paid.GetValueOrDefault(b.Id));
 
                 // ViewBag data for filters
                 ViewBag.SearchString = searchString;
@@ -115,10 +124,9 @@ namespace RoyaClinic.Website.Controllers
                 ViewBag.DateTo = dateTo?.ToString("yyyy-MM-dd");
                 ViewBag.IsPaidFilter = isPaidFilter;
 
-                ViewBag.StatusOptions = await _context.BillStatuses
-                    .OrderBy(s => s.StatusName)
-                    .Select(s => new SelectListItem { Value = s.BillStatusId.ToString(), Text = s.StatusName })
-                    .ToListAsync();
+                ViewBag.StatusOptions = (await _context.BillStatuses.OrderBy(s => s.BillStatusId).ToListAsync())
+                    .Select(s => new SelectListItem { Value = s.BillStatusId.ToString(), Text = BillingDisplay.Status(s) })
+                    .ToList();
 
                 ViewBag.PatientOptions = await _context.Patients
                     .Where(p => !p.IsDeleted)
@@ -142,6 +150,10 @@ namespace RoyaClinic.Website.Controllers
             {
                 _logger.LogError(ex, "Error loading bills index");
                 TempData["ErrorMessage"] = "خطا در بارگذاری لیست صورتحساب‌ها";
+                ViewBag.Outstanding = new Dictionary<long, decimal>();
+                ViewBag.StatusOptions = ViewBag.PatientOptions = new List<SelectListItem>();
+                ViewBag.CurrentPage = ViewBag.TotalPages = 1;
+                ViewBag.TotalCount = 0;
                 return View(new List<Bill>());
             }
         }
@@ -258,10 +270,10 @@ namespace RoyaClinic.Website.Controllers
                     .Include(b => b.BillStatus)
                     .Include(b => b.PaymentMethod)
                     .Include(b => b.Service)
-                    .Include(b => b.Appointment)
-                    .Include(b => b.Visit)
-                    .Include(b => b.BillPayments)
-                    .ThenInclude(bp => bp.BankAccount)
+                    .Include(b => b.Appointment!).ThenInclude(a => a.Employee)
+                    .Include(b => b.Visit!).ThenInclude(v => v.MainPractitioner)
+                    .Include(b => b.BillPayments).ThenInclude(bp => bp.BankAccount)
+                    .Include(b => b.BillPayments).ThenInclude(bp => bp.PaymentMethod)
                     .FirstOrDefaultAsync(m => m.Id == id);
 
                 if (bill == null)
@@ -276,12 +288,12 @@ namespace RoyaClinic.Website.Controllers
                 if (bill.Appointment != null)
                 {
                     ViewBag.WorkflowSource = "Appointment";
-                    ViewBag.SourceDetails = $"نوبت در تاریخ {bill.Appointment?.StartTime:yyyy/MM/dd} با پزشک {bill.Appointment.Employee?.FirstName} {bill.Appointment.Employee?.LastName}";
+                    ViewBag.SourceDetails = $"نوبت در تاریخ {BillingDisplay.Date(bill.Appointment.StartTime)} با پزشک {bill.Appointment.Employee?.FirstName} {bill.Appointment.Employee?.LastName}";
                 }
                 else if (bill.Visit != null)
                 {
                     ViewBag.WorkflowSource = "Visit";
-                    ViewBag.SourceDetails = $"ویزیت در تاریخ {bill.Visit.VisitDateTime:yyyy/MM/dd} با پزشک {bill.Visit.MainPractitioner?.FirstName} {bill.Visit.MainPractitioner?.LastName}";
+                    ViewBag.SourceDetails = $"ویزیت در تاریخ {BillingDisplay.Date(bill.Visit.VisitDateTime)} با پزشک {bill.Visit.MainPractitioner?.FirstName} {bill.Visit.MainPractitioner?.LastName}";
                 }
                 else
                 {
@@ -354,9 +366,8 @@ namespace RoyaClinic.Website.Controllers
                 return RedirectToAction("Details", "Appointment", new { id = appointmentId });
             }
 
-            ViewBag.Appointment = appointment;
-            ViewBag.WorkflowSource = "Appointment";
-            await PrepareCreateViewData(appointment.PatientId);
+            ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
+                appointment.PatientId, appointment.ServiceId, appointment.Service.Price);
 
             return View("CreateFromAppointment", appointment);
         }
@@ -388,9 +399,8 @@ namespace RoyaClinic.Website.Controllers
                 return RedirectToAction("Details", "Visit", new { id = visitId });
             }
 
-            ViewBag.Visit = visit;
-            ViewBag.WorkflowSource = "Visit";
-            await PrepareCreateViewData(visit.PatientId);
+            ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
+                visit.PatientId, null, visit.PatientVisitServices.Sum(pvs => pvs.Service?.Price ?? 0));
 
             return View("CreateFromVisit", visit);
         }
@@ -409,90 +419,123 @@ namespace RoyaClinic.Website.Controllers
                 })
                 .ToListAsync();
 
-            ViewBag.Services = await _context.Services
+            var services = await _context.Services
                 .Where(s => s.IsActive)
                 .OrderBy(s => s.Name)
+                .ToListAsync();
+            ViewBag.Services = services
                 .Select(s => new SelectListItem
                 {
                     Value = s.ServiceId.ToString(),
-                    Text = $"{s.Name} - {s.Price:C}"
+                    Text = $"{s.Name} - {BillingDisplay.Money(s.Price)}"
                 })
-                .ToListAsync();
+                .ToList();
+            ViewBag.ServicePrices = services.ToDictionary(s => s.ServiceId.ToString(), s => s.Price);
 
-            ViewBag.BillStatuses = await _context.BillStatuses
-                .OrderBy(s => s.StatusName)
-                .Select(s => new SelectListItem { Value = s.BillStatusId.ToString(), Text = s.StatusName })
-                .ToListAsync();
-
-            ViewBag.PaymentMethods = await _context.PaymentMethods
-                .Where(pm => pm.IsActive)
-                .OrderBy(pm => pm.MethodName)
-                .Select(pm => new SelectListItem { Value = pm.PaymentMethodId.ToString(), Text = pm.MethodName })
-                .ToListAsync();
+            ViewBag.PaymentMethods = (await _context.PaymentMethods
+                    .Where(pm => pm.IsActive)
+                    .OrderBy(pm => pm.PaymentMethodId)
+                    .ToListAsync())
+                .Select(pm => new SelectListItem { Value = pm.PaymentMethodId.ToString(), Text = BillingDisplay.Method(pm) })
+                .ToList();
         }
 
         // POST: Bill/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PatientId,ServiceId,TotalCost,Notes,DueDate,PaymentMethodId")] Bill bill, string? workflowSource, long? appointmentId, long? visitId)
+        public async Task<IActionResult> Create([Bind("PatientId,ServiceId,TotalCost,Notes,DueDate,PaymentMethodId")] Bill bill)
         {
-            try
+            // Notes are optional on the form but required in the database.
+            bill.Notes ??= "";
+            ModelState.Remove(nameof(Bill.Notes));
+
+            if (bill.TotalCost <= 0)
             {
-                bill.WorkflowSource = workflowSource ?? "Manual";
-                bill.AppointmentId = appointmentId;
-                bill.VisitId = visitId;
-                bill.BillStatusId = bill.BillStatusId == 0 ? 1 : bill.BillStatusId; // Default to Pending
-                bill.IsPaid = false;
-                bill.CreatedAt = DateTime.UtcNow;
+                ModelState.AddModelError(nameof(Bill.TotalCost), "مبلغ کل باید بیشتر از صفر باشد");
+            }
+            if (!await _context.Patients.AnyAsync(p => p.PatientId == bill.PatientId && !p.IsDeleted))
+            {
+                ModelState.AddModelError(nameof(Bill.PatientId), "بیمار را انتخاب کنید");
+            }
 
-                // Calculate insurance coverage
-                bill.InsuranceCoverageAmount = await _billingService.CalculateInsuranceCoverage(
-                    bill.PatientId, bill.ServiceId, bill.TotalCost);
-                bill.PatientPayAmount = bill.TotalCost - bill.InsuranceCoverageAmount;
+            var branchId = await GetBranchForManualBill(bill.ServiceId);
+            if (branchId == null)
+            {
+                ModelState.AddModelError("", "ابتدا یک شعبه برای کلینیک تعریف کنید");
+            }
 
-                // Generate bill number
-                bill.BillNumber = await _billingService.GenerateBillNumber();
-
-                if (ModelState.IsValid)
+            if (ModelState.IsValid)
+            {
+                try
                 {
+                    bill.ClinicBranchId = branchId!.Value;
+                    bill.WorkflowSource = "Manual";
+                    bill.InsuranceCoverageAmount = await _billingService.CalculateInsuranceCoverage(
+                        bill.PatientId, bill.ServiceId, bill.TotalCost);
+                    bill.PatientPayAmount = bill.TotalCost - bill.InsuranceCoverageAmount;
+                    bill.DueDate ??= DateTime.UtcNow.AddDays(30);
+                    bill.BillNumber = await _billingService.GenerateBillNumber();
+                    bill.CreatedAt = DateTime.UtcNow;
+                    bill.CreatedBy = GetCurrentUserId();
+                    BillingService.ApplyPaymentStatus(bill);
+
                     _context.Add(bill);
                     await _context.SaveChangesAsync();
-
-                    // Update related entities
-                    if (appointmentId.HasValue)
-                    {
-                        var appointment = await _context.Appointments.FindAsync(appointmentId.Value);
-                        if (appointment != null)
-                        {
-                            // appointment.BillId = bill.Id;
-                            await _context.SaveChangesAsync();
-                        }
-                    }
-
-                    if (visitId.HasValue)
-                    {
-                        var visit = await _context.Visits.FindAsync(visitId.Value);
-                        if (visit != null)
-                        {
-                            // visit.BillId = bill.Id;
-                            await _context.SaveChangesAsync();
-                        }
-                    }
 
                     TempData["SuccessMessage"] = $"صورتحساب {bill.BillNumber} با موفقیت ایجاد شد";
                     return RedirectToAction(nameof(Details), new { id = bill.Id });
                 }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating bill");
-                ModelState.AddModelError("", "خطا در ایجاد صورتحساب");
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error creating bill");
+                    ModelState.AddModelError("", "خطا در ایجاد صورتحساب");
+                }
             }
 
             await PrepareCreateViewData(bill.PatientId);
             return View(bill);
         }
 
+        // POST: Bill/CreateFromSource
+        // Amounts come from the appointment or visit itself, never from the form.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateFromSource(long? appointmentId, long? visitId)
+        {
+            try
+            {
+                var bill = appointmentId.HasValue
+                    ? await _billingService.GenerateBillFromAppointment(appointmentId.Value, GetCurrentUserId())
+                    : visitId.HasValue
+                        ? await _billingService.GenerateBillFromVisit(visitId.Value, GetCurrentUserId())
+                        : throw new ArgumentException("An appointment or a visit is required");
+
+                TempData["SuccessMessage"] = $"صورتحساب {bill!.BillNumber} با موفقیت ایجاد شد";
+                return RedirectToAction(nameof(Details), new { id = bill.Id });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating bill from appointment {AppointmentId} or visit {VisitId}", appointmentId, visitId);
+                TempData["ErrorMessage"] = "صدور صورتحساب انجام نشد. ممکن است قبلاً صادر شده باشد";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        private async Task<int?> GetBranchForManualBill(long? serviceId) =>
+            _clinicBranchService.GetCurrentClinicBranchId()
+            ?? await _context.Services
+                .Where(s => s.ServiceId == serviceId)
+                .Select(s => (int?)s.Department.ClinicBranchId)
+                .FirstOrDefaultAsync()
+            ?? await _context.ClinicBranches
+                .Where(cb => !cb.IsDeleted)
+                .OrderBy(cb => cb.ClinicBranchId)
+                .Select(cb => (int?)cb.ClinicBranchId)
+                .FirstOrDefaultAsync();
+
+        private long GetCurrentUserId() =>
+            long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("The signed-in user has no ID."));
 
         // GET: Bill/Edit/5
         public async Task<IActionResult> Edit(long? id)
@@ -502,7 +545,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var bill = await _context.Bills.FindAsync(id);
+            var bill = await LoadForEdit(id.Value);
             if (bill == null)
             {
                 return NotFound();
@@ -515,36 +558,81 @@ namespace RoyaClinic.Website.Controllers
         // POST: Bill/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, [Bind("Id,PatientId,ServiceId,TotalCost,InsuranceCoverageAmount,PatientPayAmount,BillNumber,BillStatusId,DueDate,PaymentMethodId,Notes")] Bill bill)
+        public async Task<IActionResult> Edit(long id, [Bind("Id,ServiceId,TotalCost,InsuranceCoverageAmount,DueDate,PaymentMethodId,Notes")] Bill form, bool isCancelled = false)
         {
-            if (id != bill.Id)
+            if (id != form.Id)
             {
                 return NotFound();
             }
 
-            try
+            var bill = await LoadForEdit(id);
+            if (bill == null)
             {
-                bill.UpdatedAt = DateTime.UtcNow;
-                // TODO: Get current user ID from authentication
-
-                if (ModelState.IsValid)
-                {
-                    _context.Update(bill);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "صورتحساب با موفقیت ویرایش شد";
-                    return RedirectToAction(nameof(Details), new { id = bill.Id });
-                }
+                return NotFound();
             }
-            catch (Exception ex)
+
+            ModelState.Remove(nameof(Bill.Notes));
+            var paid = bill.BillPayments.Sum(bp => bp.TotalPaid);
+            var patientPays = form.TotalCost - form.InsuranceCoverageAmount;
+
+            if (form.TotalCost <= 0)
             {
-                _logger.LogError(ex, $"Error editing bill {id}");
-                ModelState.AddModelError("", "خطا در ویرایش صورتحساب");
+                ModelState.AddModelError(nameof(Bill.TotalCost), "مبلغ کل باید بیشتر از صفر باشد");
+            }
+            if (form.InsuranceCoverageAmount < 0 || patientPays < 0)
+            {
+                ModelState.AddModelError(nameof(Bill.InsuranceCoverageAmount), "سهم بیمه باید بین صفر و مبلغ کل باشد");
+            }
+            else if (patientPays < paid)
+            {
+                ModelState.AddModelError(nameof(Bill.TotalCost), "سهم بیمار نمی‌تواند کمتر از مبلغ پرداخت شده باشد");
+            }
+            if (isCancelled && paid > 0)
+            {
+                ModelState.AddModelError("", "ابتدا پرداخت‌ها را بازپرداخت کنید، سپس صورتحساب را لغو کنید");
+            }
+
+            // Copy only what the form edits; everything else on the record is kept.
+            bill.ServiceId = form.ServiceId;
+            bill.TotalCost = form.TotalCost;
+            bill.InsuranceCoverageAmount = form.InsuranceCoverageAmount;
+            bill.PatientPayAmount = patientPays;
+            bill.DueDate = form.DueDate;
+            bill.PaymentMethodId = form.PaymentMethodId;
+            bill.Notes = form.Notes ?? "";
+
+            if (ModelState.IsValid)
+            {
+                if (isCancelled)
+                {
+                    bill.BillStatusId = BillingStatus.Cancelled;
+                    bill.IsPaid = false;
+                }
+                else
+                {
+                    if (bill.BillStatusId == BillingStatus.Cancelled)
+                    {
+                        bill.BillStatusId = BillingStatus.Pending;
+                    }
+                    BillingService.ApplyPaymentStatus(bill);
+                }
+                bill.UpdatedAt = DateTime.UtcNow;
+                bill.UpdatedBy = GetCurrentUserId();
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "صورتحساب با موفقیت ویرایش شد";
+                return RedirectToAction(nameof(Details), new { id });
             }
 
             await PrepareCreateViewData(bill.PatientId);
             return View(bill);
         }
+
+        private Task<Bill?> LoadForEdit(long id) =>
+            _context.Bills
+                .Include(b => b.Patient)
+                .Include(b => b.BillPayments)
+                .FirstOrDefaultAsync(b => b.Id == id);
 
         // GET: Bill/Delete/5
         public async Task<IActionResult> Delete(long? id)
@@ -557,6 +645,7 @@ namespace RoyaClinic.Website.Controllers
             var bill = await _context.Bills
                 .Include(b => b.Patient)
                 .Include(b => b.BillStatus)
+                .Include(b => b.BillPayments)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (bill == null)
@@ -590,25 +679,6 @@ namespace RoyaClinic.Website.Controllers
                     return RedirectToAction(nameof(Details), new { id = id });
                 }
 
-                // Clear relationships
-                if (bill.AppointmentId.HasValue)
-                {
-                    var appointment = await _context.Appointments.FindAsync(bill.AppointmentId.Value);
-                    // if (appointment != null)
-                    // {
-                    //     appointment.BillId = null;
-                    // }
-                }
-
-                if (bill.VisitId.HasValue)
-                {
-                    var visit = await _context.Visits.FindAsync(bill.VisitId.Value);
-                    // if (visit != null)
-                    // {
-                    //     visit.BillId = null;
-                    // }
-                }
-
                 _context.Bills.Remove(bill);
                 await _context.SaveChangesAsync();
 
@@ -630,8 +700,7 @@ namespace RoyaClinic.Website.Controllers
         {
             try
             {
-                var currentUserId = 1; // TODO: Get from authentication context
-                await _billingService.UpdateBillStatus(id, currentUserId);
+                await _billingService.UpdateBillStatus(id, GetCurrentUserId());
 
                 TempData["SuccessMessage"] = "وضعیت صورتحساب بروزرسانی شد";
             }
@@ -659,6 +728,12 @@ namespace RoyaClinic.Website.Controllers
 
                 var summary = await _billingService.GetBillSummary(patientId);
                 ViewBag.Patient = patient;
+                ViewBag.Bills = await _context.Bills
+                    .Include(b => b.BillStatus)
+                    .Include(b => b.BillPayments)
+                    .Where(b => b.PatientId == patientId)
+                    .OrderByDescending(b => b.CreatedAt)
+                    .ToListAsync();
 
                 return View(summary);
             }

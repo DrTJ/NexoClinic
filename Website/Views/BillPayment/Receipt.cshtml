@@ -1,0 +1,61 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model BillPayment
+@{
+    ViewData["Title"] = Model.TotalPaid < 0 ? "رسید بازپرداخت" : "رسید پرداخت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Details", "Bill", new { id = Model.BillId })">@Model.Bill.BillNumber</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="h4 text-center mb-4">کلینیک رویا</h2>
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">شماره رسید</dt>
+                        <dd class="col-sm-8"><span dir="ltr">@Model.Bill.BillNumber-@Model.PaymentId</span></dd>
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8">@Model.Bill.Patient.FirstName @Model.Bill.Patient.LastName</dd>
+                        <dt class="col-sm-4">صورتحساب</dt>
+                        <dd class="col-sm-8">@Model.Bill.BillNumber</dd>
+                        <dt class="col-sm-4">مبلغ</dt>
+                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Math.Abs(Model.TotalPaid))</strong></dd>
+                        <dt class="col-sm-4">تاریخ</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.PaidAt.ToLocalTime()) @Model.PaidAt.ToLocalTime().ToString("HH:mm")</dd>
+                        <dt class="col-sm-4">روش پرداخت</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Method(Model.PaymentMethod)</dd>
+                        <dt class="col-sm-4">حساب بانکی</dt>
+                        <dd class="col-sm-8">@(Model.BankAccount?.BankAccountTitle ?? "—")</dd>
+                        <dt class="col-sm-4">شماره پیگیری</dt>
+                        <dd class="col-sm-8"><span dir="ltr">@(string.IsNullOrEmpty(Model.ReferenceNumber) ? "—" : Model.ReferenceNumber)</span></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer d-print-none">
+                        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> چاپ</button>
+                        <a asp-controller="Bill" asp-action="Details" asp-route-id="@Model.BillId" class="btn btn-secondary">بازگشت به صورتحساب</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

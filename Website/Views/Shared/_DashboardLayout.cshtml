@@ -326,13 +326,6 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="@Url.Action("Index", "Bill")" class="nav-link">
-                                <i class="nav-icon fas fa-file-invoice-dollar"></i>
-                                <p>فاکتورها</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
                             <a href="@Url.Action("Index", "Department")" class="nav-link">
                                 <i class="nav-icon fas fa-building"></i>
                                 <p>بخش‌ها</p>
@@ -430,29 +423,32 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-file-invoice"></i>
-                                <p>
-                                    مالی
-                                    <i class="fas fa-angle-left right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="@Url.Action("Index", "Bill")" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>فاکتورها</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="@Url.Action("Index", "BillPayment")" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>پرداخت‌ها</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
+                        @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+                        {
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <i class="nav-icon fas fa-file-invoice"></i>
+                                    <p>
+                                        مالی
+                                        <i class="fas fa-angle-left right"></i>
+                                    </p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item">
+                                        <a href="@Url.Action("Index", "Bill")" class="nav-link">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>فاکتورها</p>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="@Url.Action("DailyPaymentsReport", "BillPayment")" class="nav-link">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>پرداخت‌های روزانه</p>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
 
                         <li class="nav-item">
                             <a href="#" class="nav-link">

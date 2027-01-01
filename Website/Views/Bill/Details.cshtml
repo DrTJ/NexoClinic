@@ -1,0 +1,132 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model Bill
+@{
+    ViewData["Title"] = $"صورتحساب {Model.BillNumber}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">اطلاعات صورتحساب</h3>
+                        <div class="card-tools"><span class="badge @BillingDisplay.StatusBadge(Model.BillStatusId)">@BillingDisplay.Status(Model.BillStatus)</span></div>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8"><a asp-action="PatientSummary" asp-route-patientId="@Model.PatientId">@Model.Patient.FirstName @Model.Patient.LastName</a></dd>
+                        <dt class="col-sm-4">خدمت</dt>
+                        <dd class="col-sm-8">@(Model.Service?.Name ?? "—")</dd>
+                        <dt class="col-sm-4">منبع</dt>
+                        <dd class="col-sm-8">@ViewBag.SourceDetails</dd>
+                        <dt class="col-sm-4">تاریخ صدور</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.CreatedAt)</dd>
+                        <dt class="col-sm-4">سررسید</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.DueDate)</dd>
+                        <dt class="col-sm-4">یادداشت</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notes) ? "—" : Model.Notes)</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">مبالغ</h3></div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">مبلغ کل</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.TotalCost)</dd>
+                        <dt class="col-sm-4">سهم بیمه</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.InsuranceCoverageAmount)</dd>
+                        <dt class="col-sm-4">سهم بیمار</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.PatientPayAmount)</dd>
+                        <dt class="col-sm-4">پرداخت شده</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.BillPayments.Sum(p => p.TotalPaid))</dd>
+                        <dt class="col-sm-4">مانده بدهی</dt>
+                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(ViewBag.OutstandingBalance)</strong></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">پرداخت‌ها</h3>
+                <div class="card-tools">
+                    <a asp-controller="BillPayment" asp-action="History" asp-route-billId="@Model.Id" class="btn btn-secondary btn-sm">تاریخچه کامل</a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (!Model.BillPayments.Any())
+                {
+                    <p class="text-muted mb-0">هنوز پرداختی ثبت نشده است.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>نوع</th>
+                                    <th>مبلغ</th>
+                                    <th>تاریخ</th>
+                                    <th>روش</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in Model.BillPayments.OrderByDescending(p => p.PaymentId))
+                                {
+                                    <tr>
+                                                <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
+                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
+                                        <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
+                                        <td class="text-nowrap">
+                                            <a asp-controller="BillPayment" asp-action="Details" asp-route-paymentId="@payment.BillId" asp-route-sequenceId="@payment.PaymentId" class="btn btn-info btn-sm" title="جزئیات" aria-label="جزئیات"><i class="fas fa-eye"></i></a>
+                                            <a asp-controller="BillPayment" asp-action="Receipt" asp-route-paymentId="@payment.BillId" asp-route-sequenceId="@payment.PaymentId" class="btn btn-secondary btn-sm" title="رسید" aria-label="رسید"><i class="fas fa-receipt"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                @if (!Model.IsPaid && Model.BillStatusId != BillingStatus.Cancelled)
+                {
+                    <a asp-controller="BillPayment" asp-action="Create" asp-route-billId="@Model.Id" class="btn btn-success"><i class="fas fa-money-bill-wave"></i> ثبت پرداخت</a>
+                }
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning"><i class="fas fa-edit"></i> ویرایش</a>
+                @if (!Model.BillPayments.Any())
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger"><i class="fas fa-trash"></i> حذف</a>
+                }
+                <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+            </div>
+        </div>
+    </div>
+</section>

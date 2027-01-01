@@ -1,5 +1,6 @@
 using RoyaClinic.DAL.Models;
 using Microsoft.EntityFrameworkCore;
+using RoyaClinic.Website.Helpers;
 using System.Text.Json;
 
 namespace RoyaClinic.Website.Services
@@ -278,6 +279,9 @@ namespace RoyaClinic.Website.Services
                 if (bill == null)
                     throw new ArgumentException("Bill not found");
 
+                if (bill.BillStatusId == BillingStatus.Cancelled)
+                    throw new InvalidOperationException("A cancelled bill cannot be paid");
+
                 var wasPaid = bill.IsPaid;
                 var oldStatusId = bill.BillStatusId;
                 var outstandingBalance = bill.PatientPayAmount - bill.BillPayments.Sum(bp => bp.TotalPaid);
@@ -388,23 +392,36 @@ namespace RoyaClinic.Website.Services
             bill.BillPayments.Select(bp => bp.PaymentId).DefaultIfEmpty(0).Max() + 1;
 
         /// <summary>
+        /// Whether a payment on this bill can still be refunded.
+        /// </summary>
+        public static bool CanRefund(Bill bill, BillPayment payment) =>
+            payment.TotalPaid > 0
+            && (DateTime.UtcNow - payment.PaidAt).TotalDays <= RefundWindowDays
+            && !bill.BillPayments.Any(bp => bp.TotalPaid < 0 && bp.ReferenceNumber == $"{RefundReferencePrefix}{payment.PaymentId}")
+            && bill.BillPayments.Sum(bp => bp.TotalPaid) >= payment.TotalPaid;
+
+        /// <summary>
         /// Sets the paid flag and status from the payments on the bill.
         /// </summary>
-        private static void ApplyPaymentStatus(Bill bill)
+        public static void ApplyPaymentStatus(Bill bill)
         {
+            // Cancelling is a decision, not a payment state, so it is never recalculated away.
+            if (bill.BillStatusId == BillingStatus.Cancelled)
+                return;
+
             var totalPaid = bill.BillPayments.Sum(bp => bp.TotalPaid);
             bill.IsPaid = bill.PatientPayAmount - totalPaid <= 0;
 
             if (bill.IsPaid)
-                bill.BillStatusId = 4; // Paid
+                bill.BillStatusId = BillingStatus.Paid;
             else if (totalPaid > 0)
-                bill.BillStatusId = 3; // Partial
+                bill.BillStatusId = BillingStatus.Partial;
             else if (bill.BillPayments.Any(bp => bp.TotalPaid < 0))
-                bill.BillStatusId = 6; // Refunded
+                bill.BillStatusId = BillingStatus.Refunded;
             else if (bill.DueDate < DateTime.UtcNow)
-                bill.BillStatusId = 7; // Overdue
-            else
-                bill.BillStatusId = 1; // Pending
+                bill.BillStatusId = BillingStatus.Overdue;
+            else if (bill.BillStatusId != BillingStatus.Sent)
+                bill.BillStatusId = BillingStatus.Pending;
         }
 
         /// <summary>

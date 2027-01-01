@@ -1,0 +1,142 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<Bill>
+@{
+    ViewData["Title"] = "صورتحساب‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">@ViewBag.TotalCount صورتحساب</h3>
+                <div class="card-tools">
+                    <a asp-action="Export" asp-route-format="excel" asp-route-startDate="@ViewBag.DateFrom" asp-route-endDate="@ViewBag.DateTo" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-file-excel"></i> خروجی اکسل
+                    </a>
+                    <a asp-action="Create" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> صورتحساب جدید
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="mb-3">
+                    <div class="row">
+                        <div class="col-md-3 form-group">
+                            <label for="searchString">جستجو</label>
+                            <input type="text" id="searchString" name="searchString" class="form-control" value="@ViewBag.SearchString" placeholder="شماره صورتحساب یا نام بیمار" />
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="statusFilter">وضعیت</label>
+                            <select id="statusFilter" name="statusFilter" class="form-control">
+                                <option value="">همه</option>
+                                @foreach (SelectListItem status in ViewBag.StatusOptions)
+                                {
+                                    <option value="@status.Value" selected="@(status.Value == ViewBag.StatusFilter?.ToString())">@status.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label for="patientFilter">بیمار</label>
+                            <select id="patientFilter" name="patientFilter" class="form-control">
+                                <option value="">همه</option>
+                                @foreach (SelectListItem patient in ViewBag.PatientOptions)
+                                {
+                                    <option value="@patient.Value" selected="@(patient.Value == ViewBag.PatientFilter?.ToString())">@patient.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="dateFrom">از تاریخ</label>
+                            <input type="date" id="dateFrom" name="dateFrom" class="form-control" value="@ViewBag.DateFrom" />
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="dateTo">تا تاریخ</label>
+                            <input type="date" id="dateTo" name="dateTo" class="form-control" value="@ViewBag.DateTo" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> جستجو</button>
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-undo"></i> پاک کردن فیلترها</a>
+                </form>
+
+                @if (!Model.Any())
+                {
+                    <p class="text-center text-muted py-4">صورتحسابی یافت نشد.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>شماره</th>
+                                    <th>بیمار</th>
+                                    <th>تاریخ صدور</th>
+                                    <th>سررسید</th>
+                                    <th>مبلغ کل</th>
+                                    <th>مانده بدهی</th>
+                                    <th>وضعیت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var bill in Model)
+                                {
+                                    <tr>
+                                        <td><a asp-action="Details" asp-route-id="@bill.Id">@bill.BillNumber</a></td>
+                                        <td><a asp-action="PatientSummary" asp-route-patientId="@bill.PatientId">@bill.Patient.FirstName @bill.Patient.LastName</a></td>
+                                        <td>@BillingDisplay.Date(bill.CreatedAt)</td>
+                                        <td>@BillingDisplay.Date(bill.DueDate)</td>
+                                        <td>@BillingDisplay.Money(bill.TotalCost)</td>
+                                        <td>@BillingDisplay.Money(ViewBag.Outstanding[bill.Id])</td>
+                                        <td><span class="badge @BillingDisplay.StatusBadge(bill.BillStatusId)">@BillingDisplay.Status(bill.BillStatus)</span></td>
+                                        <td class="text-nowrap">
+                                            <a asp-action="Details" asp-route-id="@bill.Id" class="btn btn-info btn-sm" title="جزئیات" aria-label="جزئیات"><i class="fas fa-eye"></i></a>
+                                            @if (!bill.IsPaid && bill.BillStatusId != BillingStatus.Cancelled)
+                                            {
+                                                <a asp-controller="BillPayment" asp-action="Create" asp-route-billId="@bill.Id" class="btn btn-success btn-sm" title="ثبت پرداخت" aria-label="ثبت پرداخت"><i class="fas fa-money-bill-wave"></i></a>
+                                            }
+                                            <a asp-action="Edit" asp-route-id="@bill.Id" class="btn btn-warning btn-sm" title="ویرایش" aria-label="ویرایش"><i class="fas fa-edit"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <nav aria-label="صفحه‌بندی">
+                        <ul class="pagination justify-content-center">
+                            @for (var i = Math.Max(1, ViewBag.CurrentPage - 3); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 3); i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = i, searchString = ViewBag.SearchString, statusFilter = ViewBag.StatusFilter, patientFilter = ViewBag.PatientFilter, dateFrom = ViewBag.DateFrom, dateTo = ViewBag.DateTo })">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,58 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model Appointment
+@{
+    ViewData["Title"] = "صدور صورتحساب نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8">@Model.Patient.FirstName @Model.Patient.LastName</dd>
+                        <dt class="col-sm-4">تاریخ نوبت</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.StartTime)</dd>
+                        <dt class="col-sm-4">خدمت</dt>
+                        <dd class="col-sm-8">@Model.Service.Name</dd>
+                        <dt class="col-sm-4">مبلغ کل</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.Service.Price)</dd>
+                        <dt class="col-sm-4">سهم بیمه</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(ViewBag.InsuranceCoverage)</dd>
+                        <dt class="col-sm-4">سهم بیمار</dt>
+                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Model.Service.Price - ViewBag.InsuranceCoverage)</strong></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="CreateFromSource" method="post">
+                            <input type="hidden" name="appointmentId" value="@Model.AppointmentId" />
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-file-invoice"></i> صدور صورتحساب</button>
+                            <a asp-controller="Appointment" asp-action="Details" asp-route-id="@Model.AppointmentId" class="btn btn-secondary">لغو</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
