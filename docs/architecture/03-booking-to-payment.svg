@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 530" width="1240" height="530" role="img" aria-labelledby="t d" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+<title id="t">Nexo Clinic: from booking to payment</title><desc id="d">The main workflow, the component that handles each step, and where the result is stored.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+<rect width="1240" height="530" fill="#ffffff"/>
+<text x="40" y="46" font-size="24" font-weight="700" fill="#1f2937" text-anchor="start">Nexo Clinic: from booking to payment</text>
+<text x="40" y="72" font-size="14" font-weight="400" fill="#5b6472" text-anchor="start">The main workflow, the component that handles each step, and where the result is stored.</text>
+<text x="40" y="184" font-size="14" font-weight="650" fill="#5b6472" text-anchor="start">Page</text>
+<text x="40" y="324" font-size="14" font-weight="650" fill="#5b6472" text-anchor="start">Service</text>
+<text x="40" y="484" font-size="14" font-weight="650" fill="#5b6472" text-anchor="start">Table</text>
+<text x="130" y="126" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">1. Book</text>
+<rect x="130" y="145" width="235" height="64" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="146" y="172" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">AppointmentController</text>
+<rect x="130" y="265" width="235" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="146" y="292" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">AppointmentService</text>
+<text x="146" y="314" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Checks the doctor and room</text>
+<text x="146" y="333" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">are free, sets the end time</text>
+<rect x="130" y="435" width="235" height="56" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="146" y="462" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Appointments</text>
+<path d="M247.5 209 L247.5 263" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M247.5 357 L247.5 433" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M365 177 L403 177" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="405" y="126" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">2. Visit</text>
+<rect x="405" y="145" width="235" height="64" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="421" y="172" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">VisitController</text>
+<rect x="405" y="265" width="235" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="421" y="292" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">WorkflowService</text>
+<text x="421" y="314" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Turns a completed</text>
+<text x="421" y="333" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">appointment into a visit</text>
+<rect x="405" y="435" width="235" height="56" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="421" y="462" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Visits</text>
+<path d="M522.5 209 L522.5 263" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M522.5 357 L522.5 433" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M640 177 L678 177" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="680" y="126" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">3. Bill</text>
+<rect x="680" y="145" width="235" height="64" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="696" y="172" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillController</text>
+<rect x="680" y="265" width="235" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="696" y="292" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillingService</text>
+<text x="696" y="314" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Adds up the service prices</text>
+<text x="696" y="333" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">and the insurance share</text>
+<rect x="680" y="435" width="235" height="56" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="696" y="462" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Bills</text>
+<path d="M797.5 209 L797.5 263" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M797.5 357 L797.5 433" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M915 177 L953 177" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="955" y="126" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">4. Pay</text>
+<rect x="955" y="145" width="235" height="64" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="971" y="172" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillPaymentController</text>
+<rect x="955" y="265" width="235" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="971" y="292" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillingService</text>
+<text x="971" y="314" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Records payments and</text>
+<text x="971" y="333" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">refunds, updates the bill</text>
+<rect x="955" y="435" width="235" height="56" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="971" y="462" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillPayments</text>
+<path d="M1072.5 209 L1072.5 263" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1072.5 357 L1072.5 433" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M287 209 L287 236 L747 236 L747 263" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="300" y="229" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="start">or bill it without a visit</text>
+</svg>

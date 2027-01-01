@@ -1,0 +1,52 @@
+# What is still missing
+
+Reviewed on 1 January 2027, assuming pull requests 1 and 2 are merged. Found by opening every page of the
+running app with sample data and by checking the code. SQL Server itself was not used.
+
+## Pages that fail or do not exist
+
+- [ ] Reports: financial, appointments, employee productivity, service performance and patient statistics all fail. Their result types are not registered in `ClinicDataContext`.
+- [ ] Patient medical history page, which needs the missing `_AllergiesPartial` view.
+- [ ] Forms to add and edit allergies, medications and family history.
+- [ ] Reschedule an appointment, and the weekly calendar.
+- [ ] Add a patient to the waitlist, waitlist details and waitlist statistics.
+- [ ] Dashboard daily schedule: patient search and save call actions that do not exist.
+- [ ] Add, view and edit a clinic branch. The views exist, but the controller actions do not.
+- [ ] Document details and preview.
+- [ ] Notification templates: add, edit, view and delete. Notification log details.
+- [ ] Audit trail for one record, and audit statistics.
+- [ ] Confirmation page for deleting a role.
+
+## Forms that do not save properly
+
+- [ ] Employees, services and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
+- [ ] Editing a city, state, clinic, position, bank account, insurance type or complementary insurance clears its creation date. SQL Server is likely to refuse the save.
+- [ ] Editing an appointment status clears its English name.
+
+## Dashboard header
+
+- [ ] The log out, profile and settings links do nothing.
+- [ ] The doctor's name, today's appointments, notifications and counters are fixed sample text.
+
+## Features to finish
+
+- [ ] Send real email and SMS notifications and choose an SMS provider. Messages are only logged today.
+- [ ] Send appointment reminders for upcoming appointments. The job only looks at completed ones.
+- [ ] Excel and PDF export of reports.
+- [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent.
+- [ ] Limit each user to their own branches.
+- [ ] One currency. Some pages say rial and others say toman for the same amounts.
+- [ ] Clinic address and phone in messages are placeholders.
+- [ ] Decide on tables that no page uses: salary payments, recurring availability, no-show reasons, cancellation reasons and notification preferences.
+- [ ] Decide whether patients get their own login. The role exists, but there are no pages for it.
+
+## Before launch
+
+- [ ] Test everything against a copy of SQL Server.
+- [ ] Save every change to the audit log. The last change in a request can be lost.
+- [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
+- [ ] Database migrations instead of hand-run scripts.
+- [ ] Automated builds, health checks, error monitoring and tested backups.
+- [ ] Limit repeated API login attempts.
+- [ ] Upgrade from .NET 9 to .NET 10.
+- [ ] Host scripts, styles and icons locally instead of loading them from other sites.

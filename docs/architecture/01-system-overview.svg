@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="t d" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+<title id="t">Nexo Clinic: system overview</title><desc id="d">Who uses the system, what runs, and what it connects to. Dashed items are not connected yet.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="40" y="46" font-size="24" font-weight="700" fill="#1f2937" text-anchor="start">Nexo Clinic: system overview</text>
+<text x="40" y="72" font-size="14" font-weight="400" fill="#5b6472" text-anchor="start">Who uses the system, what runs, and what it connects to. Dashed items are not connected yet.</text>
+<rect x="40" y="120" width="230" height="92" rx="8" fill="#f1f2f5" stroke="#7b8494" stroke-width="1.5"/>
+<text x="56" y="147" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Clinic staff</text>
+<text x="56" y="169" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Administrators, doctors,</text>
+<text x="56" y="188" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">nurses, receptionists</text>
+<rect x="40" y="400" width="230" height="92" rx="8" fill="#f1f2f5" stroke="#7b8494" stroke-width="1.5"/>
+<text x="56" y="427" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">API clients</text>
+<text x="56" y="449" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Mobile or partner apps</text>
+<rect x="370" y="100" width="450" height="580" rx="12" fill="none" stroke="#b6bdc9" stroke-width="1.5"/>
+<text x="386" y="126" font-size="14" font-weight="650" fill="#5b6472" text-anchor="start">ASP.NET Core application (.NET 9)</text>
+<rect x="400" y="140" width="390" height="92" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="416" y="167" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Website pages</text>
+<text x="416" y="189" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Razor pages in Persian, right to left</text>
+<text x="416" y="208" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Signs in with a cookie, checks the role</text>
+<rect x="400" y="400" width="390" height="92" rx="8" fill="#f0eafc" stroke="#7a55c7" stroke-width="1.5"/>
+<text x="416" y="427" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">REST API  /api/v1</text>
+<text x="416" y="449" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Patients, appointments, visits, bills</text>
+<text x="416" y="468" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Signs in with a JWT token</text>
+<rect x="400" y="270" width="390" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="416" y="297" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Application services</text>
+<text x="416" y="319" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Booking, visits, billing, reports, search,</text>
+<text x="416" y="338" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">documents, notifications, audit</text>
+<rect x="400" y="560" width="390" height="92" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="416" y="587" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Reminder job</text>
+<text x="416" y="609" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Runs every 15 minutes inside the app</text>
+<text x="416" y="628" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Appointment, visit and payment reminders</text>
+<rect x="920" y="140" width="240" height="92" rx="8" fill="#f1f2f5" stroke="#7b8494" stroke-width="1.5"/>
+<text x="936" y="167" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Email server (SMTP)</text>
+<text x="936" y="189" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Password reset emails</text>
+<rect x="920" y="255" width="240" height="92" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="936" y="282" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">SQL Server</text>
+<text x="936" y="304" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Clinic data, users, audit log</text>
+<rect x="920" y="370" width="240" height="92" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="936" y="397" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">File storage</text>
+<text x="936" y="419" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Patient documents on disk</text>
+<rect x="920" y="560" width="240" height="92" rx="8" fill="#f1f2f5" stroke="#7b8494" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="936" y="587" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">SMS and push</text>
+<text x="936" y="609" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Provider not chosen</text>
+<path d="M270 166 L398 166" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="334" y="158" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">HTTPS</text>
+<path d="M270 446 L398 446" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="334" y="438" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">HTTPS</text>
+<path d="M595 232 L595 268" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M595 400 L595 364" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M790 186 L918 186" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="870" y="178" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">email</text>
+<path d="M790 300 L918 300" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="870" y="292" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">EF Core</text>
+<path d="M790 325 L850 325 L850 416 L918 416" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="884" y="408" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">files</text>
+<path d="M790 585 L805 585 L805 347 L792 347" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M790 606 L918 606" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="858" y="598" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">planned</text>
+</svg>
