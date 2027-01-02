@@ -1,0 +1,58 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model Visit
+@{
+    ViewData["Title"] = "صدور صورتحساب ویزیت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8">@Model.Patient.FirstName @Model.Patient.LastName</dd>
+                        <dt class="col-sm-4">تاریخ ویزیت</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Date(Model.VisitDateTime)</dd>
+                        <dt class="col-sm-4">خدمات</dt>
+                        <dd class="col-sm-8">@string.Join("، ", Model.PatientVisitServices.Select(s => s.Service.Name))</dd>
+                        <dt class="col-sm-4">مبلغ کل</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.PatientVisitServices.Sum(s => s.Service.Price))</dd>
+                        <dt class="col-sm-4">سهم بیمه</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(ViewBag.InsuranceCoverage)</dd>
+                        <dt class="col-sm-4">سهم بیمار</dt>
+                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Model.PatientVisitServices.Sum(s => s.Service.Price) - ViewBag.InsuranceCoverage)</strong></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="CreateFromSource" method="post">
+                            <input type="hidden" name="visitId" value="@Model.VisitId" />
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-file-invoice"></i> صدور صورتحساب</button>
+                            <a asp-controller="Visit" asp-action="Details" asp-route-id="@Model.VisitId" class="btn btn-secondary">لغو</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,62 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model Bill
+@{
+    ViewData["Title"] = $"حذف صورتحساب {Model.BillNumber}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card card-outline card-danger">
+                    <div class="card-body">
+                        @if (Model.BillPayments.Any())
+                        {
+                            <p class="text-danger">این صورتحساب پرداخت ثبت شده دارد و قابل حذف نیست.</p>
+                        }
+                        else
+                        {
+                            <p>این صورتحساب برای همیشه حذف می‌شود.</p>
+                        }
+                        <dl class="row mb-0">
+                        <dt class="col-sm-4">بیمار</dt>
+                        <dd class="col-sm-8">@Model.Patient.FirstName @Model.Patient.LastName</dd>
+                        <dt class="col-sm-4">مبلغ کل</dt>
+                        <dd class="col-sm-8">@BillingDisplay.Money(Model.TotalCost)</dd>
+                        <dt class="col-sm-4">وضعیت</dt>
+                        <dd class="col-sm-8"><span class="badge @BillingDisplay.StatusBadge(Model.BillStatusId)">@BillingDisplay.Status(Model.BillStatus)</span></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                            @if (!Model.BillPayments.Any())
+                            {
+                                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> حذف صورتحساب</button>
+                            }
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">بازگشت</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

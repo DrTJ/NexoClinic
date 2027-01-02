@@ -1,0 +1,78 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model RoyaClinic.Website.Services.BillSummary
+@{
+    ViewData["Title"] = $"صورتحساب‌های {ViewBag.Patient.FirstName} {ViewBag.Patient.LastName}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner"><h4>@BillingDisplay.Money(Model.TotalBilled)</h4><p>مجموع صورتحساب‌ها</p></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner"><h4>@BillingDisplay.Money(Model.TotalPaid)</h4><p>مجموع پرداخت‌ها</p></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner"><h4>@BillingDisplay.Money(Model.OutstandingBalance)</h4><p>مانده بدهی</p></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner"><h4>@Model.OverdueBillsCount</h4><p>سررسید گذشته</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">صورتحساب‌ها</h3>
+                <div class="card-tools">
+                    <a asp-controller="BillPayment" asp-action="PatientPaymentHistory" asp-route-patientId="@ViewBag.Patient.PatientId" class="btn btn-secondary btn-sm">تاریخچه پرداخت‌ها</a>
+                    <a asp-action="Create" asp-route-patientId="@ViewBag.Patient.PatientId" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> صورتحساب جدید</a>
+                </div>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead><tr><th>شماره</th><th>تاریخ صدور</th><th>مبلغ کل</th><th>مانده بدهی</th><th>وضعیت</th></tr></thead>
+                    <tbody>
+                        @foreach (Bill bill in ViewBag.Bills)
+                        {
+                            <tr>
+                                <td><a asp-action="Details" asp-route-id="@bill.Id">@bill.BillNumber</a></td>
+                                <td>@BillingDisplay.Date(bill.CreatedAt)</td>
+                                <td>@BillingDisplay.Money(bill.TotalCost)</td>
+                                <td>@BillingDisplay.Money(bill.PatientPayAmount - bill.BillPayments.Sum(p => p.TotalPaid))</td>
+                                <td><span class="badge @BillingDisplay.StatusBadge(bill.BillStatusId)">@BillingDisplay.Status(bill.BillStatus)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

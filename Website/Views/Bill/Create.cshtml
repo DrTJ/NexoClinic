@@ -1,0 +1,87 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model Bill
+@{
+    ViewData["Title"] = "صورتحساب جدید";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Bill")">صورتحساب‌ها</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <form asp-action="Create" method="post">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="form-group">
+                            <label for="PatientId" class="control-label">بیمار *</label>
+                            <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-control" required><option value="">انتخاب بیمار</option></select>
+                            <span asp-validation-for="PatientId" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="ServiceId" class="control-label">خدمت</label>
+                            <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-control"><option value="">بدون خدمت مشخص</option></select>
+                            <span asp-validation-for="ServiceId" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="TotalCost" class="control-label">مبلغ کل (@BillingDisplay.Currency) *</label>
+                            <input asp-for="TotalCost" type="number" min="1" step="any" class="form-control" value="@(Model?.TotalCost > 0 ? Model.TotalCost.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" required />
+                            <span asp-validation-for="TotalCost" class="text-danger"></span>
+                            <small class="form-text text-muted">سهم بیمه از روی بیمه بیمار محاسبه می‌شود.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="DueDate" class="control-label">سررسید</label>
+                            <input asp-for="DueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                            <span asp-validation-for="DueDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="PaymentMethodId" class="control-label">روش پرداخت</label>
+                            <select asp-for="PaymentMethodId" asp-items="ViewBag.PaymentMethods" class="form-control"><option value="">انتخاب نشده</option></select>
+                            <span asp-validation-for="PaymentMethodId" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="Notes" class="control-label">یادداشت</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ایجاد صورتحساب</button>
+                            <a asp-action="Index" class="btn btn-secondary">لغو</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Choosing a service fills in its price; it can still be changed.
+        const servicePrices = @Json.Serialize(ViewBag.ServicePrices);
+        document.getElementById('ServiceId').addEventListener('change', function () {
+            if (servicePrices[this.value]) {
+                document.getElementById('TotalCost').value = servicePrices[this.value];
+            }
+        });
+    </script>
+}
