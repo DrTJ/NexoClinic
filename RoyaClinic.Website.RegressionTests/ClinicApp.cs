@@ -19,8 +19,39 @@ namespace RoyaClinic.Website.RegressionTests;
 public sealed class ClinicApp : WebApplicationFactory<Program>
 {
     public const string Password = "Test-Pass1!";
+    private bool _dropped;
     private readonly string _databaseName = Guid.NewGuid().ToString();
     private readonly string _files = Path.Combine(Path.GetTempPath(), "clinic-tests-" + Guid.NewGuid());
+
+    /// <summary>
+    /// Set CLINIC_TEST_POSTGRES to a server connection string, without a database, to run every
+    /// test on PostgreSQL. Each test creates and drops its own database.
+    /// </summary>
+    public static readonly string? Postgres = Environment.GetEnvironmentVariable("CLINIC_TEST_POSTGRES");
+
+    public static string PostgresDatabase(string name) => $"{Postgres};Database=clinic_test_{name};Pooling=false";
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        if (Postgres != null)
+        {
+            using var scope = host.Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<ClinicDataContext>().Database.EnsureCreated();
+        }
+        return host;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && Postgres != null && !_dropped)
+        {
+            _dropped = true;
+            using var scope = Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<ClinicDataContext>().Database.EnsureDeleted();
+        }
+        base.Dispose(disposing);
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -28,9 +59,17 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=unused.invalid");
         builder.UseSetting("Jwt:Key", "regression-test-key-that-is-never-used-elsewhere");
         builder.UseSetting("FileStorage:LocalPath", _files);
+        builder.UseSetting("Database:SettingsPath", Path.Combine(_files, "database"));
+        if (Postgres != null)
+        {
+            builder.UseSetting("Database:Provider", "PostgreSql");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", PostgresDatabase(_databaseName));
+        }
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IHostedService>();
+            if (Postgres != null)
+                return;
             services.RemoveAll<DbContextOptions<ClinicDataContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<ClinicDataContext>>();
             services.AddDbContext<ClinicDataContext>(o => o.UseInMemoryDatabase(_databaseName));
@@ -46,7 +85,11 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     public async Task<T> Db<T>(Func<ClinicDataContext, Task<T>> work)
     {
         using var scope = Services.CreateScope();
-        return await work(scope.ServiceProvider.GetRequiredService<ClinicDataContext>());
+        var db = scope.ServiceProvider.GetRequiredService<ClinicDataContext>();
+        var result = await work(db);
+        if (Postgres != null)
+            await ResetCounters(db);
+        return result;
     }
 
     public async Task<int> AddUser(string name, params string[] roles)
@@ -121,6 +164,22 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
             db.AppointmentStatuses.Add(new AppointmentStatus { AppointmentStatusId = id, AppointmentStatusTitle = title, AppointmentStatusTitle_En = title });
         foreach (var (id, title) in new[] { (1, "Pending"), (3, "Partial"), (4, "Paid"), (6, "Refunded"), (7, "Overdue") })
             db.BillStatuses.Add(new BillStatus { BillStatusId = id, StatusName = title });
+        db.PaymentMethods.Add(new PaymentMethod { PaymentMethodId = 1, MethodName = "Cash", IsActive = true });
+        db.PaymentMethods.Add(new PaymentMethod { PaymentMethodId = 2, MethodName = "Card", IsActive = true });
         return await db.SaveChangesAsync();
     });
+
+    /// <summary>PostgreSQL does not count rows that were added with a fixed number.</summary>
+    private static async Task ResetCounters(ClinicDataContext db)
+    {
+        foreach (var entity in db.Model.GetEntityTypes().Where(e => e.GetTableName() != null && e.GetViewName() == null))
+        {
+            var key = entity.FindPrimaryKey()?.Properties;
+            if (key is not [{ ValueGenerated: Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd } id] || id.ClrType == typeof(string))
+                continue;
+            var table = $"dbo.\"{entity.GetTableName()}\"";
+            await db.Database.ExecuteSqlRawAsync(
+                $"SELECT setval(pg_get_serial_sequence('{table}', '{id.GetColumnName()}'), COALESCE(MAX(\"{id.GetColumnName()}\"), 1), MAX(\"{id.GetColumnName()}\") IS NOT NULL) FROM {table}");
+        }
+    }
 }
