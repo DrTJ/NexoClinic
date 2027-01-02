@@ -3,6 +3,9 @@
 Last updated 1 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
+The larger product goals, such as many clinics, subscriptions and file sharing, are in
+[EXPECTATIONS.md](EXPECTATIONS.md).
+
 ## Status of current work
 
 | Work | Status | Pull request |
