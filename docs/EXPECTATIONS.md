@@ -72,6 +72,7 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 | Clinic member: administrator, doctor, nurse, reception | Cannot sign up. A clinic administrator adds them |
 
 - ☐ **Sign in with Google or with email and password,** for every account.
+- ☐ **Patients sign in on the website too,** not only in the app. Decided by the owner. The same account works in both.
 - ☐ **Patient sign-up.** First name, last name, address, phone number and ID card number. A code is sent to the phone.
 - ☐ **Protect the history.** An ID card number alone must not open anybody's history. The phone must match the one a clinic has on file. If not, the history stays locked until a clinic corrects it.
 - ◐ **Clinic sign-up.** Clinic details and its first administrator, then the plans, then payment. Built on the website. Its email address and phone number are not verified yet.

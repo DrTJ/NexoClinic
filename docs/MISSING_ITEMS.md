@@ -1,6 +1,6 @@
 # Project status and missing items
 
-Last updated 2 January 2027. Pull requests 1 to 9 are merged into main. Items ticked with "pull request 10" are waiting to be merged. Found by opening every page of the
+Last updated 2 January 2027. Pull requests 1 to 10 are merged into main, and the website is live at clinic.nexolyne.com. Items ticked with "pull request 11" are waiting to be merged. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 The larger product goals, such as many clinics, subscriptions and file sharing, are in
@@ -17,11 +17,12 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Different prices per clinic and per patient, set by the super admin | In main | 5 |
 | Separate clinics, with patients shared by national code | In main, upgrade script not yet run on SQL Server | 6 |
 | Payment and SMS companies, chosen or switched off by the super admin | In main, not yet tried with real accounts | 7 |
-| Server scripts from TuTurno: deploy, backup and checks | In main, not yet run on a real server | 8 |
+| Server scripts from TuTurno: deploy, backup and checks | In main, used for the live website | 8 |
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
 | Clinic sign-up, subscriptions, payment and trials | In main, not yet tried with a real payment or on SQL Server | 9 |
 | Automatic upgrades of the PostgreSQL database | In main | 9 |
-| Reports, medical history, staff editing, menus and log out | Ready for review, not yet tested on SQL Server | 10 |
+| Reports, medical history, staff editing, menus and log out | In main, not yet tested on SQL Server | 10 |
+| Moving appointments, calendar, completing visits, real emails and reminders | Ready for review, not yet tried with a real mail or SMS account | 11 |
 
 ## How the system fits together
 
@@ -44,12 +45,12 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [x] Forms to add and edit allergies, medications and family history (pull request 10).
 - [x] Menus, tabs and delete dialogs, which did nothing on most pages (pull request 10).
 - [x] Search page (pull request 10). Saved filters never worked and were taken off the page.
-- [ ] Reschedule an appointment, and the weekly calendar.
+- [x] Reschedule an appointment, and the weekly calendar (pull request 11).
 - [ ] Add a patient to the waitlist, waitlist details and waitlist statistics.
 - [ ] Dashboard daily schedule: patient search and save call actions that do not exist.
 - [ ] Add, view and edit a clinic branch. The views exist, but the controller actions do not.
 - [ ] Document details and preview.
-- [ ] Notification templates: add, edit, view and delete. Notification log details.
+- [x] Edit the texts of messages, and message details (pull request 11). Adding and deleting texts was dropped, because nothing would use a new one.
 - [ ] Audit trail for one record, and audit statistics.
 - [ ] Confirmation page for deleting a role.
 
@@ -69,21 +70,23 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 ## Features to finish
 
 - [x] Send real SMS through the company the super admin chooses (pull request 7).
-- [ ] Send real email notifications. They are only logged today, but marked as sent.
-- [ ] Send appointment reminders for upcoming appointments. The job only looks at completed ones.
+- [x] Send real emails (pull request 11). Needs the mail settings on the server.
+- [x] Appointment reminders, and payment reminders if a clinic wants them (pull request 11).
 - [x] Excel file and printing, also as PDF, for every report (pull request 10).
-- [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent.
+- [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent. Suggested: each clinic sets a percentage for each insurance, with exceptions for services. Waiting for the owner.
 - [ ] Limit each user to their own branches.
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.
 - [x] Different prices per clinic and per patient (pull request 5).
-- [ ] Mark a planned visit as completed. Visits dated in the future cannot be billed until there is a button for it.
+- [x] Mark a planned visit as completed, so that it can be billed (pull request 11).
+- [x] One appointment can no longer be billed twice (pull request 11).
 - [x] Save more than one patient without an email (pull request 6).
 - [x] Let the super admin choose SQL Server or PostgreSQL for this server (pull request 4).
 - [ ] Test the copy from SQL Server to PostgreSQL on a test database.
-- [ ] Clinic address and phone in messages are placeholders.
+- [x] Each clinic's own name, address and phone in messages (pull request 11).
 - [ ] Decide on tables that no page uses: salary payments, recurring availability, no-show reasons, cancellation reasons and notification preferences.
-- [ ] Decide whether patients get their own login. The role exists, but there are no pages for it.
+- [x] Decide whether patients get their own login. Yes, on the website too.
+- [ ] Build the pages where patients sign up, sign in and see their history.
 
 ## Before launch
 
@@ -91,8 +94,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
 - [x] Automatic upgrades for PostgreSQL (pull request 9).
-- [ ] Add the DNS record for `clinic.nexolyne.com`, then try the server scripts on the real server (pull request 8).
-- [ ] Run upgrade scripts 18 to 23 on a copy of the SQL Server database, after a backup.
+- [x] Address `clinic.nexolyne.com` and the first publish to the real server.
+- [ ] Run upgrade scripts 18 to 24 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
 - [ ] Automated builds, health checks, error monitoring and tested backups.
