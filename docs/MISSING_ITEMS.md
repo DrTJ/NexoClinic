@@ -1,7 +1,21 @@
-# What is still missing
+# Project status and missing items
 
 Reviewed on 1 January 2027, assuming pull requests 1 and 2 are merged. Found by opening every page of the
 running app with sample data and by checking the code. SQL Server itself was not used.
+
+## How the system fits together
+
+### System overview
+
+![System overview: staff and API clients, the application, and the database, files and email it uses](architecture/01-system-overview.svg)
+
+### Website components
+
+![Website components: controllers, the services they call, and the data layer](architecture/02-website-components.svg)
+
+### From booking to payment
+
+![From booking to payment: booking, visit, bill and payment, with the service and table for each](architecture/03-booking-to-payment.svg)
 
 ## Pages that fail or do not exist
 
