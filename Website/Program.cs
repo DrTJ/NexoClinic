@@ -190,6 +190,7 @@ builder.Services.AddAuthorization(options =>
 // Register custom services
 builder.Services.AddScoped<PermissionService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<ReminderService>();
 builder.Services.AddScoped<ExportService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<ApiAuthService>();

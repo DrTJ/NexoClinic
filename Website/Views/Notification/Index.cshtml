@@ -1,118 +1,61 @@
+@using RoyaClinic.Website.Authorization
+@model MessagesViewModel
 @{
-    ViewData["Title"] = "مدیریت اعلان‌ها";
+    ViewData["Title"] = "پیام‌ها و یادآوری‌ها";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var owner = User.IsInRole(AuthorizationConstants.SuperAdminRole);
 }
-
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">@ViewData["Title"]</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-left">
-                    <li class="breadcrumb-item"><a href="#">خانه</a></li>
-                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
-                </ol>
-            </div>
-        </div>
-    </div>
-</div>
-
+<div class="content-header"><div class="container-fluid"><h1 class="m-0">@ViewData["Title"]</h1></div></div>
 <section class="content">
     <div class="container-fluid">
+        @if (!Model.EmailReady && !Model.SmsReady)
+        {
+            <div class="alert alert-warning">هیچ پیامی فرستاده نمی‌شود، چون نه پیامک روشن است و نه ایمیل تنظیم شده است. @(owner ? "پیامک را در «درگاه پرداخت و پیامک» و ایمیل را در تنظیمات سرور فعال کنید." : "با مدیر سایت تماس بگیرید.")</div>
+        }
         <div class="row">
-            <div class="col-lg-4 col-md-6 col-sm-12">
-                <div class="card card-primary card-outline">
-                    <div class="card-header">
-                        <h5 class="card-title">قالب‌های اعلان</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="card-text">مدیریت قالب‌های ایمیل، پیامک و اعلان‌های ارسال شده</p>
-                        <a asp-action="Templates" class="btn btn-primary">مشاهده قالب‌ها</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6 col-sm-12">
-                <div class="card card-info card-outline">
-                    <div class="card-header">
-                        <h5 class="card-title">لاگ اعلان‌ها</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="card-text">مشاهده تاریخچه اعلان‌های ارسال شده و وضعیت آنها</p>
-                        <a asp-action="Logs" class="btn btn-info">مشاهده لاگ‌ها</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6 col-sm-12">
-                <div class="card card-warning card-outline">
-                    <div class="card-header">
-                        <h5 class="card-title">پردازش اعلان‌ها</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="card-text">پردازش دستی اعلان‌های در انتظار ارسال</p>
-                        <form asp-action="ProcessPendingNotifications" method="post" style="display: inline;">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-warning">پردازش اعلان‌ها</button>
+            <div class="col-lg-7">
+                @if (Model.Clinic != null)
+                {
+                    <div class="card">
+                        <div class="card-header"><h2 class="card-title h5">یادآوری برای بیماران @Model.Clinic.ClinicTitle</h2></div>
+                        <form asp-action="SaveSettings" method="post">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="reminderHours">چند ساعت پیش از نوبت</label>
+                                    <input type="number" min="1" max="168" id="reminderHours" name="reminderHours" value="@Model.Clinic.ReminderHours" class="form-control" />
+                                    <small class="form-text text-muted">خالی یعنی یادآوری نوبت فرستاده نشود. پیام‌ها فقط از ساعت ۸ تا ۲۱ فرستاده می‌شوند.</small>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" id="remindPayments" name="remindPayments" value="true" checked="@Model.Clinic.RemindPayments" class="form-check-input" />
+                                    <label for="remindPayments" class="form-check-label">یادآوری صورتحساب‌های سررسیدگذشته، حداکثر هفته‌ای یک بار و سه بار در سه ماه</label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone">تلفن کلینیک در پیام‌ها</label>
+                                    <input type="tel" id="phone" name="phone" maxlength="20" dir="ltr" value="@Model.Clinic.Phone" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="card-footer"><button type="submit" class="btn btn-primary">ذخیره</button></div>
                         </form>
                     </div>
-                </div>
+                }
+                else
+                {
+                    <p>برای تنظیم یادآوری‌ها، اول یک کلینیک انتخاب کنید.</p>
+                }
             </div>
-        </div>
-
-        <div class="row mt-4">
-            <div class="col-12">
+            <div class="col-lg-5">
                 <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">آمار اعلان‌ها</h3>
-                    </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="small-box bg-success">
-                                    <div class="inner">
-                                        <h3>@ViewBag.TotalSent</h3>
-                                        <p>ارسال شده</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="fas fa-check-circle"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="small-box bg-warning">
-                                    <div class="inner">
-                                        <h3>@ViewBag.TotalPending</h3>
-                                        <p>در انتظار</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="fas fa-clock"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="small-box bg-danger">
-                                    <div class="inner">
-                                        <h3>@ViewBag.TotalFailed</h3>
-                                        <p>ناموفق</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="fas fa-times-circle"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="small-box bg-info">
-                                    <div class="inner">
-                                        <h3>@ViewBag.TotalTemplates</h3>
-                                        <p>قالب فعال</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="fas fa-envelope"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <p>پیامک: <span class="badge badge-@(Model.SmsReady ? "success" : "secondary")">@(Model.SmsReady ? "روشن" : "خاموش")</span></p>
+                        <p>ایمیل: <span class="badge badge-@(Model.EmailReady ? "success" : "secondary")">@(Model.EmailReady ? "تنظیم شده" : "تنظیم نشده")</span></p>
+                        <p class="text-muted">هر یادآوری یک پیام است: پیامک اگر ممکن باشد، وگرنه ایمیل.</p>
+                        <p>۳۰ روز گذشته: @Model.Sent فرستاده‌شده، @Model.Failed ناموفق</p>
+                        <a asp-action="Logs" class="btn btn-info">پیام‌های فرستاده‌شده</a>
+                        <a asp-action="Templates" class="btn btn-secondary">متن پیام‌ها</a>
+                        @if (owner && Model.EmailReady)
+                        {
+                            <form asp-action="TestEmail" method="post" class="d-inline"><button type="submit" class="btn btn-warning">ایمیل آزمایشی به خودم</button></form>
+                        }
                     </div>
                 </div>
             </div>

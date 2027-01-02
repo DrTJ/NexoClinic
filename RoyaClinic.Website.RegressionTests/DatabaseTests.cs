@@ -195,6 +195,24 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, (await ClinicApp.SignIn(browser, "owner", ClinicApp.Password)).StatusCode);
     }
 
+    /// <summary>The code knows the statuses by number, so the lists must agree with it.</summary>
+    private static async Task KnownStatuses(ClinicDataContext db)
+    {
+        Assert.Equal(new[] { "1 InProgress", "2 Completed", "3 Scheduled", "4 Cancelled", "5 NoShow", "6 Confirmed" },
+            await db.AppointmentStatuses.AsNoTracking().OrderBy(s => s.AppointmentStatusId).Select(s => s.AppointmentStatusId + " " + s.AppointmentStatusTitle_En).ToArrayAsync());
+        Assert.Equal(new[] { "1 Pending", "2 Sent", "3 Partial", "4 Paid", "5 Cancelled", "6 Refunded", "7 Overdue" },
+            await db.BillStatuses.AsNoTracking().OrderBy(s => s.BillStatusId).Select(s => s.BillStatusId + " " + s.StatusName).ToArrayAsync());
+    }
+
+    [PostgresFact]
+    public async Task A_new_database_has_the_numbers_that_the_code_knows()
+    {
+        var setup = ActivatorUtilities.CreateInstance<DatabaseSetupService>(_app.Services.CreateScope().ServiceProvider);
+        await setup.CreateNew(new DatabaseConnection("x", "Second", DatabaseProvider.PostgreSql, ClinicApp.PostgresDatabase(_second)));
+        await using var db = Second();
+        await KnownStatuses(db);
+    }
+
     [Fact]
     public void Each_new_sql_server_script_has_a_postgresql_upgrade()
     {
@@ -215,14 +233,27 @@ public sealed class DatabaseTests : IDisposable
         // Back to how version 22 looked.
         await db.Database.ExecuteSqlRawAsync("""
             DROP TABLE dbo."ClinicSubscriptions"; DROP TABLE dbo."Plans"; DROP TABLE dbo."SchemaVersions"; ALTER TABLE dbo."Clinics" DROP COLUMN "Phone";
-            INSERT INTO dbo."Clinics" ("ClinicTitle", "CreatedAt", "CreatedBy", "IsDeleted") VALUES ('Old', now(), 1, false)
+            ALTER TABLE dbo."Clinics" DROP COLUMN "ReminderHours"; ALTER TABLE dbo."Clinics" DROP COLUMN "RemindPayments";
+            DELETE FROM dbo."NotificationTemplates" WHERE "TemplateName" <> 'PaymentReminder';
+            UPDATE dbo."NotificationTemplates" SET "Subject" = 'کلینیک رویا', "IsActive" = false;
+            INSERT INTO dbo."Clinics" ("ClinicTitle", "CreatedAt", "CreatedBy", "IsDeleted") VALUES ('Old', now(), 1, false);
+            DELETE FROM dbo."AppointmentStatus" WHERE "AppointmentStatusId" = 6;
+            UPDATE dbo."AppointmentStatus" SET "AppointmentStatusTitle_En" = 'Scheduled' WHERE "AppointmentStatusId" = 1;
+            UPDATE dbo."AppointmentStatus" SET "AppointmentStatusTitle_En" = 'Confirmed' WHERE "AppointmentStatusId" = 3;
             """);
         Assert.Equal(DatabaseState.Incomplete, (await setup.Check(database)).State);
         Assert.Contains(23, await setup.Upgrade(database));
         Assert.Empty(await setup.Upgrade(database));
         Assert.NotEqual(DatabaseState.Incomplete, (await setup.Check(database)).State);
         Assert.True((await db.ClinicSubscriptions.SingleAsync()).EndsAt > DateTime.UtcNow.AddYears(50));
+        await KnownStatuses(db);
         Assert.Equal(3, await db.Plans.CountAsync());
+        var clinic = await db.Clinics.AsNoTracking().SingleAsync();
+        Assert.Equal(((int?)24, false), (clinic.ReminderHours, clinic.RemindPayments));
+        // Missing messages are added, and one that was edited or switched off stays so.
+        Assert.Equal(6, await db.NotificationTemplates.CountAsync());
+        var payment = await db.NotificationTemplates.AsNoTracking().SingleAsync(t => t.TemplateName == "PaymentReminder");
+        Assert.Equal(("{{{{ClinicName}}}}".Replace("{{{{", "{{").Replace("}}}}", "}}"), false), (payment.Subject, payment.IsActive));
     }
 
     [PostgresFact]

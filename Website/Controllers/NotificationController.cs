@@ -5,8 +5,8 @@ using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Authorization;
 using RoyaClinic.Website.Models;
 using RoyaClinic.Website.Services;
-using System.Linq;
-using System.Threading.Tasks;
+using RoyaClinic.Website.Services.Gateways;
+using System.Security.Claims;
 
 namespace RoyaClinic.Website.Controllers
 {
@@ -15,198 +15,102 @@ namespace RoyaClinic.Website.Controllers
     {
         private readonly ClinicDataContext _context;
         private readonly NotificationService _notificationService;
+        private readonly ClinicScope _scope;
+        private readonly IEmailService _email;
+        private readonly GatewayService _gateways;
 
-        public NotificationController(ClinicDataContext context, NotificationService notificationService)
+        public NotificationController(ClinicDataContext context, NotificationService notificationService, ClinicScope scope, IEmailService email, GatewayService gateways)
         {
+            _scope = scope;
+            _email = email;
+            _gateways = gateways;
             _context = context;
             _notificationService = notificationService;
         }
 
         // GET: Notification
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var month = DateTime.UtcNow.AddDays(-30);
+            var counts = await _context.NotificationLogs.Where(n => n.CreatedAt > month).GroupBy(n => n.Status).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
+            return View(new MessagesViewModel
+            {
+                Clinic = await _context.Clinics.AsNoTracking().FirstOrDefaultAsync(c => c.ClinicId == _scope.ClinicId),
+                EmailReady = _email.IsConfigured,
+                SmsReady = await _gateways.Active(GatewayKind.Sms) != null,
+                Sent = counts.FirstOrDefault(x => x.Key == NotificationService.Sent)?.Count ?? 0,
+                Failed = counts.FirstOrDefault(x => x.Key == NotificationService.Failed)?.Count ?? 0
+            });
         }
 
-        // GET: Notification/Templates
-        public async Task<IActionResult> Templates()
+        // POST: Notification/SaveSettings
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSettings(int? reminderHours, bool remindPayments, string? phone)
         {
-            var templates = await _context.NotificationTemplates
-                .OrderBy(t => t.TemplateName)
-                .ToListAsync();
-
-            return View(templates);
-        }
-
-        // GET: Notification/TemplateDetails/5
-        public async Task<IActionResult> TemplateDetails(int? id)
-        {
-            if (id == null)
+            var clinic = await _context.Clinics.FirstOrDefaultAsync(c => c.ClinicId == _scope.ClinicId);
+            if (clinic == null)
             {
                 return NotFound();
             }
-
-            var template = await _context.NotificationTemplates
-                .FirstOrDefaultAsync(m => m.TemplateId == id);
-
-            if (template == null)
+            if (reminderHours is < 1 or > 168 || phone?.Length > 20 || !ModelState.IsValid)
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "زمان یادآوری باید بین ۱ و ۱۶۸ ساعت و تلفن حداکثر ۲۰ نویسه باشد";
+                return RedirectToAction(nameof(Index));
             }
-
-            return View(template);
+            (clinic.ReminderHours, clinic.RemindPayments, clinic.Phone) = (reminderHours, remindPayments, phone?.Trim());
+            (clinic.UpdatedAt, clinic.UpdatedBy) = (DateTime.UtcNow, long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "تنظیم یادآوری ذخیره شد";
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Notification/CreateTemplate
-        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public IActionResult CreateTemplate()
-        {
-            return View();
-        }
-
-        // POST: Notification/CreateTemplate
+        // POST: Notification/TestEmail
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public async Task<IActionResult> CreateTemplate(NotificationTemplateViewModel model)
+        public async Task<IActionResult> TestEmail()
         {
-            if (ModelState.IsValid)
+            // Only to the person's own address, so this cannot be used to write to others.
+            var to = await _context.Users.Where(u => u.Id == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)).Select(u => u.Email).FirstAsync();
+            try
             {
-                var template = new NotificationTemplate
-                {
-                    TemplateName = model.TemplateName,
-                    Subject = model.Subject,
-                    Body = model.Body,
-                    NotificationType = model.NotificationType,
-                    Language = model.Language,
-                    IsActive = model.IsActive,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _context.Add(template);
-                await _context.SaveChangesAsync();
-
-                TempData["SuccessMessage"] = "قالب اعلان با موفقیت ایجاد شد.";
-                return RedirectToAction(nameof(Templates));
+                await _email.SendEmailAsync(to!, "ایمیل آزمایشی", "<div dir=\"rtl\">ارسال ایمیل درست کار می‌کند.</div>");
+                TempData["SuccessMessage"] = $"ایمیل آزمایشی به {to} فرستاده شد";
             }
-
-            return View(model);
+            catch (EmailException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            return RedirectToAction(nameof(Index));
         }
+
+        // GET: Notification/Templates
+        public async Task<IActionResult> Templates() => View(await _context.NotificationTemplates.AsNoTracking().OrderBy(t => t.TemplateName).ToListAsync());
 
         // GET: Notification/EditTemplate/5
         [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public async Task<IActionResult> EditTemplate(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var template = await _context.NotificationTemplates.FindAsync(id);
-            if (template == null)
-            {
-                return NotFound();
-            }
-
-            var model = new NotificationTemplateViewModel
-            {
-                TemplateId = template.TemplateId,
-                TemplateName = template.TemplateName,
-                Subject = template.Subject,
-                Body = template.Body,
-                NotificationType = template.NotificationType,
-                Language = template.Language,
-                IsActive = template.IsActive
-            };
-
-            return View(model);
-        }
+        public async Task<IActionResult> EditTemplate(int id) => await _context.NotificationTemplates.FindAsync(id) is { } template ? View(template) : NotFound();
 
         // POST: Notification/EditTemplate/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public async Task<IActionResult> EditTemplate(int id, NotificationTemplateViewModel model)
+        [ActionName(nameof(EditTemplate))]
+        public async Task<IActionResult> SaveTemplate(int id)
         {
-            if (id != model.TemplateId)
+            if (await _context.NotificationTemplates.FindAsync(id) is not { } template)
             {
                 return NotFound();
             }
-
-            if (ModelState.IsValid)
+            // The name and the type say when the text is used, so they stay.
+            if (!await TryUpdateModelAsync(template, "", t => t.Subject, t => t.Body, t => t.IsActive))
             {
-                try
-                {
-                    var template = await _context.NotificationTemplates.FindAsync(id);
-                    if (template == null)
-                    {
-                        return NotFound();
-                    }
-
-                    template.TemplateName = model.TemplateName;
-                    template.Subject = model.Subject;
-                    template.Body = model.Body;
-                    template.NotificationType = model.NotificationType;
-                    template.Language = model.Language;
-                    template.IsActive = model.IsActive;
-                    template.UpdatedAt = DateTime.UtcNow;
-
-                    _context.Update(template);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "قالب اعلان با موفقیت ویرایش شد.";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!TemplateExists(model.TemplateId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Templates));
+                return View(template);
             }
-
-            return View(model);
-        }
-
-        // GET: Notification/DeleteTemplate/5
-        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public async Task<IActionResult> DeleteTemplate(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var template = await _context.NotificationTemplates
-                .FirstOrDefaultAsync(m => m.TemplateId == id);
-
-            if (template == null)
-            {
-                return NotFound();
-            }
-
-            return View(template);
-        }
-
-        // POST: Notification/DeleteTemplate/5
-        [HttpPost, ActionName("DeleteTemplate")]
-        [ValidateAntiForgeryToken]
-        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
-        public async Task<IActionResult> DeleteTemplateConfirmed(int id)
-        {
-            var template = await _context.NotificationTemplates.FindAsync(id);
-            if (template != null)
-            {
-                _context.NotificationTemplates.Remove(template);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "قالب اعلان با موفقیت حذف شد.";
-            }
-
+            (template.UpdatedAt, template.UpdatedBy) = (DateTime.UtcNow, int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "متن پیام ذخیره شد";
             return RedirectToAction(nameof(Templates));
         }
 
@@ -308,62 +212,15 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResendNotification(long id)
         {
-            var log = await _context.NotificationLogs.FindAsync(id);
+            var log = await _context.NotificationLogs.AsNoTracking().FirstOrDefaultAsync(n => n.LogId == id);
             if (log == null)
             {
-                TempData["ErrorMessage"] = "لاگ اعلان یافت نشد.";
-                return RedirectToAction(nameof(Logs));
+                return NotFound();
             }
-
-            try
-            {
-                var result = await _notificationService.SendNotificationAsync(
-                    log.PatientId,
-                    log.NotificationType,
-                    log.Subject ?? "",
-                    log.Message,
-                    log.AppointmentId,
-                    log.VisitId,
-                    log.TemplateId);
-
-                if (result.Succeeded)
-                {
-                    TempData["SuccessMessage"] = "اعلان با موفقیت دوباره ارسال شد.";
-                }
-                else
-                {
-                    TempData["ErrorMessage"] = $"خطا در ارسال اعلان: {result.Message}";
-                }
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = $"خطا در ارسال اعلان: {ex.Message}";
-            }
-
-            return RedirectToAction(nameof(LogDetails), new { id });
-        }
-
-        // POST: Notification/ProcessPendingNotifications
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProcessPendingNotifications()
-        {
-            try
-            {
-                await _notificationService.ProcessPendingNotificationsAsync();
-                TempData["SuccessMessage"] = "اعلان‌های در انتظار پردازش شدند.";
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = $"خطا در پردازش اعلان‌ها: {ex.Message}";
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool TemplateExists(int id)
-        {
-            return _context.NotificationTemplates.Any(e => e.TemplateId == id);
+            var result = await _notificationService.SendNotificationAsync(log.PatientId, log.NotificationType, log.Subject ?? "", log.Message,
+                log.AppointmentId, log.VisitId, log.TemplateId);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Logs));
         }
     }
 }

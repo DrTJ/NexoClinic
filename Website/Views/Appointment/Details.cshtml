@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "جزئیات نوبت";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var completed = Model.AppointmentStatusId == RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2;
+    var open = !completed && Model.AppointmentStatusId is not (RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4 or RoyaClinic.Website.Controllers.AppointmentStatus.NoShow_5);
 }
 
 <div class="content-header">
@@ -173,7 +175,6 @@
                             </div>
                         </div>
 
-                        @if (Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2 && Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4)
                         {
                             <div class="row">
                                 <div class="col-12">
@@ -186,7 +187,17 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="btn-group flex-wrap" role="group">
-                                                @if (Model.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2)
+                                                @if (!completed)
+                                                {
+                                                    <a asp-action="Reschedule" asp-route-id="@Model.AppointmentId" class="btn btn-primary"><i class="fas fa-clock"></i> تغییر زمان</a>
+                                                }
+                                                @if (open && Model.StartTime > DateTime.Now)
+                                                {
+                                                    <form asp-action="Remind" asp-route-id="@Model.AppointmentId" method="post" style="display: inline;">
+                                                        <button type="submit" class="btn btn-info"><i class="fas fa-bell"></i> @(Model.ReminderSent ? "یادآوری دوباره" : "ارسال یادآوری")</button>
+                                                    </form>
+                                                }
+                                                @if (open)
                                                 {
                                                     <form asp-action="Complete" method="post" style="display: inline;">
                                                         <input type="hidden" name="id" value="@Model.AppointmentId" />
@@ -197,7 +208,7 @@
                                                     </form>
                                                 }
 
-                                                @if (Model.AppointmentStatusId !=  RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4)
+                                                @if (open)
                                                 {
                                                     <form asp-action="Cancel" method="post" style="display: inline;">
                                                         <input type="hidden" name="id" value="@Model.AppointmentId" />

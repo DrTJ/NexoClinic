@@ -1,0 +1,33 @@
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services
+@model RoyaClinic.DAL.Models.NotificationLog
+@{
+    ViewData["Title"] = "جزئیات پیام";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    string Time(DateTime utc) { var t = DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime(); return $"{PersianDateHelper.GregorianToPersian(t)} {t:HH:mm}"; }
+}
+<div class="content-header"><div class="container-fluid"><h1 class="m-0">@ViewData["Title"]</h1></div></div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body">
+                <p>بیمار: <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.PatientId">@Model.Patient.FirstName @Model.Patient.LastName</a></p>
+                <p>@(Model.NotificationType == NotificationService.Sms ? "پیامک" : "ایمیل") به <span dir="ltr">@Model.Recipient</span></p>
+                <p>@(Model.Status switch { "Sent" => "فرستاده شد", "Failed" => "ناموفق", _ => "در انتظار" })، @Time(Model.SentAt ?? Model.CreatedAt)</p>
+                @if (Model.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger">@Model.ErrorMessage</div>
+                }
+                <h2 class="h5">@Model.Subject</h2>
+                <p style="white-space: pre-line">@NotificationService.ToText(Model.Message)</p>
+            </div>
+            <div class="card-footer">
+                <a asp-action="Logs" class="btn btn-secondary">بازگشت</a>
+                @if (Model.Status == NotificationService.Failed)
+                {
+                    <form asp-action="ResendNotification" asp-route-id="@Model.LogId" method="post" class="d-inline"><button type="submit" class="btn btn-warning">ارسال دوباره</button></form>
+                }
+            </div>
+        </div>
+    </div>
+</section>

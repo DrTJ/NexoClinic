@@ -31,9 +31,10 @@ namespace RoyaClinic.Website.Services.Databases
                 }
             }
 
+            // In this order, because the code knows them by number: see AppointmentStatus in HomeController.cs.
             await Add(new[]
             {
-                ("زمان‌بندی شده", "Scheduled"), ("تکمیل شده", "Completed"), ("تأیید شده", "Confirmed"), ("لغو شده", "Cancelled"), ("عدم حضور", "NoShow")
+                ("در حال انجام", "InProgress"), ("تکمیل شده", "Completed"), ("زمان‌بندی شده", "Scheduled"), ("لغو شده", "Cancelled"), ("عدم حضور", "NoShow"), ("تأیید شده", "Confirmed")
             }.Select(x => new AppointmentStatus { AppointmentStatusTitle = x.Item1, AppointmentStatusTitle_En = x.Item2 }).ToArray());
 
             await Add(new[] { "Pending", "Sent", "Partial", "Paid", "Cancelled", "Refunded", "Overdue" }.Select(name => new BillStatus { StatusName = name, IsActive = true, CreatedAt = now }).ToArray());
@@ -106,6 +107,19 @@ namespace RoyaClinic.Website.Services.Databases
                 new Plan { Name = "کوچک (نمونه)", Description = "برای یک درمانگر", Price = 500_000, Days = 30, MaxServices = 5, StorageMb = 1024, SortOrder = 1, IsActive = true, CreatedAt = now },
                 new Plan { Name = "متوسط (نمونه)", Description = "برای یک کلینیک با چند خدمت", Price = 1_200_000, Days = 30, MaxServices = 20, StorageMb = 10240, SortOrder = 2, IsActive = true, CreatedAt = now },
                 new Plan { Name = "بزرگ (نمونه)", Description = "برای کلینیک‌های بزرگ و تصویربرداری", Price = 2_500_000, Days = 30, StorageMb = 51200, SortOrder = 3, IsActive = true, CreatedAt = now });
+
+            // The messages to patients. The super admin edits them on the website. Names start with what they are for.
+            NotificationTemplate Template(string name, string type, string subject, string body) => new()
+            {
+                TemplateName = name, NotificationType = type, Subject = subject, Body = body, Language = "fa", IsActive = true, CreatedAt = now
+            };
+            await Add(
+                Template("AppointmentReminder24h", "Email", "یادآوری نوبت {{AppointmentDate}}، {{ClinicName}}", "سلام {{PatientName}}\nنوبت شما در {{ClinicName}}: {{AppointmentDate}} ساعت {{AppointmentTime}}\nپزشک: {{DoctorName}}\nنشانی: {{ClinicAddress}}\nاگر نمی‌توانید بیایید، لطفاً خبر دهید: {{ClinicPhone}}"),
+                Template("AppointmentReminderSMS24h", "SMS", "یادآوری نوبت", "{{PatientName}}، نوبت شما در {{ClinicName}}: {{AppointmentDate}} ساعت {{AppointmentTime}}\nنشانی: {{ClinicAddress}}\nتلفن: {{ClinicPhone}}"),
+                Template("VisitReminder", "Email", "یادآوری ویزیت {{VisitDate}}، {{ClinicName}}", "سلام {{PatientName}}\nویزیت بعدی شما در {{ClinicName}}: {{VisitDate}} ساعت {{VisitTime}}\nپزشک: {{DoctorName}}\nنشانی: {{ClinicAddress}}\nاگر نمی‌توانید بیایید، لطفاً خبر دهید: {{ClinicPhone}}"),
+                Template("VisitReminderSMS", "SMS", "یادآوری ویزیت", "{{PatientName}}، ویزیت بعدی شما در {{ClinicName}}: {{VisitDate}} ساعت {{VisitTime}}\nتلفن: {{ClinicPhone}}"),
+                Template("PaymentReminder", "Email", "یادآوری پرداخت، {{ClinicName}}", "سلام {{PatientName}}\nمانده صورتحساب {{BillNumber}} شما در {{ClinicName}}: {{Amount}}\nسررسید: {{DueDate}}\nاگر پرداخت کرده‌اید، این پیام را نادیده بگیرید. تلفن: {{ClinicPhone}}"),
+                Template("PaymentReminderSMS", "SMS", "یادآوری پرداخت", "{{PatientName}}، مانده صورتحساب {{BillNumber}} شما در {{ClinicName}}: {{Amount}}\nتلفن: {{ClinicPhone}}"));
 
             await Add(new Currency { Title = "تومان", ValueInToman = 1, DecimalPlaces = 0, StartsAt = new DateTime(2000, 1, 1), CreatedAt = now });
         }

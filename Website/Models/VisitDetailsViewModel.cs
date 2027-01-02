@@ -24,6 +24,8 @@ namespace RoyaClinic.Website.Models
         [DataType(DataType.DateTime)]
         public DateTime VisitDateTime { get; set; }
 
+        public bool IsCompleted { get; set; }
+
         [Display(Name = "توضیحات")]
         public string Description { get; set; } = string.Empty;
 

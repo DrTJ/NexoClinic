@@ -1,42 +1,17 @@
-using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using RoyaClinic.DAL.Models;
 
 namespace RoyaClinic.Website.Models
 {
     public class RescheduleViewModel
     {
-        public long AppointmentId { get; set; }
-
-        [Display(Name = "Patient")]
-        public string PatientName { get; set; } = null!;
-
-        [Display(Name = "Employee")]
-        public string EmployeeName { get; set; } = null!;
-
-        [Display(Name = "Service")]
-        public string ServiceName { get; set; } = null!;
-
-        [Display(Name = "Current Date")]
-        [DataType(DataType.Date)]
-        public DateOnly CurrentDate { get; set; }
-
-        [Display(Name = "Current Time")]
-        [DataType(DataType.Time)]
-        public TimeOnly CurrentTime { get; set; }
-
-        [Required(ErrorMessage = "New date is required")]
-        [Display(Name = "New Date")]
-        [DataType(DataType.Date)]
-        public DateOnly NewDate { get; set; }
-
-        [Required(ErrorMessage = "New time is required")]
-        [Display(Name = "New Time")]
-        [DataType(DataType.Time)]
-        public TimeOnly NewTime { get; set; }
-
-        [Display(Name = "Room")]
-        public long? RoomId { get; set; }
-
-        // Hidden field for employee ID (needed for validation)
-        public long EmployeeId { get; set; }
+        public Appointment Appointment { get; init; } = null!;
+        public DateTime Date { get; init; }
+        public TimeOnly? Time { get; init; }
+        public long RoomId { get; init; }
+        /// <summary>In minutes.</summary>
+        public int Duration { get; init; }
+        public List<TimeOnly> FreeTimes { get; init; } = new();
+        public List<SelectListItem> Rooms { get; init; } = new();
     }
 }

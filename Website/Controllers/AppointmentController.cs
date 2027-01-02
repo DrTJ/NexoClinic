@@ -19,9 +19,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly AppointmentService _appointmentService;
         private readonly ExportService _exportService;
         private readonly ClinicBranchService _clinicBranchService;
+        private readonly NotificationService _notifications;
 
-        public AppointmentController(ClinicDataContext context, WorkflowService workflowService, AppointmentService appointmentService, ExportService exportService, ClinicBranchService clinicBranchService)
+        public AppointmentController(ClinicDataContext context, WorkflowService workflowService, AppointmentService appointmentService, ExportService exportService, ClinicBranchService clinicBranchService, NotificationService notifications)
         {
+            _notifications = notifications;
             _context = context;
             _workflowService = workflowService;
             _appointmentService = appointmentService;
@@ -279,6 +281,8 @@ namespace RoyaClinic.Website.Controllers
                     existing.StartTime = appointment.StartTime;
                     existing.EndTime = appointment.EndTime;
                     existing.ClinicBranchId = appointment.ClinicBranchId;
+                    // The patient needs a reminder of the new time.
+                    (existing.ReminderSent, existing.ReminderSentAt) = (false, null);
                 }
                 existing.UpdatedAt = DateTime.UtcNow;
                 existing.UpdatedBy = GetCurrentUserId();
@@ -412,35 +416,50 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/Calendar
-        public async Task<IActionResult> Calendar(DateTime? date, string view = "monthly")
+        public async Task<IActionResult> Calendar(DateTime? date, string view = "weekly", long? employeeId = null)
         {
-            var targetDate = date ?? DateTime.Today;
-            var startDate = view == "weekly" ? GetStartOfWeek(targetDate) : new DateTime(targetDate.Year, targetDate.Month, 1);
-            var endDate = view == "weekly" ? startDate.AddDays(6) : startDate.AddMonths(1).AddDays(-1);
-
-            var appointments = await _context.Appointments
-                .Include(a => a.Patient)
-                .Include(a => a.Employee)
-                .Include(a => a.Service)
-                .Include(a => a.Room)
-                .Where(a => a.StartTime >= startDate &&
-                           a.StartTime <= endDate &&
-                           a.AppointmentStatusId != AppointmentStatus.Cancelled_4)
+            var day = (date ?? DateTime.Today).Date;
+            var page = new CalendarViewModel { Date = day, Monthly = view == "monthly", EmployeeId = employeeId };
+            var persian = new System.Globalization.PersianCalendar();
+            if (page.Monthly)
+            {
+                page.From = day.AddDays(1 - persian.GetDayOfMonth(day));
+                page.To = persian.AddMonths(page.From, 1);
+            }
+            else
+            {
+                page.From = day.AddDays(-(((int)day.DayOfWeek + 1) % 7)); // weeks start on Saturday
+                page.To = page.From.AddDays(7);
+            }
+            page.Employees = await _context.Employees.Where(e => e.IsActive && !e.IsDeleted).OrderBy(e => e.LastName)
+                .Select(e => new SelectListItem($"{e.FirstName} {e.LastName}", e.EmployeeId.ToString(), e.EmployeeId == employeeId)).ToListAsync();
+            page.Days = (await _clinicBranchService.ApplyClinicBranchFilter(_context.Appointments)
+                .Where(a => a.StartTime >= page.From && a.StartTime < page.To && a.AppointmentStatusId != AppointmentStatus.Cancelled_4
+                    && (employeeId == null || a.EmployeeId == employeeId))
                 .OrderBy(a => a.StartTime)
-                .ToListAsync();
-
-            ViewData["CurrentDate"] = targetDate;
-            ViewData["ViewType"] = view;
-            ViewData["StartDate"] = startDate;
-            ViewData["EndDate"] = endDate;
-
-            return View(appointments);
+                .Select(a => new CalendarItem(a.AppointmentId, a.StartTime, a.EndTime, a.AppointmentStatusId, a.Patient.FirstName + " " + a.Patient.LastName,
+                    a.Service.Name, a.Employee.FirstName + " " + a.Employee.LastName, a.Room.RoomTitle))
+                .ToListAsync()).ToLookup(a => a.Start.Date);
+            return View("Calendar", page);
         }
 
         // GET: Appointment/Weekly
-        public async Task<IActionResult> Weekly(DateTime? date)
+        public Task<IActionResult> Weekly(DateTime? date) => Calendar(date);
+
+        // POST: Appointment/Remind/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remind(long id)
         {
-            return await Calendar(date, "weekly");
+            var appointment = await _context.Appointments.AsNoTracking().FirstOrDefaultAsync(a => a.AppointmentId == id);
+            if (appointment == null)
+            {
+                return NotFound();
+            }
+            var result = appointment.StartTime < DateTime.Now || appointment.AppointmentStatusId is AppointmentStatus.Cancelled_4 or AppointmentStatus.NoShow_5 or AppointmentStatus.Completed_2
+                ? NotificationResult.Failure("این نوبت دیگر در پیش نیست") : await _notifications.RemindOfAppointment(id);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // GET: Appointment/CreateRecurring
@@ -529,110 +548,52 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/Reschedule/5
-        public async Task<IActionResult> Reschedule(long id)
+        public async Task<IActionResult> Reschedule(long id, DateTime? date, long? roomId)
         {
-            var appointment = await _context.Appointments
-                .Include(a => a.Patient)
-                .Include(a => a.Employee)
-                .Include(a => a.Service)
-                .Include(a => a.Room)
-                .FirstOrDefaultAsync(a => a.AppointmentId == id);
-
-            if (appointment == null)
-            {
-                return NotFound();
-            }
-
-            var viewModel = new RescheduleViewModel
-            {
-                AppointmentId = appointment.AppointmentId,
-                PatientName = $"{appointment.Patient.FirstName} {appointment.Patient.LastName}",
-                EmployeeName = $"{appointment.Employee.FirstName} {appointment.Employee.LastName}",
-                ServiceName = appointment.Service.Name,
-                CurrentDate = appointment.StartTime.ToDateOnly(),
-                CurrentTime = appointment.StartTime.ToTimeOnly(),
-                NewDate = appointment.StartTime.ToDateOnly(),
-                NewTime = appointment.StartTime.ToTimeOnly(),
-                RoomId = appointment.RoomId
-            };
-
-            ViewData["AvailableTimeSlots"] = await _appointmentService.GetAvailableTimeSlots(appointment.EmployeeId, appointment.StartTime);
-            ViewData["AvailableRooms"] = await _appointmentService.GetAvailableRooms(appointment.StartTime);
-
-            return View(viewModel);
+            var appointment = await FindWithNames(id);
+            return appointment == null ? NotFound() : await RescheduleForm(appointment, (date ?? appointment.StartTime).Date, roomId ?? appointment.RoomId, null);
         }
 
         // POST: Appointment/Reschedule/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reschedule(long id, RescheduleViewModel model)
+        [ActionName(nameof(Reschedule))]
+        public async Task<IActionResult> SaveReschedule(long id, DateTime date, TimeOnly? time, long roomId)
         {
-            if (id != model.AppointmentId)
+            var appointment = await FindWithNames(id);
+            if (appointment == null)
             {
                 return NotFound();
             }
-
-            if (!ModelState.IsValid)
+            if (time == null || !ModelState.IsValid)
             {
-                var appointment = await _context.Appointments
-                    .Include(a => a.Patient)
-                    .Include(a => a.Employee)
-                    .Include(a => a.Service)
-                    .FirstOrDefaultAsync(a => a.AppointmentId == id);
-
-                if (appointment != null)
-                {
-                    model.PatientName = $"{appointment.Patient.FirstName} {appointment.Patient.LastName}";
-                    model.EmployeeName = $"{appointment.Employee.FirstName} {appointment.Employee.LastName}";
-                    model.ServiceName = appointment.Service.Name;
-                    model.CurrentDate = appointment.StartTime.ToDateOnly();
-                    model.CurrentTime = appointment.StartTime.ToTimeOnly();
-                }
-
-                var dateTime = model.NewDate.ToDateTime(model.NewTime);
-
-                ViewData["AvailableTimeSlots"] = await _appointmentService.GetAvailableTimeSlots(model.EmployeeId, dateTime);
-                ViewData["AvailableRooms"] = await _appointmentService.GetAvailableRooms(dateTime);
-                return View(model);
+                ModelState.Clear();
+                ModelState.AddModelError("", "تاریخ و ساعت جدید را انتخاب کنید.");
+                return await RescheduleForm(appointment, date == default ? DateTime.Today : date.Date, roomId, null);
             }
-
-            try
+            var problems = await _appointmentService.Reschedule(appointment, date.Date.Add(time.Value.ToTimeSpan()), roomId, GetCurrentUserId());
+            if (problems.Count > 0)
             {
-                var success = await _appointmentService.RescheduleAppointment(id, model.NewDate, model.NewTime, GetCurrentUserId(), model.RoomId);
-
-                if (success)
-                {
-                    TempData["SuccessMessage"] = "Appointment rescheduled successfully.";
-                    return RedirectToAction("Details", new { id });
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Cannot reschedule appointment due to scheduling conflicts.");
-                    var appointment = await _context.Appointments
-                        .Include(a => a.Patient)
-                        .Include(a => a.Employee)
-                        .Include(a => a.Service)
-                        .FirstOrDefaultAsync(a => a.AppointmentId == id);
-
-                    if (appointment != null)
-                    {
-                        model.PatientName = $"{appointment.Patient.FirstName} {appointment.Patient.LastName}";
-                        model.EmployeeName = $"{appointment.Employee.FirstName} {appointment.Employee.LastName}";
-                        model.ServiceName = appointment.Service.Name;
-                        model.CurrentDate = appointment.StartTime.ToDateOnly();
-                        model.CurrentTime = appointment.StartTime.ToTimeOnly();
-                    }
-
-                    ViewData["AvailableTimeSlots"] = await _appointmentService.GetAvailableTimeSlots(model.EmployeeId, model.NewDate.ToDateTime(model.NewTime));
-                    ViewData["AvailableRooms"] = await _appointmentService.GetAvailableRooms(model.NewDate.ToDateTime(model.NewTime));
-                    return View(model);
-                }
+                problems.ForEach(p => ModelState.AddModelError("", p));
+                return await RescheduleForm(appointment, date.Date, roomId, time);
             }
-            catch (Exception ex)
+            TempData["SuccessMessage"] = "زمان نوبت تغییر کرد.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        private Task<Appointment?> FindWithNames(long id) => _context.Appointments.Include(a => a.Patient).Include(a => a.Employee).Include(a => a.Service).Include(a => a.Room)
+            .FirstOrDefaultAsync(a => a.AppointmentId == id);
+
+        private async Task<IActionResult> RescheduleForm(Appointment appointment, DateTime day, long roomId, TimeOnly? time)
+        {
+            var duration = appointment.Service.Duration > 0 ? appointment.Service.Duration : 60;
+            return View("Reschedule", new RescheduleViewModel
             {
-                ModelState.AddModelError("", "Error rescheduling appointment: " + ex.Message);
-                return View(model);
-            }
+                Appointment = appointment, Date = day, Time = time, RoomId = roomId, Duration = duration,
+                FreeTimes = await _appointmentService.FreeTimes(day, appointment.EmployeeId, roomId, duration, appointment.AppointmentId),
+                Rooms = await _context.Rooms.Where(r => r.IsActive || r.RoomId == appointment.RoomId).OrderBy(r => r.RoomTitle)
+                    .Select(r => new SelectListItem(r.RoomTitle, r.RoomId.ToString(), r.RoomId == roomId)).ToListAsync()
+            });
         }
 
         // POST: Appointment/MarkNoShow/5
@@ -711,12 +672,6 @@ namespace RoyaClinic.Website.Controllers
                 ViewData["Employees"] = _context.Employees.Where(e => e.IsActive).ToList();
                 return View(model);
             }
-        }
-
-        private DateTime GetStartOfWeek(DateTime date)
-        {
-            var diff = (7 + (date.DayOfWeek - DayOfWeek.Monday)) % 7;
-            return date.AddDays(-1 * diff).Date;
         }
 
         private long GetCurrentUserId() =>

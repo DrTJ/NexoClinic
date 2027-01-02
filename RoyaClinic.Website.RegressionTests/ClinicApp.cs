@@ -21,6 +21,9 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     public const string Password = "Test-Pass1!";
     private bool _dropped;
 
+    /// <summary>More settings. Fill them before the first use of the app.</summary>
+    public Dictionary<string, string> Settings { get; } = new();
+
     /// <summary>Answers for the payment and SMS companies. No test calls the real ones.</summary>
     public FakeCompanies Companies { get; } = new();
     private readonly string _databaseName = Guid.NewGuid().ToString();
@@ -63,6 +66,8 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Key", "regression-test-key-that-is-never-used-elsewhere");
         builder.UseSetting("FileStorage:LocalPath", _files);
         builder.UseSetting("Database:SettingsPath", Path.Combine(_files, "database"));
+        foreach (var (key, value) in Settings)
+            builder.UseSetting(key, value);
         if (Postgres != null)
         {
             builder.UseSetting("Database:Provider", "PostgreSql");

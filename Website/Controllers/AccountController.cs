@@ -208,12 +208,15 @@ namespace RoyaClinic.Website.Controllers
                         <p>با تشکر،<br/>تیم کلینیک رویا</p>
                     </div>";
 
-                await _emailService.SendEmailAsync(
-                    user.Email ?? "",
-                    "بازنشانی رمز عبور - کلینیک رویا",
-                    emailBody);
-
-                _logger.LogInformation("Password reset email sent to {Email}", user.Email);
+                try
+                {
+                    await _emailService.SendEmailAsync(user.Email ?? "", "بازنشانی رمز عبور - کلینیک رویا", emailBody);
+                }
+                catch (EmailException ex)
+                {
+                    // The page must not say whether the account exists, so the administrator finds this in the log.
+                    _logger.LogError("A password reset email was not sent: {Reason}", ex.Message);
+                }
                 return RedirectToAction(nameof(ForgotPasswordConfirmation));
             }
 

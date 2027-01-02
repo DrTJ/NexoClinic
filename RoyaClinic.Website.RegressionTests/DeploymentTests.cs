@@ -25,7 +25,8 @@ public sealed class DeploymentTests : IDisposable
         await _app.Db(async db => { await StartingLists.AddTo(db); return 0; });
         await _app.Db(async db =>
         {
-            Assert.Equal("Scheduled", (await db.AppointmentStatuses.SingleAsync(s => s.AppointmentStatusId == 1)).AppointmentStatusTitle_En);
+            foreach (var (id, title) in new[] { (Website.Controllers.AppointmentStatus.Scheduled_3, "Scheduled"), (Website.Controllers.AppointmentStatus.Confirmed_6, "Confirmed"), (Website.Controllers.AppointmentStatus.Completed_2, "Completed"), (Website.Controllers.AppointmentStatus.NoShow_5, "NoShow") })
+                Assert.Equal(title, (await db.AppointmentStatuses.SingleAsync(s => s.AppointmentStatusId == id)).AppointmentStatusTitle_En);
             Assert.Equal("Cancelled", (await db.AppointmentStatuses.SingleAsync(s => s.AppointmentStatusId == 4)).AppointmentStatusTitle_En);
             Assert.Equal("Pending", (await db.BillStatuses.SingleAsync(s => s.BillStatusId == 1)).StatusName);
             Assert.Equal("Paid", (await db.BillStatuses.SingleAsync(s => s.BillStatusId == 4)).StatusName);

@@ -1,0 +1,51 @@
+@using RoyaClinic.Website.Services
+@model RoyaClinic.DAL.Models.NotificationTemplate
+@{
+    ViewData["Title"] = Model.NotificationType == NotificationService.Sms ? "ویرایش متن پیامک" : "ویرایش متن ایمیل";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var names = new Dictionary<string, string>
+    {
+        ["PatientName"] = "نام بیمار", ["ClinicName"] = "نام کلینیک", ["ClinicPhone"] = "تلفن کلینیک", ["ClinicAddress"] = "نشانی", ["DoctorName"] = "نام پزشک",
+        ["AppointmentDate"] = "تاریخ نوبت", ["AppointmentTime"] = "ساعت نوبت", ["VisitDate"] = "تاریخ ویزیت", ["VisitTime"] = "ساعت ویزیت",
+        ["ServiceName"] = "نام خدمت", ["BillNumber"] = "شماره صورتحساب", ["Amount"] = "مانده", ["DueDate"] = "سررسید"
+    };
+    string[] of = Model.TemplateName.StartsWith("Appointment") ? new[] { "PatientName", "ClinicName", "ClinicPhone", "ClinicAddress", "DoctorName", "AppointmentDate", "AppointmentTime", "ServiceName" }
+        : Model.TemplateName.StartsWith("Visit") ? new[] { "PatientName", "ClinicName", "ClinicPhone", "ClinicAddress", "DoctorName", "VisitDate", "VisitTime" }
+        : new[] { "PatientName", "ClinicName", "ClinicPhone", "BillNumber", "Amount", "DueDate", "ServiceName" };
+}
+<div class="content-header"><div class="container-fluid"><h1 class="m-0">@ViewData["Title"]</h1></div></div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <form method="post">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label asp-for="Subject">عنوان</label>
+                        <input asp-for="Subject" class="form-control" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Body">متن</label>
+                        <textarea asp-for="Body" class="form-control" rows="8"></textarea>
+                        <span asp-validation-for="Body" class="text-danger"></span>
+                        <small class="form-text text-muted">این‌ها جای خود را به مقدار واقعی می‌دهند. اگر مقدار خالی باشد، آن سطر فرستاده نمی‌شود.</small>
+                        <ul class="list-inline mb-0">
+                            @foreach (var name in of)
+                            {
+                                <li class="list-inline-item"><code dir="ltr">@("{{" + name + "}}")</code> @names[name]</li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">فرستاده شود</label>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                    <a asp-action="Templates" class="btn btn-secondary">لغو</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

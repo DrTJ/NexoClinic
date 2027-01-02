@@ -337,7 +337,7 @@ namespace RoyaClinic.Website.Services
                 StartTime = startTime,
                 EndTime = endTime,
                 CreatedAt = DateTime.Now,
-                AppointmentStatusId = 1, // Scheduled status
+                AppointmentStatusId = Controllers.AppointmentStatus.Scheduled_3,
                 PatientNotes = string.IsNullOrWhiteSpace(record.Notes) ? null : record.Notes.Trim()
             };
 

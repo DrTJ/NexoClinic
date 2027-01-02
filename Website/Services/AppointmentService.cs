@@ -19,78 +19,32 @@ namespace RoyaClinic.Website.Services
             _auditService = auditService;
         }
 
-        /// <summary>
-        /// Checks if a room is available for the specified date and time
-        /// </summary>
-        /// <param name="roomId">The room ID to check</param>
-        /// <param name="date">The appointment date</param>
-        /// <param name="time">The appointment time</param>
-        /// <param name="durationMinutes">The appointment duration in minutes</param>
-        /// <param name="excludeAppointmentId">Appointment ID to exclude from conflict check (for updates)</param>
-        /// <returns>True if room is available, false otherwise</returns>
-        public async Task<bool> IsRoomAvailable(long roomId, DateTime appointmentDateTime, int durationMinutes = 60, long? excludeAppointmentId = null)
+        /// <summary>Appointments that take up their time, and overlap this period.</summary>
+        private IQueryable<Appointment> Overlapping(DateTime start, DateTime end, long? exclude) => _context.Appointments.Where(a =>
+            a.AppointmentStatusId != Controllers.AppointmentStatus.Cancelled_4 && a.AppointmentStatusId != Controllers.AppointmentStatus.NoShow_5
+            && a.StartTime < end && start < a.EndTime && (exclude == null || a.AppointmentId != exclude));
+
+        public async Task<bool> IsRoomAvailable(long roomId, DateTime start, int durationMinutes = 60, long? excludeAppointmentId = null) =>
+            !await Overlapping(start, start.AddMinutes(durationMinutes), excludeAppointmentId).AnyAsync(a => a.RoomId == roomId);
+
+        public async Task<bool> IsEmployeeAvailable(long employeeId, DateTime start, int durationMinutes = 60, long? excludeAppointmentId = null) =>
+            !await Overlapping(start, start.AddMinutes(durationMinutes), excludeAppointmentId).AnyAsync(a => a.EmployeeId == employeeId);
+
+        /// <summary>Times on a day when both the practitioner and the room are free, every half hour from 8 to 21.</summary>
+        public async Task<List<TimeOnly>> FreeTimes(DateTime day, long employeeId, long roomId, int durationMinutes, long? excludeAppointmentId = null)
         {
-            var endTime = appointmentDateTime.AddMinutes(durationMinutes);
-
-            var query = _context.Appointments
-                .Include(a => a.Service)
-                .Where(a => a.RoomId == roomId
-                    && a.AppointmentStatusId != Controllers.AppointmentStatus.Cancelled_4
-                    && a.AppointmentStatusId != Controllers.AppointmentStatus.NoShow_5);
-
-            if (excludeAppointmentId.HasValue)
+            var (open, close) = (day.Date.AddHours(8), day.Date.AddHours(21));
+            var busy = await Overlapping(open, close, excludeAppointmentId).Where(a => a.EmployeeId == employeeId || a.RoomId == roomId)
+                .Select(a => new { a.StartTime, a.EndTime }).ToListAsync();
+            var free = new List<TimeOnly>();
+            for (var start = open; start.AddMinutes(durationMinutes) <= close; start = start.AddMinutes(30))
             {
-                query = query.Where(a => a.AppointmentId != excludeAppointmentId.Value);
-            }
-
-            var appointments = await query.ToListAsync();
-            var conflictingAppointments = appointments
-                .Where(a =>
+                if (start > DateTime.Now && !busy.Any(b => b.StartTime < start.AddMinutes(durationMinutes) && start < b.EndTime))
                 {
-                    var existingEndTime = a.EndTime;// ?? a.StartTime.AddMinutes(a.Service?.Duration ?? 60);
-                    // Check if appointments overlap
-                    return (a.StartTime < endTime && appointmentDateTime < existingEndTime);
-                })
-                .ToList();
-
-            return !conflictingAppointments.Any();
-        }
-
-        /// <summary>
-        /// Checks if an employee has any scheduling conflicts
-        /// </summary>
-        /// <param name="employeeId">The employee ID to check</param>
-        /// <param name="date">The appointment date</param>
-        /// <param name="time">The appointment time</param>
-        /// <param name="durationMinutes">The appointment duration in minutes</param>
-        /// <param name="excludeAppointmentId">Appointment ID to exclude from conflict check (for updates)</param>
-        /// <returns>True if employee is available, false otherwise</returns>
-        public async Task<bool> IsEmployeeAvailable(long employeeId, DateTime appointmentDateTime, int durationMinutes = 60, long? excludeAppointmentId = null)
-        {
-            var endTime = appointmentDateTime.AddMinutes(durationMinutes);
-
-            var query = _context.Appointments
-                .Include(a => a.Service)
-                .Where(a => a.EmployeeId == employeeId
-                    && a.AppointmentStatusId != Controllers.AppointmentStatus.Cancelled_4
-                    && a.AppointmentStatusId != Controllers.AppointmentStatus.NoShow_5);
-
-            if (excludeAppointmentId.HasValue)
-            {
-                query = query.Where(a => a.AppointmentId != excludeAppointmentId.Value);
+                    free.Add(TimeOnly.FromDateTime(start));
+                }
             }
-
-            var appointments = await query.ToListAsync();
-            var conflictingAppointments = appointments
-                .Where(a =>
-                {
-                    var existingEndTime = a.EndTime;// ?? a.StartTime.AddMinutes(a.Service?.Duration ?? 60);
-                    // Check if appointments overlap
-                    return (a.StartTime < endTime && appointmentDateTime < existingEndTime);
-                })
-                .ToList();
-
-            return !conflictingAppointments.Any();
+            return free;
         }
 
         /// <summary>
@@ -125,13 +79,13 @@ namespace RoyaClinic.Website.Services
 
             // Get appointment duration from service
             var service = await _context.Services.FindAsync(appointment.ServiceId);
-            var durationMinutes = service?.Duration ?? 60;
+            var durationMinutes = service?.Duration > 0 ? service.Duration : DefaultDurationMinutes;
 
             // Check employee availability
             if (!await IsEmployeeAvailable(appointment.EmployeeId, appointment.StartTime, durationMinutes, appointment.AppointmentId))
             {
                 var employee = await _context.Employees.FindAsync(appointment.EmployeeId);
-                conflicts.Add($"Employee {employee?.FirstName} {employee?.LastName} has a scheduling conflict at this time.");
+                conflicts.Add($"{employee?.FirstName} {employee?.LastName} در این ساعت نوبت دیگری دارد.");
             }
 
             // Check room availability if room is specified
@@ -140,7 +94,7 @@ namespace RoyaClinic.Website.Services
                 if (!await IsRoomAvailable(appointment.RoomId, appointment.StartTime, durationMinutes, appointment.AppointmentId))
                 {
                     var room = await _context.Rooms.FindAsync(appointment.RoomId);
-                    conflicts.Add($"Room {room?.RoomTitle} is not available at this time.");
+                    conflicts.Add($"{room?.RoomTitle} در این ساعت پر است.");
                 }
             }
 
@@ -407,54 +361,50 @@ namespace RoyaClinic.Website.Services
                 $"Status: {oldStatus}", $"Status: NoShow, ReasonId: {noShowReasonId}", "Appointments");
         }
 
-        /// <summary>
-        /// Reschedules an appointment to a new date/time
-        /// </summary>
-        /// <param name="appointmentId">The appointment ID to reschedule</param>
-        /// <param name="newDate">The new appointment date</param>
-        /// <param name="newTime">The new appointment time</param>
-        /// <param name="updatedBy">User performing the reschedule</param>
-        /// <returns>True if rescheduled successfully, false if conflicts exist</returns>
-        public async Task<bool> RescheduleAppointment(long appointmentId, DateOnly newDate, TimeOnly newTime, long updatedBy, long? newRoomId = null)
+        /// <summary>Moves an appointment. Returns why it cannot be moved, or nothing if it was.</summary>
+        public async Task<List<string>> Reschedule(Appointment appointment, DateTime start, long roomId, long updatedBy)
         {
-            var appointment = await _context.Appointments.FindAsync(appointmentId);
-            if (appointment == null)
+            var problems = new List<string>();
+            if (appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2)
             {
-                throw new ArgumentException("Appointment not found.");
+                problems.Add("این نوبت انجام شده است و زمان آن تغییر نمی‌کند.");
             }
-
-            // Check for conflicts
-            var tempAppointment = new Appointment
+            if (start < DateTime.Now)
             {
-                EmployeeId = appointment.EmployeeId,
-                ServiceId = appointment.ServiceId,
-                RoomId = newRoomId ?? appointment.RoomId,
-                StartTime = newDate.ToDateTime(newTime),
-                AppointmentId = appointmentId // Exclude self from conflict check
+                problems.Add("زمان جدید گذشته است.");
+            }
+            if (!await _context.Rooms.AnyAsync(r => r.RoomId == roomId && (r.IsActive || r.RoomId == appointment.RoomId)))
+            {
+                problems.Add("اتاق را انتخاب کنید.");
+            }
+            if (problems.Count > 0)
+            {
+                return problems;
+            }
+            var moved = new Appointment
+            {
+                AppointmentId = appointment.AppointmentId, EmployeeId = appointment.EmployeeId, ServiceId = appointment.ServiceId, RoomId = roomId, StartTime = start
             };
-
-            var conflicts = await DetectConflicts(tempAppointment);
-            if (conflicts.Any())
+            problems = await DetectConflicts(moved);
+            if (problems.Count > 0)
             {
-                return false; // Cannot reschedule due to conflicts
+                return problems;
             }
 
-            // Update appointment
-            var oldDate = appointment.StartTime;
-            var oldTime = appointment.StartTime;
-            appointment.StartTime = newDate.ToDateTime(newTime);
-            appointment.RoomId = tempAppointment.RoomId;
+            var before = $"{appointment.StartTime:yyyy-MM-dd HH:mm}, room {appointment.RoomId}";
+            (appointment.StartTime, appointment.RoomId) = (start, roomId);
             await ApplyBookingDetails(appointment);
-            appointment.UpdatedAt = DateTime.UtcNow;
-            appointment.UpdatedBy = updatedBy;
-
+            // A cancelled or missed appointment with a new time is planned again.
+            if (appointment.AppointmentStatusId is Controllers.AppointmentStatus.Cancelled_4 or Controllers.AppointmentStatus.NoShow_5)
+            {
+                (appointment.AppointmentStatusId, appointment.NoShowReasonId) = (Controllers.AppointmentStatus.Scheduled_3, null);
+            }
+            // The patient needs a reminder of the new time.
+            (appointment.ReminderSent, appointment.ReminderSentAt) = (false, null);
+            (appointment.UpdatedAt, appointment.UpdatedBy) = (DateTime.UtcNow, updatedBy);
             await _context.SaveChangesAsync();
-
-            // Audit log: Appointment rescheduled
-            await _auditService.LogEntityChange("Appointment", appointment.AppointmentId.ToString(), "Update",
-                $"Date: {oldDate}, Time: {oldTime}", $"Date: {newDate}, Time: {newTime}", "Appointments");
-
-            return true;
+            await _auditService.LogEntityChange("Appointment", appointment.AppointmentId.ToString(), "Update", before, $"{start:yyyy-MM-dd HH:mm}, room {roomId}", "Appointments");
+            return problems;
         }
 
         /// <summary>

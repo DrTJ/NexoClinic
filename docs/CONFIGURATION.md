@@ -27,8 +27,7 @@ Set the two environment variables in the hosting control panel, and make sure
 | Setting | Default | Notes |
 | --- | --- | --- |
 | `FileStorage:LocalPath` | `App_Data/documents` | Patient files. Must be outside `wwwroot`, and must be backed up |
-| `Email:SmtpHost`, `SmtpPort`, `SmtpUser`, `SmtpPassword`, `FromEmail` | none | Without these, password reset emails are only logged |
-
+| `Email:SmtpHost`, `SmtpPort`, `SmtpUser`, `SmtpPassword`, `FromEmail` | none | Needed for emails to patients and password resets. Ports 465 and 587 both work |
 | `ReverseProxy:Enabled` | `false` | Set to `true` behind nginx, when nothing else can reach the app. See [DEPLOYMENT.md](DEPLOYMENT.md) |
 | `Database:Provider` | `SqlServer` | Type of the database above: `SqlServer` or `PostgreSql` |
 | `Database:SettingsPath` | `App_Data/database` | Where the super admin's database choice and its keys are kept |
@@ -89,3 +88,13 @@ that script shows how to make an existing user the super admin.
   must work without any subscription with `[AllowWithoutSubscription]`.
 - Clinics that exist before the upgrade get a subscription without an end, so nobody is blocked by it.
 - Existing SQL Server databases need script 23.
+
+## Messages and reminders
+
+- Each clinic chooses under "اعلان‌ها" how many hours before an appointment its patients are reminded, and whether overdue bills
+  are too. Appointment reminders start at 24 hours, and payment reminders are off at first.
+- A reminder is one message: an SMS if a company is in use and the patient has a mobile number, otherwise an email. Messages go
+  out between 8 and 21, every 15 minutes, in the time zone of the server (`TZ`).
+- A message is only marked as sent if the company or mail server accepted it. Failed ones show the reason and can be sent again.
+- The super admin edits the texts. A line whose value is empty, such as a missing phone number, is left out.
+- Existing SQL Server databases need script 24.
