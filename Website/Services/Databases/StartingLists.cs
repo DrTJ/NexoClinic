@@ -1,0 +1,107 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using RoyaClinic.DAL.Models;
+
+namespace RoyaClinic.Website.Services.Databases
+{
+    /// <summary>
+    /// The lists of a new installation, as the SQL Server scripts fill them. The order matters:
+    /// the code relies on some of the numbers, such as 1 for a pending bill and 4 for a cancelled
+    /// appointment. Insurances are left to the super admin.
+    /// </summary>
+    public static class StartingLists
+    {
+        public static async Task AddTo(ClinicDataContext db)
+        {
+            var now = DateTime.UtcNow;
+
+            // One at a time, so that the numbers follow the order below. Some of these tables are
+            // numbered by the database and some by the app.
+            async Task Add<T>(params T[] rows) where T : class
+            {
+                var key = db.Model.FindEntityType(typeof(T))!.FindPrimaryKey()!.Properties[0];
+                for (var i = 0; i < rows.Length; i++)
+                {
+                    if (key.ValueGenerated == ValueGenerated.Never)
+                    {
+                        key.PropertyInfo!.SetValue(rows[i], i + 1);
+                    }
+                    db.Add(rows[i]);
+                    await db.SaveChangesAsync();
+                }
+            }
+
+            await Add(new[]
+            {
+                ("زمان‌بندی شده", "Scheduled"), ("تکمیل شده", "Completed"), ("تأیید شده", "Confirmed"), ("لغو شده", "Cancelled"), ("عدم حضور", "NoShow")
+            }.Select(x => new AppointmentStatus { AppointmentStatusTitle = x.Item1, AppointmentStatusTitle_En = x.Item2 }).ToArray());
+
+            await Add(new[] { "Pending", "Sent", "Partial", "Paid", "Cancelled", "Refunded", "Overdue" }.Select(name => new BillStatus { StatusName = name, IsActive = true, CreatedAt = now }).ToArray());
+
+            await Add(new[] { "Cash", "Card", "BankTransfer", "Insurance", "Check", "Online" }.Select(name => new PaymentMethod { MethodName = name, IsActive = true, RequiresBankAccount = name == "BankTransfer", CreatedAt = now }).ToArray());
+
+            await Add(new[]
+            {
+                ("Initial", 60, true), ("Follow-up", 45, true), ("Emergency", 30, false), ("Consultation", 30, false),
+                ("Check-up", 30, true), ("Treatment", 60, true), ("Assessment", 45, true), ("Re-evaluation", 30, true)
+            }.Select(x => new VisitType { TypeName = x.Item1, IsActive = true, DefaultDuration = x.Item2, RequiresAppointment = x.Item3, CreatedAt = now }).ToArray());
+
+            await Add(new[]
+            {
+                "Forgot Appointment", "Transportation Issues", "Family Emergency", "Work Conflict", "Weather Conditions", "Illness", "Double Booking", "Other"
+            }.Select(name => new NoShowReason { ReasonName = name, IsActive = true, CreatedAt = now }).ToArray());
+
+            await Add(new[] { "Prescription", "Lab Results", "Imaging", "Medical Report", "Other" }.Select(name => new DocumentType { TypeName = name, IsActive = true, MaxFileSizeMB = 10, CreatedAt = now }).ToArray());
+
+            await Add(new Gender { GenderName = "زن" }, new Gender { GenderName = "مرد" });
+            await Add(new RoomType { RoomTypeTitle = "اتاق معاینه" }, new RoomType { RoomTypeTitle = "اتاق درمان" });
+
+            // The patient page expects basic insurances under 1 and complementary ones under 2.
+            await Add(
+                new InsuranceType { InsuranceTypeTitle = "بیمه پایه", CreatedAt = now, CreatedBy = 1 },
+                new InsuranceType { InsuranceTypeTitle = "بیمه تکمیلی", CreatedAt = now, CreatedBy = 1 });
+
+            // Every province with its capital. The super admin adds other cities.
+            await Add(new[]
+            {
+                ("آذربایجان شرقی", "AZE", "تبریز"),
+                ("آذربایجان غربی", "AZW", "ارومیه"),
+                ("اردبیل", "ARD", "اردبیل"),
+                ("اصفهان", "ISF", "اصفهان"),
+                ("البرز", "ALB", "کرج"),
+                ("ایلام", "ILM", "ایلام"),
+                ("بوشهر", "BUS", "بوشهر"),
+                ("تهران", "TEH", "تهران"),
+                ("چهارمحال و بختیاری", "CHB", "شهرکرد"),
+                ("خراسان جنوبی", "KHS", "بیرجند"),
+                ("خراسان رضوی", "KHR", "مشهد"),
+                ("خراسان شمالی", "KHN", "بجنورد"),
+                ("خوزستان", "KHU", "اهواز"),
+                ("زنجان", "ZAN", "زنجان"),
+                ("سمنان", "SEM", "سمنان"),
+                ("سیستان و بلوچستان", "SIB", "زاهدان"),
+                ("فارس", "FAR", "شیراز"),
+                ("قزوین", "QAZ", "قزوین"),
+                ("قم", "QOM", "قم"),
+                ("کردستان", "KUR", "سنندج"),
+                ("کرمان", "KER", "کرمان"),
+                ("کرمانشاه", "KSH", "کرمانشاه"),
+                ("کهگیلویه و بویراحمد", "KOH", "یاسوج"),
+                ("گلستان", "GOL", "گرگان"),
+                ("گیلان", "GIL", "رشت"),
+                ("لرستان", "LOR", "خرم‌آباد"),
+                ("مازندران", "MAZ", "ساری"),
+                ("مرکزی", "MAR", "اراک"),
+                ("هرمزگان", "HOR", "بندرعباس"),
+                ("همدان", "HAM", "همدان"),
+                ("یزد", "YAZ", "یزد")
+            }.Select(x => new State
+            {
+                StateName = x.Item1, StateCode = x.Item2, Country = "Iran", CreatedAt = now, CreatedBy = 1,
+                Cities = { new City { CityName = x.Item3, CreatedAt = now, CreatedBy = 1 } }
+            }).ToArray());
+
+            await Add(new Currency { Title = "تومان", ValueInToman = 1, DecimalPlaces = 0, StartsAt = new DateTime(2000, 1, 1), CreatedAt = now });
+        }
+    }
+}

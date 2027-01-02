@@ -1,0 +1,5 @@
+# Real deployment settings (only the *.example templates belong in git)
+config/*.env
+!config/*.example
+
+*.log
