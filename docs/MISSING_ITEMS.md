@@ -1,6 +1,6 @@
 # Project status and missing items
 
-Last updated 2 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
+Last updated 2 January 2027. Pull requests 1 to 9 are merged into main. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 The larger product goals, such as many clinics, subscriptions and file sharing, are in
@@ -10,17 +10,17 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 
 | Work | Status | Pull request |
 | --- | --- | --- |
-| Access control and core repairs | Ready for review | 1 |
-| Billing and payment pages | Ready for review | 2 |
-| Adjustable currency, set by the super admin | Ready for review | 3 |
-| Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
-| Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
-| Separate clinics, with patients shared by national code | Ready for review, upgrade script not yet run on SQL Server | 6 |
-| Payment and SMS companies, chosen or switched off by the super admin | Ready for review, not yet tried with real accounts | 7 |
-| Server scripts from TuTurno: deploy, backup and checks | Ready for review, not yet run on a real server | 8 |
+| Access control and core repairs | In main | 1 |
+| Billing and payment pages | In main | 2 |
+| Adjustable currency, set by the super admin | In main | 3 |
+| Choose SQL Server or PostgreSQL from the settings, by the super admin | In main, not yet tested on SQL Server | 4 |
+| Different prices per clinic and per patient, set by the super admin | In main | 5 |
+| Separate clinics, with patients shared by national code | In main, upgrade script not yet run on SQL Server | 6 |
+| Payment and SMS companies, chosen or switched off by the super admin | In main, not yet tried with real accounts | 7 |
+| Server scripts from TuTurno: deploy, backup and checks | In main, not yet run on a real server | 8 |
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
-| Clinic sign-up, subscriptions, payment and trials | Ready for review, not yet tried with a real payment or on SQL Server | 9 |
-| Automatic upgrades of the PostgreSQL database | Ready for review | 9 |
+| Clinic sign-up, subscriptions, payment and trials | In main, not yet tried with a real payment or on SQL Server | 9 |
+| Automatic upgrades of the PostgreSQL database | In main | 9 |
 
 ## How the system fits together
 

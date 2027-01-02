@@ -6,10 +6,10 @@ The owner's expectations, each checked against the code. Started 1 January 2027.
 
 | # | Expectation | Status today |
 | --- | --- | --- |
-| 1 | One website serves any number of clinics, each with its own login | Built, in review |
-| 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built, in review |
-| 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built, in review. Patients designed |
-| 2 | Clinics choose a subscription, pay, or get a trial | Built, in review |
+| 1 | One website serves any number of clinics, each with its own login | Built |
+| 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built |
+| 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built. Patients designed |
+| 2 | Clinics choose a subscription, pay, or get a trial | Built |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
@@ -85,7 +85,7 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 - ☑ **A plan for each clinic.** Start date, end date and status, with a history. Changing a plan does not change what was already bought.
 - ☐ **Features on or off.** The system can switch a feature on or off in a plan, but the first plans do not use it.
 - ☑ **Limits follow the plan.** The number of active services and the file storage.
-- ◐ **Renewal and expiry.** The administrator sees a warning in the last 10 days. An early renewal starts after the current period. An expired clinic is fully blocked, and its records are kept. It cannot read or export them yet.
+- ☑ **Renewal and expiry.** The administrator sees a warning in the last 10 days. An early renewal starts after the current period. After the end, or when the super admin blocks a clinic, it can still read and export its records, but not change them.
 - ☑ **Choose at sign-up.** After signing up, the clinic sees every active plan, chooses one, pays and enters.
 - ☑ **Blocked until paid.** A clinic that does not pay keeps its account but cannot use the platform.
 - ☑ **Trial.** The super admin unblocks a clinic for a number of days they choose. It is blocked again when the trial ends.
@@ -179,5 +179,5 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [x] How are subscriptions paid? Online at sign-up. The super admin can also give a trial.
 - [x] Which payment gateway? The super admin chooses it, or switches online payment off.
 - [ ] How many services and how much storage does each plan include, and what does it cost? Decided later. The super admin can change it at any time.
-- [ ] Should an expired clinic still be able to read and export its records? Suggested: yes, without changing anything.
+- [x] Should an expired clinic still be able to read and export its records? Yes, without changing anything.
 - [ ] Which health privacy rules apply where the clinics operate?
