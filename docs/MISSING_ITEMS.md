@@ -11,7 +11,7 @@ running app with sample data, in memory and on PostgreSQL, and by checking the c
 | Billing and payment pages | Ready for review | 2 |
 | Adjustable currency, set by the super admin | Ready for review | 3 |
 | Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
-| Different prices per platform and per customer | Needs a decision: what counts as a platform and a customer | |
+| Different prices per platform and per patient | Needs a decision: what counts as a platform | |
 
 ## How the system fits together
 
@@ -61,7 +61,7 @@ running app with sample data, in memory and on PostgreSQL, and by checking the c
 - [ ] Limit each user to their own branches.
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.
-- [ ] Different prices per platform and per customer.
+- [ ] Different prices per platform and per patient.
 - [x] Let the super admin choose SQL Server or PostgreSQL for this server (pull request 4).
 - [ ] Test the copy from SQL Server to PostgreSQL on a test database.
 - [ ] Clinic address and phone in messages are placeholders.
