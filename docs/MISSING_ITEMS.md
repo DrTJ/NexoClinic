@@ -98,7 +98,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Save every change to the audit log. The last change in a request can be lost.
 - [x] Automatic upgrades for PostgreSQL (pull request 9).
 - [x] Address `clinic.nexolyne.com` and the first publish to the real server.
-- [ ] Run upgrade scripts 18 to 24 on a copy of the SQL Server database, after a backup.
+- [ ] Run upgrade scripts 18 to 25 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
 - [ ] Automated builds, health checks, error monitoring and tested backups.
