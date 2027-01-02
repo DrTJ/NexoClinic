@@ -8,11 +8,12 @@ The owner's expectations, each checked against the code. Started 1 January 2027.
 | --- | --- | --- |
 | 1 | One website serves any number of clinics, each with its own login | Built, in review |
 | 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built, in review |
-| 2 | Clinics have subscriptions | Missing |
+| 1b | Patients and clinics sign up; clinic members are added by their clinic | Designed |
+| 2 | Clinics choose a subscription, pay, or get a trial | Missing, sign-up screens designed |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
-| 6 | Patients have a mobile app: their history from all clinics, and control over who sees it | Planned |
+| 6 | Patients have a mobile app: their history from all clinics, and control over who sees it | Designed |
 
 ## 1. Many clinics on one website
 
@@ -60,6 +61,22 @@ Still to decide:
 - [x] Patients without a national code use a passport number, or are registered in one clinic only.
 - [ ] Is the national code enough, or should the patient also confirm with a code sent to their phone? Suggested: the national code first, and the phone code once SMS works.
 
+## 1b. Accounts and sign-up
+
+There are two kinds of accounts. Designed for the mobile app in [Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy). The website needs the same rules.
+
+| Account | How it starts |
+| --- | --- |
+| Patient | Signs up alone, free |
+| Clinic | Signs up, chooses a plan and pays. The person who signs up becomes the clinic's administrator |
+| Clinic member: administrator, doctor, nurse, reception | Cannot sign up. A clinic administrator adds them |
+
+- ☐ **Sign in with Google or with email and password,** for every account.
+- ☐ **Patient sign-up.** First name, last name, address, phone number and ID card number. A code is sent to the phone.
+- ☐ **Protect the history.** An ID card number alone must not open anybody's history. The phone must match the one a clinic has on file. If not, the history stays locked until a clinic corrects it.
+- ☐ **Clinic sign-up.** Clinic details and its first administrator, then the plans, then payment.
+- ◐ **Clinic members.** An administrator can already add members and other administrators on the website. Invitations by email are missing.
+
 ## 2. Subscriptions
 
 - ☐ **Plans.** The super admin defines plans: name, price, length, limits and included features.
@@ -67,7 +84,10 @@ Still to decide:
 - ☐ **Features follow the plan.** For example, branding or file sharing is on or off.
 - ☐ **Limits follow the plan.** For example, the number of users, branches or storage.
 - ☐ **Renewal and expiry.** A warning before the end, then a clear rule for what an expired clinic can still do. It should always be able to read and export its records.
-- ☐ **Payment.** Recorded by the super admin, or paid online.
+- ☐ **Choose at sign-up.** After signing up, the clinic sees every active plan with its features on or off, chooses one, pays and enters.
+- ☐ **Blocked until paid.** A clinic that does not pay keeps its account but cannot use the platform.
+- ☐ **Trial.** The super admin unblocks a clinic for a number of days they choose. It is blocked again when the trial ends.
+- ☐ **Payment.** Online at sign-up, or recorded by the super admin.
 
 ## 3. The clinic's brand
 
@@ -109,7 +129,8 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 
 ### First version
 
-- ☐ **Sign in.** The patient proves who they are with the national code and a code sent to the phone number the clinic has on file.
+- ☑ **Screens designed in Figma:** 22 screens for patients, clinics and the super admin. Waiting for the owner's review.
+- ☐ **Sign up and sign in,** as in 1b.
 - ☐ **My clinics.** Every clinic the patient has been to.
 - ☐ **My history.** Visits, files, medications and allergies from all clinics, in one timeline. Each entry shows its clinic.
 - ☐ **Requests.** A clinic asks to see the history. The patient sees who asks and why, and approves or rejects.
@@ -132,14 +153,16 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [ ] Does sharing include everything, or can the patient choose, such as files but not notes? Suggested: everything first, choices later.
 - [ ] How long does access last? Suggested: the patient picks one visit, 30 days or until stopped.
 - [ ] Can patients read the doctor's private notes? Suggested: no, only diagnosis, treatment, medications and files.
-- [ ] Which SMS provider? Sign in depends on it.
+- [ ] Which SMS provider? Sign-up depends on it.
+- [ ] Apple usually asks for another private sign-in, such as Sign in with Apple, when an app offers Google. Add it on iPhone?
+- [ ] Can clinics pay inside the app, or only on the website? App stores have their own rules for selling subscriptions.
 - [ ] Parents and children: can one person manage a child's record?
 - [ ] App name, languages and store accounts.
 
 ## Suggested order
 
 1. Separate the clinics (items 1 and 1a). Built, pull request 6.
-2. Subscriptions (item 2).
+2. Clinic sign-up, subscriptions, payment and trials (items 1b and 2).
 3. Brand and print header (items 3 and 4), including repairing the reports.
 4. History requests and patient accounts in the API and website (item 6).
 5. The Android and iPhone apps (item 6).
@@ -148,7 +171,8 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 ## Decisions needed
 
 - [x] Are patients private to each clinic? Basic information is shared by national code. History is private to each clinic (see 1a).
-- [x] Who adds a new clinic? The super admin for now. Sign-up comes later.
-- [x] How are subscriptions paid? Recorded by the super admin for now. Online payment comes later.
+- [x] Who adds a new clinic? The super admin today. Clinics will also sign up alone.
+- [x] How are subscriptions paid? Online at sign-up. The super admin can also give a trial.
+- [ ] Which payment gateway?
 - [ ] Which plans are there, and what does each include?
 - [ ] Which health privacy rules apply where the clinics operate?

@@ -16,7 +16,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
 | Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
 | Separate clinics, with patients shared by national code | Ready for review, upgrade script not yet run on SQL Server | 6 |
-| Mobile apps for patients (Android and iPhone) | Planned, see EXPECTATIONS item 6 | |
+| Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
+| Clinic sign-up, subscriptions, payment and trials | Designed for mobile, not built | |
 
 ## How the system fits together
 
