@@ -11,7 +11,7 @@ running app with sample data, in memory and on PostgreSQL, and by checking the c
 | Billing and payment pages | Ready for review | 2 |
 | Adjustable currency, set by the super admin | Ready for review | 3 |
 | Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
-| Different prices per platform and per patient | Needs a decision: what counts as a platform | |
+| Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
 
 ## How the system fits together
 
@@ -46,6 +46,7 @@ running app with sample data, in memory and on PostgreSQL, and by checking the c
 - [ ] Employees and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
 - [ ] Editing a city, state, clinic, position, bank account, insurance type or complementary insurance clears its creation date. SQL Server is likely to refuse the save.
 - [ ] Editing an appointment status clears its English name.
+- [x] New visits, and more than one new department, position or bank account (pull request 5).
 
 ## Dashboard header
 
@@ -61,7 +62,9 @@ running app with sample data, in memory and on PostgreSQL, and by checking the c
 - [ ] Limit each user to their own branches.
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.
-- [ ] Different prices per platform and per patient.
+- [x] Different prices per clinic and per patient (pull request 5).
+- [ ] Mark a planned visit as completed. Visits dated in the future cannot be billed until there is a button for it.
+- [ ] Save more than one patient without an email. The database refuses a second one.
 - [x] Let the super admin choose SQL Server or PostgreSQL for this server (pull request 4).
 - [ ] Test the copy from SQL Server to PostgreSQL on a test database.
 - [ ] Clinic address and phone in messages are placeholders.
