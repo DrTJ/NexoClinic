@@ -263,4 +263,28 @@ public sealed class PatientAccountTests : IDisposable
         Assert.Equal(0, await _app.Db(db => db.Users.CountAsync(u => u.Email == "sara@example.test")));
         Assert.Empty(_app.Companies.Requests);
     }
+
+    [Fact]
+    public async Task The_patient_sees_what_one_clinic_sent_to_another()
+    {
+        await Start();
+        await _app.Db(async db =>
+        {
+            Referral From(long patient, ReferralStatus status, DateTime? opened, string by) => new()
+            {
+                FromClinicId = 1, ToClinicId = 2, PatientId = patient, PatientAgreed = true, Status = status, SentAt = DateTime.UtcNow, ChangedAt = DateTime.UtcNow, ToSeenAt = opened,
+                Entries =
+                {
+                    new ReferralEntry { ClinicId = 1, UserName = "Sender", Kind = ReferralEntryKind.Sent, CreatedAt = DateTime.UtcNow },
+                    new ReferralEntry { ClinicId = 2, UserName = by, Kind = ReferralEntryKind.Opened, CreatedAt = DateTime.UtcNow }
+                }
+            };
+            db.Referrals.AddRange(From(1, ReferralStatus.Accepted, DateTime.UtcNow, "OpenedMine"), From(1, ReferralStatus.Withdrawn, null, "NeverOpened"), From(3, ReferralStatus.Sent, DateTime.UtcNow, "OpenedStranger"));
+            return await db.SaveChangesAsync();
+        });
+        var page = await (await Patient()).GetStringAsync("/MyHealth");
+        Assert.Contains("OpenedMine", page);
+        Assert.DoesNotContain("NeverOpened", page);
+        Assert.DoesNotContain("OpenedStranger", page);
+    }
 }

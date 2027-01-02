@@ -30,22 +30,13 @@ namespace RoyaClinic.Website.Models
         public string FormattedFileSize => FormatFileSize(FileSize);
         public string FileIcon => GetFileIcon(MimeType);
 
-        public static string FormatFileSize(long bytes)
+        public static string FormatFileSize(long bytes) => bytes switch
         {
-            const int scale = 1024;
-            string[] orders = { "GB", "MB", "KB", "Bytes" };
-            var maxOrder = orders.Length - 1;
-            var order = 0;
-            var scaledBytes = (double)bytes;
-
-            while (scaledBytes >= scale && order < maxOrder)
-            {
-                scaledBytes /= scale;
-                order++;
-            }
-
-            return $"{scaledBytes:0.##} {orders[order]}";
-        }
+            < 1024 => $"{bytes} بایت",
+            < 1024 * 1024 => $"{bytes / 1024m:0.#} کیلوبایت",
+            < 1024 * 1024 * 1024 => $"{bytes / 1048576m:0.#} مگابایت",
+            _ => $"{bytes / 1073741824m:0.#} گیگابایت"
+        };
 
         private string GetFileIcon(string mimeType)
         {
@@ -96,26 +87,9 @@ namespace RoyaClinic.Website.Models
         public DateTime UploadedAt { get; set; }
         public string FileUrl { get; set; } = string.Empty;
 
-        public string FormattedFileSize => FormatFileSize(FileSize);
+        public string FormattedFileSize => PatientDocumentViewModel.FormatFileSize(FileSize);
         public bool IsImage => MimeType.StartsWith("image/");
         public bool IsPdf => MimeType == "application/pdf";
-
-        private string FormatFileSize(long bytes)
-        {
-            const int scale = 1024;
-            string[] orders = { "GB", "MB", "KB", "Bytes" };
-            var maxOrder = orders.Length - 1;
-            var order = 0;
-            var scaledBytes = (double)bytes;
-
-            while (scaledBytes >= scale && order < maxOrder)
-            {
-                scaledBytes /= scale;
-                order++;
-            }
-
-            return $"{scaledBytes:0.##} {orders[order]}";
-        }
     }
 
     public class PatientDocumentDetailViewModel
@@ -139,26 +113,8 @@ namespace RoyaClinic.Website.Models
         public DateTime? DeletedAt { get; set; }
         public string? DeletedByName { get; set; }
 
-        public string FormattedFileSize => FormatFileSize(FileSize);
+        public string FormattedFileSize => PatientDocumentViewModel.FormatFileSize(FileSize);
         public string FileIcon => GetFileIcon(MimeType);
-
-        private string FormatFileSize(long bytes)
-        {
-            const int scale = 1024;
-            string[] orders = { "GB", "MB", "KB", "Bytes" };
-            var maxOrder = orders.Length - 1;
-            var order = 0;
-            var scaledBytes = (double)bytes;
-
-            while (scaledBytes >= scale && order < maxOrder)
-            {
-                scaledBytes /= scale;
-                order++;
-            }
-
-            return $"{scaledBytes:0.##} {orders[order]}";
-        }
-
         private string GetFileIcon(string mimeType)
         {
             return mimeType.ToLower() switch

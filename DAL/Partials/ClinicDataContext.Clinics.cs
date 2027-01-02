@@ -218,6 +218,11 @@ public partial class ClinicDataContext
                 .ToLookup(f => f.Properties[0].Name, f => f.PrincipalEntityType);
             foreach (var property in entry.Properties)
             {
+                // What does not change is not written either. A referral points to a patient of each of its two clinics.
+                if (entry.State == EntityState.Modified && !property.IsModified)
+                {
+                    continue;
+                }
                 var target = declared[property.Metadata.Name].FirstOrDefault();
                 if (target == null && UndeclaredReferences.TryGetValue(property.Metadata.Name, out var type)
                     && type != entry.Metadata.ClrType && property.CurrentValue is not (null or 0 or 0L))
@@ -225,7 +230,7 @@ public partial class ClinicDataContext
                     target = Model.FindEntityType(type);
                 }
                 // A temporary value points to a record that is being added in the same save.
-                if (target == null || !typeof(IClinicOwned).IsAssignableFrom(target.ClrType)
+                if (target == null || !(typeof(IClinicOwned).IsAssignableFrom(target.ClrType) || target.ClrType == typeof(Referral) || target.ClrType == typeof(ReferralEntry))
                     || property.CurrentValue == null || property.IsTemporary || IsBeingAdded(target.ClrType, property.CurrentValue))
                 {
                     continue;

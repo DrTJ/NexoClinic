@@ -29,6 +29,9 @@
             <div class="card-header">
                 <h3 class="card-title">اسناد بیمار: @Model.PatientName</h3>
                 <div class="card-tools">
+                    <a asp-controller="Referral" asp-action="Send" asp-route-id="@Model.PatientId" class="btn btn-primary btn-sm">
+                        <i class="fas fa-share"></i> ارسال به کلینیک دیگر
+                    </a>
                     <a asp-action="Upload" asp-route-patientId="@Model.PatientId" class="btn btn-success btn-sm">
                         <i class="fas fa-upload"></i> آپلود سند جدید
                     </a>

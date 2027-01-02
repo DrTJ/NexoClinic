@@ -58,6 +58,7 @@ namespace RoyaClinic.Website.Models
         public PatientAccess Access { get; init; } = null!;
         public List<MyAppointment> Upcoming { get; init; } = new();
         public List<MyRecord> Records { get; init; } = new();
+        public List<MyReferral> Referrals { get; init; } = new();
         public int ConfidentialFiles { get; init; }
         public int? ClinicId { get; init; }
         public RecordKind? Kind { get; init; }

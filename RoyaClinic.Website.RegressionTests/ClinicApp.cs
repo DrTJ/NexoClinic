@@ -61,6 +61,8 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
             scope.ServiceProvider.GetRequiredService<ClinicDataContext>().Database.EnsureDeleted();
         }
         base.Dispose(disposing);
+        if (disposing && Directory.Exists(_files))
+            Directory.Delete(_files, recursive: true);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -93,7 +95,11 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     /// <summary>A company's key as the application stores it.</summary>
     public string Protect(string key) => Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("Gateways.v1").Protect(key);
 
-    public void StoreFile(string name, string content) => File.WriteAllText(Path.Combine(_files, name), content);
+    public void StoreFile(string name, string content)
+    {
+        Directory.CreateDirectory(_files);
+        File.WriteAllText(Path.Combine(_files, name), content);
+    }
 
     public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions
     {

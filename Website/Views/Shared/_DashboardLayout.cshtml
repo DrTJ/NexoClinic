@@ -1,5 +1,7 @@
 @using System.Security.Claims
+@inject RoyaClinic.Website.Services.ReferralService Referrals
 @{
+    var newReferrals = await Referrals.CountNew();
     var userName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}".Trim();
     if (userName == "")
     {
@@ -174,6 +176,13 @@
                             <a href="@Url.Action("Index", "Patient")" class="nav-link">
                                 <i class="nav-icon fas fa-users"></i>
                                 <p>بیماران</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Referral", new { id = "" })" class="nav-link">
+                                <i class="nav-icon fas fa-inbox"></i>
+                                <p>صندوق ارجاع‌ها @if (newReferrals > 0) { <span class="badge badge-danger" title="تازه">@newReferrals</span> }</p>
                             </a>
                         </li>
                         

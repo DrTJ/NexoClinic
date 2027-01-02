@@ -209,6 +209,7 @@ builder.Services.AddScoped<MoneyService>();
 builder.Services.AddScoped<PriceService>();
 builder.Services.AddScoped<PatientRegistry>();
 builder.Services.AddScoped<PatientAccountService>();
+builder.Services.AddScoped<ReferralService>();
 builder.Services.AddScoped<AccountEmails>();
 
 // Payment and SMS companies. Add another one here, and the super admin can choose it.

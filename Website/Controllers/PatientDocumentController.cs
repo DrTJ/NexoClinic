@@ -8,6 +8,7 @@ using RoyaClinic.Website.Models;
 using RoyaClinic.Website.Services;
 using System.IO;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace RoyaClinic.Website.Controllers
@@ -47,11 +48,11 @@ namespace RoyaClinic.Website.Controllers
                 .OrderByDescending(d => d.UploadedAt)
                 .ToListAsync();
 
-            // Get employee names for uploaded by
-            var uploaderIds = documents.Select(d => (long)d.UploadedBy).Distinct().ToList();
-            var employees = await _context.Employees
-                .Where(e => uploaderIds.Contains(e.EmployeeId))
-                .ToDictionaryAsync(e => e.EmployeeId, e => $"{e.FirstName} {e.LastName}");
+            // Documents name the account that uploaded them. Accounts and employees have different numbers.
+            var uploaderIds = documents.Select(d => d.UploadedBy).Distinct().ToList();
+            var names = (await _context.UserClaims
+                .Where(c => uploaderIds.Contains(c.UserId) && (c.ClaimType == ClaimTypes.GivenName || c.ClaimType == ClaimTypes.Surname)).ToListAsync())
+                .GroupBy(c => c.UserId).ToDictionary(g => g.Key, g => string.Join(" ", g.OrderBy(c => c.ClaimType == ClaimTypes.Surname).Select(c => c.ClaimValue)));
 
             var viewModel = new PatientDocumentListViewModel
             {
@@ -69,7 +70,7 @@ namespace RoyaClinic.Website.Controllers
                     IsConfidential = d.IsConfidential,
                     DocumentTypeName = d.DocumentType.TypeName,
                     UploadedAt = d.UploadedAt,
-                    UploadedByName = employees.TryGetValue(d.UploadedBy, out var name) ? name : "Unknown",
+                    UploadedByName = names.GetValueOrDefault(d.UploadedBy, "—"),
                     AccessCount = d.AccessCount
                 }).ToList()
             };

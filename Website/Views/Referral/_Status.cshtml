@@ -1,0 +1,12 @@
+@using RoyaClinic.DAL.Models
+@model (ReferralStatus Status, bool Opened)
+@{
+    var (color, text) = Model.Status switch
+    {
+        ReferralStatus.Accepted => ("success", "پذیرفته شد"),
+        ReferralStatus.Declined => ("secondary", "پذیرفته نشد"),
+        ReferralStatus.Withdrawn => ("secondary", "پس گرفته شد"),
+        _ => Model.Opened ? ("info", "باز شده، منتظر پاسخ") : ("warning", "فرستاده شد، هنوز باز نشده")
+    };
+}
+<span class="badge badge-@color">@text</span>

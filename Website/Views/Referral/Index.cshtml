@@ -1,0 +1,63 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model ReferralListViewModel
+@{
+    ViewData["Title"] = "صندوق ارجاع‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+<div class="container-fluid py-3">
+    <h1 class="h4 mb-3">@ViewData["Title"]</h1>
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-pills">
+                <li class="nav-item"><a asp-action="Index" class="nav-link @(Model.Sent ? null : "active")">رسیده از کلینیک‌های دیگر</a></li>
+                <li class="nav-item"><a asp-action="Index" asp-route-sent="true" class="nav-link @(Model.Sent ? "active" : null)">فرستاده‌شده</a></li>
+            </ul>
+        </div>
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="card-body">
+                <p class="mb-1">@(Model.Sent ? "هنوز بیماری به کلینیک دیگری نفرستاده‌اید." : "هنوز چیزی نرسیده است.")</p>
+                <p class="text-muted mb-0">برای فرستادن، صفحه بیمار را باز کنید و «ارسال به کلینیک دیگر» را بزنید.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>بیمار</th><th>@(Model.Sent ? "به کلینیک" : "از کلینیک")</th><th>برای</th><th>مدارک</th><th>وضعیت</th><th>آخرین تغییر</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr class="@(row.IsNew ? "font-weight-bold" : null)">
+                                <td><a asp-action="Details" asp-route-id="@row.Id">@row.Patient</a> @if (row.IsNew) { <span class="badge badge-danger">تازه</span> }</td>
+                                <td>@row.Clinic</td>
+                                <td>@(row.ForWhom ?? "—")</td>
+                                <td>@row.Files</td>
+                                <td><partial name="_Status" model="(row.Status, row.Opened)" /></td>
+                                <td>@PersianDateHelper.InWords(row.ChangedAt.ToLocalTime())، @row.ChangedAt.ToLocalTime().ToString("HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.Rows.Count == RoyaClinic.Website.Services.ReferralService.MaxRows)
+            {
+                <div class="card-footer text-muted">فقط @Model.Rows.Count مورد آخر دیده می‌شود.</div>
+            }
+        }
+    </div>
+    @if (Model.AcceptsReferrals is bool accepts && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
+    {
+        <div class="card">
+            <form asp-action="Settings" method="post" class="card-body">
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" id="accepts" name="accepts" value="true" checked="@accepts" />
+                    <label class="form-check-label" for="accepts">کلینیک‌های دیگر می‌توانند برای ما بیمار و مدارک بفرستند</label>
+                </div>
+                <p class="text-muted">نام، تلفن و نشانی کلینیک و نام و تخصص پزشکان شما در فهرست آن‌ها دیده می‌شود.</p>
+                <button type="submit" class="btn btn-primary btn-sm">ذخیره</button>
+            </form>
+        </div>
+    }
+</div>

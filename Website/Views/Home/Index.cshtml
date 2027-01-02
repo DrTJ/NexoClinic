@@ -8,14 +8,14 @@
 @functions {
     static readonly Microsoft.AspNetCore.Html.HtmlString Check = new("<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\" /></svg>");
 }
-@* Everything on this page is true today. It must not promise requests, sharing or an access log before they are built. *@
+@* Everything on this page is true today. It must not promise that patients can give a clinic access to their whole history before that is built. *@
 <main class="home">
     <section class="banner">
         <div class="wrap">
             <div class="words">
                 <h1>پرونده درمانی شما،<br />همیشه همراه شما</h1>
                 <p class="under">از هر کلینیکی که رفته‌اید</p>
-                <p class="lead">ویزیت‌ها، داروها، عکس‌ها و آزمایش‌ها کنار هم می‌مانند. شما همه را می‌بینید و هر کلینیک فقط آنچه را خودش ثبت کرده است.</p>
+                <p class="lead">ویزیت‌ها، داروها، عکس‌ها و آزمایش‌ها کنار هم می‌مانند. شما همه را می‌بینید، و کلینیک دیگر فقط چیزی را که با موافقت شما برایش فرستاده شود.</p>
                 <form asp-controller="PatientSignup" asp-action="Start" method="post" asp-antiforgery="false">
                     <input name="mobile" type="tel" class="form-control" dir="ltr" maxlength="20" autocomplete="tel" placeholder="شماره موبایل شما" aria-label="شماره موبایل شما" />
                     <button type="submit" class="btn btn-primary">ساخت حساب رایگان</button>
@@ -164,7 +164,7 @@
 
     <section class="wrap promises">
         <h2>پرونده شما<br />خصوصی می‌ماند</h2>
-        <h3 class="blue">هیچ کلینیکی سوابق کلینیک دیگر را نمی‌بیند</h3>
+        <h3 class="blue">هیچ کلینیکی سوابق کلینیک دیگر را بدون اجازه شما نمی‌بیند</h3>
         <h3 class="pink">کد ملی به‌تنهایی پرونده هیچ‌کس را باز نمی‌کند</h3>
     </section>
 
@@ -205,7 +205,7 @@
     <section class="wrap questions" id="questions">
         <h2>پرسش‌هایی که<br />اول می‌شنویم</h2>
         <div>
-            <details open><summary>چه کسی پرونده من را می‌بیند؟</summary><p>هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده است. شما سوابق همه کلینیک‌ها را با هم می‌بینید.</p></details>
+            <details open><summary>چه کسی پرونده من را می‌بیند؟</summary><p>هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده است، یا کلینیک دیگری با موافقت شما برایش فرستاده است. شما سوابق همه کلینیک‌ها را با هم می‌بینید، و می‌بینید چه چیزی بین آن‌ها فرستاده شد.</p></details>
             <details><summary>شماره موبایلم عوض شده است. چه کنم؟</summary><p>شماره تازه را در «حساب من» بنویسید و با پیامک تأیید کنید. از کلینیک هم بخواهید شماره شما را عوض کند، چون پرونده فقط با شماره‌ای باز می‌شود که کلینیک دارد.</p></details>
             <details><summary>برای بیماران هزینه‌ای دارد؟</summary><p>نه. ساختن حساب و دیدن سوابق رایگان است.</p></details>
             <details><summary>کلینیک من در نکسو نیست. چه کنم؟</summary><p>سوابق از کلینیک‌هایی می‌آید که با نکسو کار می‌کنند. نشانی این سایت را به کلینیک خود بدهید.</p></details>

@@ -30,6 +30,9 @@
                     <div class="card-header">
                         <h3 class="card-title">اطلاعات بیمار</h3>
                         <div class="card-tools">
+                            <a asp-controller="Referral" asp-action="Send" asp-route-id="@Model.PatientId" class="btn btn-primary btn-sm">
+                                <i class="fas fa-share"></i> ارسال به کلینیک دیگر
+                            </a>
                             <a href="@Url.Action("Edit", new { id = Model.PatientId })" class="btn btn-warning btn-sm">
                                 <i class="fas fa-edit"></i> ویرایش
                             </a>

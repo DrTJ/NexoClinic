@@ -232,6 +232,7 @@ public sealed class DatabaseTests : IDisposable
         await using var db = Second();
         // Back to how version 22 looked.
         await db.Database.ExecuteSqlRawAsync("""
+            DROP TABLE dbo."ReferralFiles"; DROP TABLE dbo."ReferralEntries"; DROP TABLE dbo."Referrals"; ALTER TABLE dbo."Clinics" DROP COLUMN "AcceptsReferrals";
             DROP TABLE dbo."PatientAccounts"; DROP TABLE dbo."PhoneCodes"; ALTER TABLE dbo."Patients" DROP COLUMN "CheckedPhone"; DROP TABLE dbo."InsuranceRules"; DROP TABLE dbo."ClinicSubscriptions"; DROP TABLE dbo."Plans"; DROP TABLE dbo."SchemaVersions"; ALTER TABLE dbo."Clinics" DROP COLUMN "Phone";
             ALTER TABLE dbo."Clinics" DROP COLUMN "ReminderHours"; ALTER TABLE dbo."Clinics" DROP COLUMN "RemindPayments";
             DELETE FROM dbo."NotificationTemplates" WHERE "TemplateName" <> 'PaymentReminder';
@@ -249,7 +250,7 @@ public sealed class DatabaseTests : IDisposable
         await KnownStatuses(db);
         Assert.Equal(3, await db.Plans.CountAsync());
         var clinic = await db.Clinics.AsNoTracking().SingleAsync();
-        Assert.Equal(((int?)24, false), (clinic.ReminderHours, clinic.RemindPayments));
+        Assert.Equal(((int?)24, false, true), (clinic.ReminderHours, clinic.RemindPayments, clinic.AcceptsReferrals));
         // Missing messages are added, and one that was edited or switched off stays so.
         Assert.Equal(6, await db.NotificationTemplates.CountAsync());
         var payment = await db.NotificationTemplates.AsNoTracking().SingleAsync(t => t.TemplateName == "PaymentReminder");

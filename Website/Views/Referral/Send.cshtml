@@ -1,0 +1,77 @@
+@model SendReferralViewModel
+@{
+    ViewData["Title"] = $"ارسال {Model.Patient.FirstName} {Model.Patient.LastName} به کلینیک دیگر";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+<div class="container-fluid py-3">
+    <h1 class="h4 mb-3">@ViewData["Title"]</h1>
+    @if (Model.Clinic == null)
+    {
+        <div class="card">
+            <div class="card-header"><h2 class="card-title">۱. کلینیک را انتخاب کنید</h2></div>
+            <div class="card-body">
+                <form method="get" asp-action="Send" asp-route-id="@Model.Patient.PatientId" class="input-group">
+                    <input type="search" name="q" value="@Model.Search" class="form-control" placeholder="نام کلینیک، شهر، پزشک، تخصص یا خدمت" aria-label="جستجوی کلینیک" />
+                    <div class="input-group-append"><button type="submit" class="btn btn-primary">جستجو</button></div>
+                </form>
+            </div>
+            @if (Model.Clinics.Count == 0)
+            {
+                <div class="card-body border-top">@(string.IsNullOrWhiteSpace(Model.Search) ? "هنوز کلینیک دیگری در این سامانه ارجاع نمی‌پذیرد." : "کلینیکی با این مشخصات پیدا نشد.")</div>
+            }
+            <ul class="list-group list-group-flush">
+                @foreach (var c in Model.Clinics)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@c.Title</strong>
+                            @foreach (var place in c.Places) { <div class="text-muted">@place</div> }
+                            @if (c.Doctors.Count > 0) { <div>@string.Join("، ", c.Doctors.Take(6).Select(d => $"{d.Name} ({d.Specialization})"))@(c.Doctors.Count > 6 ? " و دیگران" : "")</div> }
+                        </div>
+                        <a asp-action="Send" asp-route-id="@Model.Patient.PatientId" asp-route-to="@c.ClinicId" class="btn btn-primary btn-sm flex-shrink-0" aria-label="انتخاب @c.Title">انتخاب</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Send" asp-route-id="@Model.Patient.PatientId" method="post" enctype="multipart/form-data" class="card">
+            <input type="hidden" name="to" value="@Model.Clinic.ClinicId" />
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="card-title">به @Model.Clinic.Title</h2>
+                <a asp-action="Send" asp-route-id="@Model.Patient.PatientId" class="btn btn-secondary btn-sm mr-auto">کلینیک دیگر</a>
+            </div>
+            <div class="card-body">
+                @if (Model.Clinic.Doctors.Count > 0)
+                {
+                    <div class="form-group">
+                        <label for="employeeId">برای کدام پزشک؟ (اختیاری)</label>
+                        <select id="employeeId" name="employeeId" class="form-control">
+                            <option value="">فرقی نمی‌کند</option>
+                            @foreach (var d in Model.Clinic.Doctors)
+                            {
+                                <option value="@d.EmployeeId" selected="@(Model.EmployeeId == d.EmployeeId)">@d.Name، @d.Specialization</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="form-group">
+                    <label for="text">چه کاری لازم است؟</label>
+                    <textarea id="text" name="text" class="form-control" rows="6" maxlength="@RoyaClinic.Website.Services.ReferralService.MaxText" required>@Model.Text</textarea>
+                    <small class="form-text text-muted">تشخیص، درخواست خود و هر چه پزشک بعدی باید بداند.</small>
+                </div>
+                <partial name="_Attachments" model="Model.Attachments" />
+                <div class="alert alert-light border">
+                    <p class="mb-2">همراه مدارک، این مشخصات هم فرستاده می‌شود: نام، کد ملی، نام پدر، جنسیت، تاریخ تولد، تلفن، ایمیل و نشانی بیمار. بقیه پرونده فرستاده نمی‌شود.</p>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="patientAgreed" name="patientAgreed" value="true" required />
+                        <label class="form-check-label" for="patientAgreed">بیمار می‌داند و موافق است که این‌ها برای @Model.Clinic.Title فرستاده شود.</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">ارسال</button>
+                <a asp-controller="Patient" asp-action="Details" asp-route-id="@Model.Patient.PatientId" class="btn btn-link">انصراف</a>
+            </div>
+        </form>
+    }
+</div>
