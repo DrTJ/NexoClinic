@@ -191,6 +191,10 @@ namespace RoyaClinic.Website.Api
                 if (dto.InsuranceCoverageAmount.HasValue)
                     dto.InsuranceCoverageAmount = _money.ToStored(dto.InsuranceCoverageAmount.Value, currencyId: dto.CurrencyId);
 
+                // Without an amount from the caller, the percentages of the clinic decide.
+                if (dto.InsuranceCoverageAmount == null && dto.PatientPayAmount <= 0)
+                    dto.InsuranceCoverageAmount = (await _billingService.CalculateInsuranceCoverage(dto.PatientId, dto.ServiceId, dto.TotalCost)).Amount;
+
                 var bill = new Bill
             {
                 PatientId = dto.PatientId,

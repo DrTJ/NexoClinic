@@ -198,7 +198,7 @@ namespace RoyaClinic.Website.Controllers
             ViewBag.States = _context.States.OrderBy(s => s.StateName).ToList();
             ViewBag.Genders = _context.Genders.ToList();
             ViewBag.Insurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 1).OrderBy(i => i.InsuranceName).ToList();
-            ViewBag.ComplementaryInsurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 2).OrderBy(i => i.InsuranceName).ToList();
+            ViewBag.ComplementaryInsurances = _context.ComplementaryInsurances.Where(i => i.IsActive && !i.IsDeleted).OrderBy(i => i.InsuranceName).ToList();
         }
 
         // POST: Patient/Create

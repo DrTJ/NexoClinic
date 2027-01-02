@@ -11,56 +11,28 @@ namespace RoyaClinic.Website.Services
         private readonly ILogger<BillingService> _logger;
         private readonly AuditService _auditService;
         private readonly PriceService _prices;
+        private readonly InsuranceService _insurance;
 
-        public BillingService(ClinicDataContext context, ILogger<BillingService> logger, AuditService auditService, PriceService prices)
+        public BillingService(ClinicDataContext context, ILogger<BillingService> logger, AuditService auditService, PriceService prices, InsuranceService insurance)
         {
+            _insurance = insurance;
             _prices = prices;
             _context = context;
             _logger = logger;
             _auditService = auditService;
         }
 
-        /// <summary>
-        /// Calculates insurance coverage amount based on patient's insurance and service
-        /// </summary>
-        public async Task<decimal> CalculateInsuranceCoverage(long patientId, long? serviceId, decimal totalCost)
+        /// <summary>What the patient's insurances pay for one service, or for an amount without a service.</summary>
+        public Task<InsuranceCoverage> CalculateInsuranceCoverage(long patientId, long? serviceId, decimal totalCost) =>
+            _insurance.Calculate(patientId, new[] { (serviceId, totalCost) });
+
+        /// <summary>The cost of a visit, and what the insurances pay. Each service can have its own percentage.</summary>
+        public async Task<(decimal Total, InsuranceCoverage Coverage)> CalculateVisit(Visit visit)
         {
-            try
-            {
-                var patient = await _context.Patients
-                    .Include(p => p.Insurance)
-                    .Include(p => p.ComplementaryInsurance)
-                    .FirstOrDefaultAsync(p => p.PatientId == patientId && !p.IsDeleted);
-
-                if (patient?.Insurance == null)
-                    return 0;
-
-                // Basic insurance calculation - this should be enhanced based on your specific insurance rules
-                var insuranceCoveragePercentage = patient.Insurance.InsuranceTypeId == 1 ? 0.70m : // Basic insurance
-                                                       patient.Insurance.InsuranceTypeId == 2 ? 0.90m : // Supplementary
-                                                       0.50m; // Default
-
-                // Apply service-specific coverage if available
-                if (serviceId.HasValue)
-                {
-                    var service = await _context.Services.FindAsync(serviceId.Value);
-                    if (service != null)
-                    {
-                        // You can add service-specific coverage rules here
-                        // For example, some services might have different coverage percentages
-                    }
-                }
-
-                var coverageAmount = totalCost * insuranceCoveragePercentage;
-
-                // Cap coverage at total cost
-                return Math.Min(coverageAmount, totalCost);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error calculating insurance coverage for patient {patientId}");
-                return 0;
-            }
+            var prices = await _prices.Load(visit.PatientId);
+            var coverage = await _insurance.Calculate(visit.PatientId,
+                visit.PatientVisitServices.Select(s => ((long?)s.ServiceId, prices.Get(s.Service, visit.PatientId, visit.ClinicBranchId))));
+            return (prices.Total(visit), coverage);
         }
 
         /// <summary>
@@ -92,10 +64,7 @@ namespace RoyaClinic.Website.Services
                     .Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId);
 
                 // Calculate insurance coverage
-                var insuranceCoverage = await CalculateInsuranceCoverage(
-                    appointment.PatientId,
-                    appointment.ServiceId,
-                    serviceCost);
+                var insuranceCoverage = (await CalculateInsuranceCoverage(appointment.PatientId, appointment.ServiceId, serviceCost)).Amount;
 
                 var patientPayAmount = serviceCost - insuranceCoverage;
 
@@ -173,14 +142,8 @@ namespace RoyaClinic.Website.Services
                 if (existingBill != null)
                     throw new InvalidOperationException("برای این ویزیت یا نوبت آن قبلاً صورتحساب صادر شده است");
 
-                // Calculate total cost from all services in the visit
-                var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);
-
-                // Calculate insurance coverage (simplified - you might want to calculate per service)
-                var insuranceCoverage = await CalculateInsuranceCoverage(
-                    visit.PatientId,
-                    null, // Will be calculated as average across services
-                    totalCost);
+                var (totalCost, coverage) = await CalculateVisit(visit);
+                var insuranceCoverage = coverage.Amount;
 
                 var patientPayAmount = totalCost - insuranceCoverage;
 

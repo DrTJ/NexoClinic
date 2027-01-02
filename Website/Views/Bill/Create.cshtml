@@ -46,7 +46,7 @@
                             <label for="TotalCost" class="control-label">مبلغ کل (@Money.Current.Title) *</label>
                             <input asp-for="TotalCost" type="number" min="0" step="any" class="form-control" value="@(Model?.TotalCost > 0 ? Money.Input(Model.TotalCost) : "")" required />
                             <span asp-validation-for="TotalCost" class="text-danger"></span>
-                            <small class="form-text text-muted">سهم بیمه از روی بیمه بیمار محاسبه می‌شود.</small>
+                            <small class="form-text text-muted">سهم بیمه از درصدهای کلینیک برای بیمه این بیمار محاسبه می‌شود و بعد از صدور قابل ویرایش است.</small>
                         </div>
                         <div class="form-group">
                             <label for="DueDate" class="control-label">سررسید</label>

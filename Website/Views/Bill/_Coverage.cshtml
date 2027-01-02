@@ -1,0 +1,28 @@
+@using RoyaClinic.Website.Authorization
+@{
+    var coverage = (RoyaClinic.Website.Services.InsuranceCoverage)ViewBag.Coverage;
+}
+@foreach (var share in coverage.Shares)
+{
+    <dt class="col-sm-4">سهم @share.Insurance</dt>
+    <dd class="col-sm-8">
+        @Money.Format(share.Amount)
+        @if (!share.HasRule)
+        {
+            <div class="text-danger">
+                درصد این بیمه هنوز تعیین نشده است.
+                @if (User.IsInRole(AuthorizationConstants.AdminRole) || User.IsInRole(AuthorizationConstants.SuperAdminRole))
+                {
+                    <a href="@Url.Action("Index", "InsuranceRule", new { id = "" })">تعیین درصد</a>
+                }
+            </div>
+        }
+    </dd>
+}
+@if (coverage.Shares.Count == 0)
+{
+    <dt class="col-sm-4">سهم بیمه</dt>
+    <dd class="col-sm-8">بیمار بیمه ندارد</dd>
+}
+<dt class="col-sm-4">سهم بیمار</dt>
+<dd class="col-sm-8"><strong>@Money.Format(ViewBag.TotalCost - coverage.Amount)</strong></dd>

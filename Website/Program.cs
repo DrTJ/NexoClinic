@@ -197,6 +197,7 @@ builder.Services.AddScoped<ApiAuthService>();
 builder.Services.AddScoped<ClinicBranchService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<BillingService>();
+builder.Services.AddScoped<InsuranceService>();
 builder.Services.AddScoped<VisitService>();
 builder.Services.AddScoped<WorkflowService>();
 builder.Services.AddScoped<MedicalHistoryService>();

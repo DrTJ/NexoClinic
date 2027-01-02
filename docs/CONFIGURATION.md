@@ -98,3 +98,11 @@ that script shows how to make an existing user the super admin.
 - A message is only marked as sent if the company or mail server accepted it. Failed ones show the reason and can be sent again.
 - The super admin edits the texts. A line whose value is empty, such as a missing phone number, is left out.
 - Existing SQL Server databases need script 24.
+
+## Insurance shares
+
+- Each clinic enters under "سهم بیمه‌ها" what percentage each insurance pays, and exceptions for single services. An insurance
+  without a percentage pays nothing. Supplementary insurance pays from what the basic insurance leaves.
+- The super admin keeps the lists of basic and supplementary insurances. Supplementary ones have their own page.
+- Changing a percentage does not change existing bills. The share can be corrected on each bill.
+- Existing SQL Server databases need script 25.
