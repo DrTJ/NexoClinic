@@ -1,0 +1,70 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Services.Gateways
+@model GatewayFormViewModel
+@{
+    var gateway = (IGateway)ViewBag.Gateway;
+    var hasKey = (bool)ViewBag.HasKey;
+    ViewData["Title"] = "تنظیمات " + gateway.Title;
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"><h1 class="m-0">@ViewData["Title"]</h1></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">درگاه پرداخت و پیامک</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <form asp-action="Save" method="post" autocomplete="off">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Provider" />
+                            <div class="form-group">
+                                <label for="Key" class="control-label">@gateway.KeyLabel @(hasKey ? "" : "*")</label>
+                                <input asp-for="Key" type="password" class="form-control" dir="ltr" autocomplete="new-password" />
+                                <span asp-validation-for="Key" class="text-danger"></span>
+                                @if (hasKey)
+                                {
+                                    <small class="form-text text-muted">ذخیره شده است. برای نگه داشتن همان، خالی بگذارید.</small>
+                                }
+                            </div>
+                            @if (gateway.Kind == GatewayKind.Sms)
+                            {
+                                <div class="form-group">
+                                    <label for="Sender" class="control-label">شماره خط فرستنده</label>
+                                    <input asp-for="Sender" class="form-control" dir="ltr" />
+                                    <span asp-validation-for="Sender" class="text-danger"></span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="custom-control custom-checkbox">
+                                    <input asp-for="TestMode" class="custom-control-input" />
+                                    <label for="TestMode" class="custom-control-label">حالت آزمایشی</label>
+                                    <small class="form-text text-muted">پول واقعی جابه‌جا نمی‌شود، بنابراین در این حالت کلینیک‌ها نمی‌توانند از آن استفاده کنند.</small>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">ذخیره</button>
+                            <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

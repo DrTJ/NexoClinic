@@ -64,3 +64,12 @@ that script shows how to make an existing user the super admin.
   than one clinic already has records.
 - Basic patient information is shared by national code or passport number. Lookups are logged in `PersonLookups` and limited
   to 30 an hour for each user and 300 a day for each clinic.
+
+## Payment and SMS companies
+
+- The super admin sets them up under "درگاه پرداخت و پیامک". One payment company and one SMS company can be in use, or none.
+- Existing SQL Server databases need script 22.
+- The companies' keys are encrypted with the key files in the database settings folder. If the site moves to another server
+  without those files, enter the keys again.
+- To add a company, implement `IPaymentGateway` or `ISmsGateway` and register it in `Program.cs`.
+- Behind a proxy, the site must know its public https address, because payers return to it.

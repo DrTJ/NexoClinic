@@ -10,6 +10,7 @@ using RoyaClinic.Website.Authorization;
 using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Services.Databases;
 using Microsoft.AspNetCore.DataProtection;
+using RoyaClinic.Website.Services.Gateways;
 using RoyaClinic.Website.Middleware;
 using RoyaClinic.DAL;
 
@@ -199,6 +200,15 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<MoneyService>();
 builder.Services.AddScoped<PriceService>();
 builder.Services.AddScoped<PatientRegistry>();
+
+// Payment and SMS companies. Add another one here, and the super admin can choose it.
+builder.Services.AddHttpClient<GatewayClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
+    .RemoveAllLoggers(); // the addresses contain keys
+builder.Services.AddScoped<IGateway, ZarinpalGateway>();
+builder.Services.AddScoped<IGateway, ZibalGateway>();
+builder.Services.AddScoped<IGateway, KavenegarGateway>();
+builder.Services.AddScoped<IGateway, SmsIrGateway>();
+builder.Services.AddScoped<GatewayService>();
 builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();

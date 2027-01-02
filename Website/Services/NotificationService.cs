@@ -1,3 +1,4 @@
+using RoyaClinic.Website.Services.Gateways;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RoyaClinic.DAL.Models;
@@ -16,9 +17,11 @@ namespace RoyaClinic.Website.Services
         private readonly ILogger<NotificationService> _logger;
 
         private readonly MoneyService _money;
+        private readonly GatewayService _gateways;
 
-        public NotificationService(ClinicDataContext context, ILogger<NotificationService> logger, MoneyService money)
+        public NotificationService(ClinicDataContext context, ILogger<NotificationService> logger, MoneyService money, GatewayService gateways)
         {
+            _gateways = gateways;
             _money = money;
             _context = context;
             _logger = logger;
@@ -61,6 +64,12 @@ namespace RoyaClinic.Website.Services
                 if (string.IsNullOrEmpty(recipient))
                 {
                     return NotificationResult.Failure("No valid contact information found for patient");
+                }
+
+                // Without this, every run of the reminder job would record another failure.
+                if (notificationType.Equals("sms", StringComparison.OrdinalIgnoreCase) && await _gateways.Active(GatewayKind.Sms) == null)
+                {
+                    return NotificationResult.Failure("SMS is switched off");
                 }
 
                 // Create notification log
@@ -369,20 +378,12 @@ namespace RoyaClinic.Website.Services
         {
             try
             {
-                // TODO: Replace with actual SMS service integration (Twilio, Kavenegar, etc.)
-                // For now, just log the SMS that would be sent
-
-                _logger.LogInformation("SMS WOULD BE SENT - To: {Recipient}, Message: {Message}",
-                    notification.Recipient, notification.Message?.Substring(0, Math.Min(50, notification.Message.Length)));
-
-                // Simulate SMS sending delay
-                await Task.Delay(100);
-
-                // In a real implementation, you would use:
-                // var smsService = new SmsService();
-                // return await smsService.SendSmsAsync(notification.Recipient, notification.Message);
-
+                await _gateways.SendSms(notification.Recipient, notification.Message ?? "");
                 return (true, null);
+            }
+            catch (GatewayException ex)
+            {
+                return (false, ex.Message);
             }
             catch (Exception ex)
             {
