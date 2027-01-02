@@ -208,6 +208,8 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<MoneyService>();
 builder.Services.AddScoped<PriceService>();
 builder.Services.AddScoped<PatientRegistry>();
+builder.Services.AddScoped<PatientAccountService>();
+builder.Services.AddScoped<AccountEmails>();
 
 // Payment and SMS companies. Add another one here, and the super admin can choose it.
 builder.Services.AddHttpClient<GatewayClient>(client => client.Timeout = TimeSpan.FromSeconds(15))
@@ -226,6 +228,10 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("signup", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+    // Sending and guessing codes, for each account.
+    options.AddPolicy("phonecode", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromHours(1) }));
 });
 builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();

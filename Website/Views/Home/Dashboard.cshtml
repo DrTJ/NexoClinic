@@ -456,7 +456,7 @@
                         var dayText = RoyaClinic.Website.Helpers.PersianDateHelper.GregorianToPersian(d, "dd");
                         var pc2 = new System.Globalization.PersianCalendar();
                         var monthIndex = pc2.GetMonth(d);
-                        var monthNames = new[] { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
+                        var monthNames = RoyaClinic.Website.Helpers.PersianDateHelper.Months;
                         var monthNameFa = monthNames[Math.Max(1, Math.Min(12, monthIndex)) - 1];
                         var dayName = new System.Globalization.CultureInfo("fa-IR").DateTimeFormat.GetDayName(d.DayOfWeek);
                         <a class="btn btn-sm @(isSelected ? "btn-primary" : "btn-outline-primary")"

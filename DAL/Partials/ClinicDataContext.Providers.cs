@@ -20,6 +20,7 @@ public partial class ClinicDataContext
 
         ConfigureSubscriptions(modelBuilder);
         ConfigureInsuranceRules(modelBuilder);
+        ConfigurePatientAccounts(modelBuilder);
         ConfigureClinics(modelBuilder);
 
         modelBuilder.Entity<ServicePrice>(entity =>

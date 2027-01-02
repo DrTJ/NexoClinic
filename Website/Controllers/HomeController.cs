@@ -27,6 +27,10 @@ public class HomeController : Controller
     [Authorize]
     public IActionResult Index()
     {
+        if (User.IsInRole(AuthorizationConstants.PatientRole) && !User.HasClaim(c => c.Type == ClinicScope.ClaimType))
+        {
+            return RedirectToAction("Index", "MyHealth");
+        }
         return View();
     }
 

@@ -1,0 +1,140 @@
+/* The look of Nexo Clinic, for the pages without a menu: signing in, signing up, and the patient's own pages.
+   Names and values come from the Figma file "Nexo Clinic". Each soft color has one meaning everywhere:
+   pink is the patient, blue the clinic, yellow a permission or something that waits for an answer. */
+@font-face { font-family: Vazirmatn; src: url("../lib/vazirmatn/Vazirmatn.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --nx-color-bg: #fff; --nx-color-field: #f6f7f9; --nx-color-deep: #edf1f6; --nx-color-line: #e2e6eb; --nx-color-ink: #242a35; --nx-color-muted: #5d6573;
+  --nx-color-action: #3f6593; --nx-color-on-action: #fff; --nx-color-danger: #a32f3d;
+  --nx-color-patient: #fadcdd; --nx-color-clinic: #d6e7fa; --nx-color-permission: #fbe7a8;
+  --nx-color-soft-patient: #fdf1f0; --nx-color-soft-clinic: #eef5fd; --nx-color-soft-permission: #fef7e0;
+  --nx-color-ring-patient: #ec8f98; --nx-color-ring-clinic: #7dafe6;
+  --nx-radius-control: 12px; --nx-radius-card: 20px; --nx-radius-panel: 28px; --nx-radius-pill: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nx-color-bg: #1c1e22; --nx-color-field: #23262b; --nx-color-deep: #2b2f36; --nx-color-line: #383d46; --nx-color-ink: #e6e8ec; --nx-color-muted: #a6adb8;
+    --nx-color-action: #a3bfe0; --nx-color-on-action: #152232; --nx-color-danger: #f2a7ae;
+    --nx-color-patient: #5a383e; --nx-color-clinic: #2f4a69; --nx-color-permission: #5c4b1e;
+    --nx-color-soft-patient: #2b2124; --nx-color-soft-clinic: #20272f; --nx-color-soft-permission: #2a261b;
+    --nx-color-ring-patient: #e08a93;
+  }
+}
+
+/* ---- Text */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nx-color-bg); color: var(--nx-color-ink); font: 400 1rem/1.85 Vazirmatn, Tahoma, sans-serif; font-feature-settings: "ss01"; /* shows 0-9 as Persian digits */ }
+.latin { font-feature-settings: normal; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+h1 { font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.1875rem); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+h2 { font-size: 1.1875rem; font-weight: 600; line-height: 1.6; }
+p { text-wrap: pretty; }
+a { color: var(--nx-color-action); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+strong { font-weight: 600; }
+.muted { color: var(--nx-color-muted); font-size: .875rem; line-height: 1.75; }
+.text-danger { color: var(--nx-color-danger); font-size: .875rem; }
+:focus-visible { outline: 3px solid var(--nx-color-ring-clinic); outline-offset: 2px; }
+
+/* ---- Signing in and up: one column, beside a picture on large screens */
+.logo { display: inline-flex; align-items: center; gap: 12px; color: inherit; font-size: 1.25rem; font-weight: 600; line-height: 1.6; text-decoration: none; }
+.ring-patient { stroke: var(--nx-color-ring-patient); }
+.ring-clinic { stroke: var(--nx-color-ring-clinic); }
+.auth { min-height: 100vh; display: grid; }
+.auth main { width: 100%; max-width: 520px; margin: auto; padding: 32px 20px 48px; display: grid; gap: 20px; }
+.auth main > .logo { justify-self: start; }
+.auth main > header { display: grid; gap: 4px; margin-top: 8px; }
+@media (min-width: 960px) {
+  .auth { grid-template-columns: 1fr 48%; }
+  .auth::after { content: ""; position: sticky; top: 24px; height: calc(100vh - 48px); margin: 24px 0 24px 24px; border-radius: var(--nx-radius-panel); background: url("../images/patient-at-home.webp") 35% center / cover; }
+  .auth.doctor::after { background-image: url("../images/doctor.webp"); background-position: 60% center; }
+}
+
+/* ---- The patient's pages */
+.bar { border-bottom: 1px solid var(--nx-color-line); }
+.bar > div { max-width: 1240px; margin: auto; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; }
+.bar form { margin-inline-start: auto; }
+.page { max-width: 1240px; margin: auto; padding: 36px 20px 72px; display: grid; gap: 32px; }
+.page.narrow { max-width: 560px; }
+.page > header { display: grid; gap: 2px; }
+@media (max-width: 719px) { .bar nav { order: 1; width: 100%; } }
+.columns { display: grid; gap: 32px 56px; }
+.columns > *, section { display: grid; gap: 12px; align-content: start; }
+@media (min-width: 960px) {
+  .columns { grid-template-columns: minmax(0, 1fr) 380px; }
+  .columns > * { gap: 32px; }
+}
+@media (max-width: 959px) {
+  /* On a phone the next appointment comes before the records. */
+  .columns > * { display: contents; }
+  .columns .later { order: 1; }
+  .columns .last { order: 2; }
+}
+
+/* ---- Parts */
+.segments { display: flex; gap: 4px; overflow-x: auto; }
+.segments.box { justify-self: start; max-width: 100%; padding: 5px; border-radius: var(--nx-radius-pill); background: var(--nx-color-field); }
+.segments a { flex: none; padding: 7px 15px; border-radius: var(--nx-radius-pill); color: var(--nx-color-muted); font-size: .875rem; font-weight: 500; line-height: 1.7; text-decoration: none; }
+.segments a:hover { color: var(--nx-color-ink); }
+.segments [aria-current] { background: var(--nx-color-clinic); color: var(--nx-color-ink); font-weight: 600; }
+.patient { background: var(--nx-color-patient); }
+.clinic { background: var(--nx-color-clinic); }
+.permission { background: var(--nx-color-permission); }
+.plain { background: var(--nx-color-deep); }
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 24px; overflow: hidden; }
+.figures a { padding: 16px 20px 14px; color: inherit; font-size: .875rem; font-weight: 500; line-height: 1.6; text-decoration: none; }
+.figures a:hover { text-decoration: underline; }
+.figures a:focus-visible { outline-offset: -3px; }
+.figures strong { display: block; font-size: 2rem; font-weight: 700; line-height: 1.4; }
+@media (max-width: 559px) { .figures { grid-template-columns: 1fr 1fr; } }
+.rows { list-style: none; }
+.rows li { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--nx-color-line); }
+.rows li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rows strong, .rows .muted { display: block; }
+.rows li > a::after { content: ""; position: absolute; inset: 0; } /* the whole row opens it */
+.round { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: .875rem; font-weight: 600; }
+.chip { flex: none; padding: 3px 11px; border-radius: var(--nx-radius-pill); font-size: .875rem; font-weight: 500; line-height: 1.6; }
+.back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.card, .panel { border-radius: 24px; background: var(--nx-color-field); }
+.panel { padding: 20px 22px 22px; display: grid; gap: 14px; }
+.page > .panel { max-width: 720px; }
+.panel.blue { background: var(--nx-color-soft-clinic); border-radius: var(--nx-radius-panel); }
+.panel.yellow { background: var(--nx-color-soft-permission); border-radius: var(--nx-radius-panel); }
+.between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }
+.steps { list-style: none; display: grid; gap: 12px; }
+.steps li { display: flex; align-items: center; gap: 12px; }
+dl { display: grid; gap: 14px; }
+dt { color: var(--nx-color-muted); font-size: .875rem; }
+dd { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---- Messages */
+.alert { padding: 12px 18px; border-radius: 16px; background: var(--nx-color-soft-clinic); }
+.alert-warning, .alert-secondary { background: var(--nx-color-soft-permission); }
+.alert-danger { background: var(--nx-color-soft-patient); color: var(--nx-color-danger); }
+.alert ul { list-style: none; }
+.validation-summary-valid { display: none; }
+
+/* ---- Forms */
+form { display: grid; gap: 16px; }
+.form-group { display: grid; gap: 6px; align-content: start; }
+.form-group > label { font-size: .875rem; font-weight: 500; line-height: 1.6; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px 12px; }
+.pair.wide { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.form-control { width: 100%; min-height: 48px; padding: 9px 16px; border: 1px solid var(--nx-color-line); border-radius: var(--nx-radius-control); background: var(--nx-color-bg); color: inherit; font: inherit; line-height: 1.75; }
+.form-control:focus { border-color: var(--nx-color-action); outline: 1px solid var(--nx-color-action); outline-offset: 0; }
+.form-control[dir=ltr] { text-align: right; }
+.form-control[readonly] { background: transparent; }
+select.form-control { appearance: none; padding-left: 40px; background: var(--nx-color-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23868e9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 4 4 4-4'/%3E%3C/svg%3E") no-repeat left 14px center; }
+.input-validation-error { border-color: var(--nx-color-danger); }
+.form-control.code { min-height: 64px; font-size: 1.75rem; font-weight: 600; letter-spacing: .5em; text-indent: .5em; text-align: center; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--nx-color-action); }
+.btn { min-height: 52px; padding: 13px 24px; border: 1px solid var(--nx-color-muted); border-radius: var(--nx-radius-control); background: transparent; color: var(--nx-color-ink); display: inline-grid; place-items: center; font: inherit; font-weight: 600; line-height: 1.5; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--nx-color-deep); }
+.btn-primary { border-color: transparent; background: var(--nx-color-action); color: var(--nx-color-on-action); }
+.btn-primary:hover { background: color-mix(in srgb, var(--nx-color-action) 88%, #000); }
+.btn.small { flex: none; min-height: 40px; padding: 6px 18px; border-color: var(--nx-color-line); border-radius: var(--nx-radius-pill); background: var(--nx-color-bg); font-size: .9375rem; }
+.btn.small.btn-primary { border-color: transparent; background: var(--nx-color-action); }
+.link { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--nx-color-action); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+/* Two pages are shared with the clinic's own look, and keep its names. */
+.card-body, .card-footer { padding: 20px 22px; display: grid; gap: 14px; }
+.card-footer { padding-top: 0; }

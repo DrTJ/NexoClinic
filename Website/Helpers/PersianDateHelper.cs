@@ -5,6 +5,22 @@ namespace RoyaClinic.Website.Helpers
     public static class PersianDateHelper
     {
         private static readonly PersianCalendar _persianCalendar = new();
+
+        public static readonly string[] Months =
+            { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
+
+        /// <summary>In the order of <see cref="DayOfWeek"/>.</summary>
+        public static readonly string[] Days = { "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه" };
+
+        /// <summary>The month of a date, as in "دی 1405".</summary>
+        public static string Month(DateTime date) => $"{Months[_persianCalendar.GetMonth(date) - 1]} {_persianCalendar.GetYear(date)}";
+
+        /// <summary>A date for reading, as in "8 دی 1405". The year of today is left out.</summary>
+        public static string InWords(DateTime date)
+        {
+            var year = _persianCalendar.GetYear(date);
+            return $"{_persianCalendar.GetDayOfMonth(date)} {Months[_persianCalendar.GetMonth(date) - 1]}" + (year == _persianCalendar.GetYear(DateTime.Now) ? "" : $" {year}");
+        }
         
         // Persian numerals to English numerals mapping
         private static readonly Dictionary<char, char> PersianToEnglishDigits = new()

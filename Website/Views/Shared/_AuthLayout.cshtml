@@ -1,33 +1,24 @@
 @{
     Layout = null;
-    var title = ViewData["Title"] ?? "RoyaClinic";
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@title - RoyaClinic</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
-    <link rel="stylesheet" href="~/lib/fontawesome.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - نکسو کلینیک</title>
+    <link rel="stylesheet" href="~/css/nexo.css" asp-append-version="true" />
 </head>
-<body class="auth-bg">
-    <main class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
-        <div class="w-100" style="max-width: 430px;">
-            <div class="card shadow-sm border-0 auth-card">
-                <div class="card-body p-4 p-md-5">
-                    @RenderBody()
-                </div>
-            </div>
-        </div>
+<body class="auth @ViewData["Picture"]">
+    <main>
+        <partial name="_Logo" />
+        <partial name="_Messages" />
+        @RenderBody()
     </main>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    @if (IsSectionDefined("Scripts"))
+    {
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        @await RenderSectionAsync("Scripts")
+    }
 </body>
 </html>
-
-

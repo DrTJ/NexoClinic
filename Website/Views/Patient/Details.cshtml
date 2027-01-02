@@ -45,6 +45,24 @@
                         </div>
                     </div>
                     <div class="card-body">
+                        @if (Model.PersonId != null && !string.IsNullOrEmpty(Model.Phone) && Model.Phone != Model.CheckedPhone)
+                        {
+                            <form asp-action="ConfirmPhone" asp-route-id="@Model.PatientId" method="post" class="alert alert-warning">
+                                <input type="hidden" name="phone" value="@Model.Phone" />
+                                <p class="mb-2">
+                                    @if (string.IsNullOrEmpty(Model.CheckedPhone))
+                                    {
+                                        <strong>آیا <span dir="ltr">@Model.Phone</span> شماره خود بیمار است؟</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong>شماره این بیمار از <span dir="ltr">@Model.CheckedPhone</span> به <span dir="ltr">@Model.Phone</span> تغییر کرده است. آیا شماره تازه مال خود بیمار است؟</strong>
+                                    }
+                                    صاحب شماره‌ای که تأیید کنید، می‌تواند در سایت حساب بسازد و سوابق این بیمار در کلینیک شما را ببیند. اول از خود بیمار بپرسید.
+                                </p>
+                                <button type="submit" class="btn btn-sm btn-primary">بله، شماره خود بیمار است</button>
+                            </form>
+                        }
                         <h5 class="text-primary border-bottom pb-2 mb-3">اطلاعات اولیه</h5>
                         
                         <div class="row">

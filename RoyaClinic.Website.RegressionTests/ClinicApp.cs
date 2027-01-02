@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -20,6 +21,9 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
 {
     public const string Password = "Test-Pass1!";
     private bool _dropped;
+
+    // Every test starts the application, and each one would hold a file watcher. Linux allows 128 of them.
+    static ClinicApp() => Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "1");
 
     /// <summary>More settings. Fill them before the first use of the app.</summary>
     public Dictionary<string, string> Settings { get; } = new();
@@ -85,6 +89,11 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
                 .AddInterceptors(sp.GetRequiredService<RoyaClinic.DAL.AuditLogInterceptor>()));
         });
     }
+
+    /// <summary>A company's key as the application stores it.</summary>
+    public string Protect(string key) => Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("Gateways.v1").Protect(key);
+
+    public void StoreFile(string name, string content) => File.WriteAllText(Path.Combine(_files, name), content);
 
     public HttpClient Browser() => CreateClient(new WebApplicationFactoryClientOptions
     {

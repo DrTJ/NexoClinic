@@ -3,26 +3,13 @@
 @model SubscriptionPageViewModel
 @{
     ViewData["Title"] = "اشتراک کلینیک";
-    // A clinic that never had a subscription cannot use the menus, so it does not see them.
-    var blocked = Model.Current == null && !Model.HasEnded;
-    Layout = blocked ? "~/Views/Shared/_AuthLayout.cshtml" : "~/Views/Shared/_DashboardLayout.cshtml";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
-<div class="@(blocked ? "" : "container-fluid py-3")">
-    <h1 class="h4 mb-3">@(blocked ? $"{Model.ClinicTitle} هنوز فعال نیست" : ViewData["Title"])</h1>
+<div class="container-fluid py-3">
+    <h1 class="h4 mb-3">@ViewData["Title"]</h1>
 
-    @if (blocked)
-    {
-        foreach (var (key, kind) in new[] { ("SuccessMessage", "success"), ("ErrorMessage", "danger") })
-        {
-            if (TempData[key] is string message)
-            {
-                <div class="alert alert-@kind">@message</div>
-            }
-        }
-        <p>ثبت‌نام کامل است. با خرید اشتراک، کلینیک فعال می‌شود.</p>
-    }
-    else if (Model.Current != null)
+    @if (Model.Current != null)
     {
         <div class="card">
             <div class="card-body">
@@ -49,7 +36,7 @@
     }
     else
     {
-        <h2 class="h5 mt-4">@(blocked ? "اشتراک خود را انتخاب کنید" : "تمدید یا تغییر")</h2>
+        <h2 class="h5 mt-4">تمدید یا تغییر</h2>
         @if (Model.Current?.Kind == SubscriptionKind.Paid)
         {
             <p class="text-muted">دوره جدید بعد از پایان دوره فعلی شروع می‌شود.</p>
@@ -61,7 +48,7 @@
         <div class="row">
             @foreach (var plan in Model.Plans)
             {
-                <div class="@(blocked ? "col-12" : "col-md-4") mb-3">
+                <div class="col-md-4 mb-3">
                     <div class="card h-100">
                         <div class="card-body">
                             <h3 class="h5">@plan.Name</h3>
@@ -83,7 +70,7 @@
         </div>
     }
 
-    @if (!blocked && Model.History.Count > 0)
+    @if (Model.History.Count > 0)
     {
         <h2 class="h5 mt-3">دوره‌ها</h2>
         <div class="table-responsive">
@@ -97,12 +84,5 @@
                 </tbody>
             </table>
         </div>
-    }
-
-    @if (blocked)
-    {
-        <form asp-controller="Account" asp-action="Logout" method="post" class="text-center mt-3">
-            <button type="submit" class="btn btn-link">خروج</button>
-        </form>
     }
 </div>

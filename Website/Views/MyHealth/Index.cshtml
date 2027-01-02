@@ -1,0 +1,88 @@
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services
+@model MyHealthViewModel
+@{
+    ViewData["Title"] = "خانه";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+    var clinics = Model.Access.Clinics;
+    var kinds = new[] { (RecordKind.Visit, "ویزیت‌ها", "clinic"), (RecordKind.Medication, "داروها", "permission"), (RecordKind.File, "فایل‌ها", "plain"), (RecordKind.Allergy, "حساسیت‌ها", "patient") };
+}
+<header>
+    <h1>سلام @Model.Access.Account?.FirstName</h1>
+    @if (Model.Access.IsOpen)
+    {
+        <p class="muted">@Model.Records.Count مورد از @clinics.Count کلینیک</p>
+    }
+</header>
+@if (!Model.Access.IsOpen)
+{
+    <partial name="_Locked" model="Model.Access" />
+}
+else
+{
+    <div class="columns">
+        <div>
+            <nav class="figures" aria-label="سوابق من">
+                @foreach (var (kind, title, color) in kinds)
+                {
+                    <a asp-action="History" asp-route-kind="@kind" class="@color">@title <strong>@Model.Records.Count(r => r.Kind == kind)</strong></a>
+                }
+            </nav>
+            <section class="later">
+                <div class="between">
+                    <h2>آخرین سوابق</h2>
+                    @if (Model.Records.Count > 5)
+                    {
+                        <a asp-action="History" class="btn small">همه سوابق</a>
+                    }
+                </div>
+                @if (Model.Records.Count == 0)
+                {
+                    <p class="muted">کلینیک‌ها هنوز چیزی ثبت نکرده‌اند.</p>
+                }
+                else
+                {
+                    <partial name="_Records" model="Model.Records.Take(5)" />
+                }
+            </section>
+        </div>
+        <div>
+            <section>
+                <h2>نوبت‌های پیش رو</h2>
+                @if (Model.Upcoming.Count == 0)
+                {
+                    <p class="muted">نوبتی ندارید.</p>
+                }
+                else
+                {
+                    <ul class="rows">
+                        @foreach (var a in Model.Upcoming)
+                        {
+                            <li>
+                                <span class="round clinic"><partial name="_Icon" model='"Calendar"' /></span>
+                                <div>
+                                    <strong>@PersianDateHelper.Days[(int)a.Start.DayOfWeek] @PersianDateHelper.InWords(a.Start)، @a.Start.ToString("HH:mm")</strong>
+                                    <span class="muted">@a.Service، @a.Practitioner، @a.Clinic</span>
+                                </div>
+                                <span class="chip @(a.Confirmed ? "clinic" : "permission")">@(a.Confirmed ? "تأیید شد" : "منتظر تأیید")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            <section class="last">
+                <h2>کلینیک‌های من</h2>
+                <p class="muted">هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده است.</p>
+                <ul class="rows">
+                    @foreach (var c in clinics)
+                    {
+                        <li>
+                            <div><strong>@c.Title</strong><span class="muted">@Model.Records.Count(r => r.Clinic == c) مورد</span></div>
+                            <a asp-action="History" asp-route-clinicId="@c.ClinicId" class="btn small" aria-label="سوابق @c.Title">سوابق</a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </div>
+    </div>
+}

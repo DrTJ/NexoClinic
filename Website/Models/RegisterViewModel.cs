@@ -14,30 +14,22 @@ namespace RoyaClinic.Website.Models
         [Display(Name = "نام خانوادگی")]
         public string LastName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Invalid email format")]
-        [Display(Name = "Email")]
+        [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Username is required")]
-        [StringLength(50, ErrorMessage = "Username must be between 3 and 50 characters", MinimumLength = 3)]
-        [Display(Name = "Username")]
+        [Required]
+        [StringLength(50, ErrorMessage = "نام کاربری باید بین 3 و 50 نویسه باشد", MinimumLength = 3)]
         public string UserName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password is required")]
-        [StringLength(100, ErrorMessage = "Password must be at least 6 characters long", MinimumLength = 6)]
-        [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Required, DataType(DataType.Password)]
+        [StringLength(100, ErrorMessage = "رمز باید دست‌کم 6 نویسه باشد", MinimumLength = 6)]
         public string Password { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Confirm password is required")]
-        [DataType(DataType.Password)]
-        [Display(Name = "Confirm Password")]
-        [Compare("Password", ErrorMessage = "Password and confirmation password do not match")]
+        [Required, DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "دو رمز یکی نیستند")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        [StringLength(20, ErrorMessage = "Phone number must be at most 20 characters")]
-        [Display(Name = "Phone Number")]
+        [StringLength(20)]
         public string? PhoneNumber { get; set; }
     }
 }

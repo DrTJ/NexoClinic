@@ -1,0 +1,32 @@
+@{
+    Layout = null;
+    var here = $"{ViewContext.RouteData.Values["controller"]}/{ViewContext.RouteData.Values["action"]}";
+    string? Current(params string[] pages) => pages.Contains(here) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - نکسو کلینیک</title>
+    <link rel="stylesheet" href="~/css/nexo.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="bar">
+        <div>
+            <partial name="_Logo" />
+            <nav class="segments" aria-label="صفحه‌ها">
+                <a asp-controller="MyHealth" asp-action="Index" aria-current="@Current("MyHealth/Index")">خانه</a>
+                <a asp-controller="MyHealth" asp-action="History" aria-current="@Current("MyHealth/History", "MyHealth/Visit")">سوابق</a>
+                <a asp-controller="MyHealth" asp-action="Profile" aria-current="@Current("MyHealth/Profile", "Password/Index")">حساب من</a>
+            </nav>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn small">خروج</button></form>
+        </div>
+    </div>
+    <main class="page @ViewData["Width"]">
+        <partial name="_Messages" />
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

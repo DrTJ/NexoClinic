@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -23,7 +24,28 @@ public sealed class AccessTests : IDisposable
             .Select(a => a!.ControllerName == "Account" ? "Account" : $"{a.ControllerName}.{a.ActionName}")
             .Distinct().Order();
 
-        Assert.Equal(new[] { "Account", "Auth.Login", "ClinicSignup.Index", "Home.Error", "Home.Privacy", "OnlinePayment.Return" }, open);
+        Assert.Equal(new[] { "Account", "Auth.Login", "ClinicSignup.Index", "Home.Error", "Home.Privacy", "OnlinePayment.Return", "PatientSignup.Index" }, open);
+    }
+
+    /// <summary>Anybody can sign up as a patient, so this list matters as much as the public one.</summary>
+    [Fact]
+    public async Task Only_known_pages_are_open_to_patients()
+    {
+        var policies = _app.Services.GetRequiredService<IAuthorizationPolicyProvider>();
+        using var scope = _app.Services.CreateScope();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        var patient = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, "1"), new Claim(ClaimTypes.Role, "Patient") }, "test"));
+        var open = new SortedSet<string>();
+        foreach (var endpoint in _app.Services.GetRequiredService<EndpointDataSource>().Endpoints)
+        {
+            if (endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() is not { } action || endpoint.Metadata.GetMetadata<IAllowAnonymous>() != null)
+                continue;
+            var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>()) ?? await policies.GetFallbackPolicyAsync();
+            if (policy == null || (await authorization.AuthorizeAsync(patient, null, policy)).Succeeded)
+                open.Add(action.ControllerName == "MyHealth" ? "MyHealth" : $"{action.ControllerName}.{action.ActionName}");
+        }
+
+        Assert.Equal(new[] { "Auth.ValidateToken", "Home.Index", "MyHealth", "Password.Index" }, open);
     }
 
     [Theory]

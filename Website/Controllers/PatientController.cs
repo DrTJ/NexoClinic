@@ -215,6 +215,8 @@ namespace RoyaClinic.Website.Controllers
                 {
                     patient.FirstVisitDate = DateTime.UtcNow;
                 }
+                // The form says what the number is used for.
+                patient.CheckedPhone = patient.Phone;
                 var result = await _registry.Save(patient, identityType, reviewed);
                 if (result.Status != RegistryStatus.Ok)
                 {
@@ -281,6 +283,10 @@ namespace RoyaClinic.Website.Controllers
                 item.FirstName = patient.FirstName;
                 item.LastName = patient.LastName;
                 item.Email = patient.Email;
+                if (item.Phone != patient.Phone)
+                {
+                    item.CheckedPhone = patient.Phone;
+                }
                 item.Phone = patient.Phone;
                 item.DateOfBirth = patient.DateOfBirth;
                 item.DateOfBirthShamsi = patient.DateOfBirthShamsi;
@@ -324,6 +330,31 @@ namespace RoyaClinic.Website.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+
+        // POST: Patient/ConfirmPhone/5
+        // The clinic asked the patient, and the number is the patient's own.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmPhone(long id, string? phone)
+        {
+            var patient = await _context.Patients.FirstOrDefaultAsync(p => p.PatientId == id && !p.IsDeleted);
+            if (patient == null)
+            {
+                return NotFound();
+            }
+            // Only the number that was on the screen. It could have changed again.
+            if (phone == patient.Phone)
+            {
+                patient.CheckedPhone = patient.Phone;
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "شماره تلفن تأیید شد";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "شماره دوباره تغییر کرده است. آن را بررسی کنید";
+            }
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         // POST: Patient/Delete/5
         [HttpPost]

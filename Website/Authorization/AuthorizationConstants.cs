@@ -17,6 +17,7 @@ namespace RoyaClinic.Website.Authorization
         public const string DoctorOrAdminPolicy = "DoctorOrAdmin";
         public const string ReceptionistOrAdminPolicy = "ReceptionistOrAdmin";
         public const string MedicalStaffPolicy = "MedicalStaff"; // Doctors, Nurses, Admins
+        public const string PatientOnlyPolicy = "PatientOnly";
         public const string ClinicStaffPolicy = "ClinicStaff"; // All staff except patients
 
         // Permission Claims

@@ -5,8 +5,7 @@
 @{
     ViewData["Title"] = "تقویم نوبت‌ها";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
-    string[] days = { "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه" };
-    string[] months = { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
+    var (days, months) = (PersianDateHelper.Days, PersianDateHelper.Months);
     var persian = new PersianCalendar();
     var view = Model.Monthly ? "monthly" : "weekly";
     string To(DateTime date, string v) => Url.Action("Calendar", "Appointment", new { id = "", date = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), view = v, employeeId = Model.EmployeeId })!;

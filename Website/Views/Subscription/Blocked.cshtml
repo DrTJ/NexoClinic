@@ -1,0 +1,56 @@
+@using RoyaClinic.Website.Helpers
+@model SubscriptionPageViewModel
+@{
+    ViewData["Title"] = "انتخاب اشتراک";
+    ViewData["Picture"] = "doctor";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+<header>
+    <h1>@Model.ClinicTitle هنوز فعال نیست</h1>
+    <p>ثبت‌نام کامل است. با خرید اشتراک، کلینیک فعال می‌شود.</p>
+</header>
+@if (Model.WaitingTransfer != null)
+{
+    <p class="alert alert-warning">واریز شما برای «@Model.WaitingTransfer.PlanName» ثبت شده و در انتظار تأیید است.</p>
+}
+@if (!Model.MayBuy)
+{
+    <p>خرید اشتراک با مدیر کلینیک است.</p>
+}
+else if (Model.Plans.Count == 0)
+{
+    <p>هنوز اشتراکی برای فروش تعریف نشده است. لطفاً با پشتیبانی تماس بگیرید.</p>
+}
+else
+{
+    @if (!Model.OnlinePayment)
+    {
+        <p class="alert" style="white-space: pre-line">@(Model.TransferInstructions == "" ? "پرداخت با واریز بانکی است. برای شماره حساب با پشتیبانی تماس بگیرید." : Model.TransferInstructions)</p>
+    }
+    @foreach (var plan in Model.Plans)
+    {
+        <section class="panel">
+            <div class="between">
+                <h2>@plan.Name</h2>
+                <p><strong>@Money.Format(plan.Price)</strong> <span class="muted">برای @SubscriptionDisplay.Length(plan.Days)</span></p>
+            </div>
+            <p>@SubscriptionDisplay.Services(plan.MaxServices)، @SubscriptionDisplay.Storage(plan.StorageMb)</p>
+            @if (!string.IsNullOrWhiteSpace(plan.Description))
+            {
+                <p class="muted">@plan.Description</p>
+            }
+            <form asp-action="Buy" method="post">
+                <input type="hidden" name="planId" value="@plan.PlanId" />
+                @if (!Model.OnlinePayment)
+                {
+                    <div class="form-group">
+                        <label for="note-@plan.PlanId">شماره پیگیری و تاریخ واریز</label>
+                        <input id="note-@plan.PlanId" name="note" class="form-control" maxlength="500" required />
+                    </div>
+                }
+                <button type="submit" class="btn btn-primary">@(Model.OnlinePayment ? "پرداخت آنلاین" : "واریز کردم")</button>
+            </form>
+        </section>
+    }
+}
+<form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="link">خروج</button></form>

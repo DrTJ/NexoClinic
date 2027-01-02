@@ -1,0 +1,31 @@
+@model RoyaClinic.Website.Services.PatientAccess
+@if (Model.Account == null)
+{
+    <div class="panel yellow">
+        <h2>مشخصات خود را کامل کنید</h2>
+        <p>برای پیدا کردن سوابق شما، کد ملی و شماره موبایل لازم است.</p>
+        <p><a class="btn btn-primary" asp-action="Profile">تکمیل مشخصات</a></p>
+    </div>
+}
+else if (!Model.User.PhoneNumberConfirmed)
+{
+    <div class="panel yellow">
+        <h2>موبایل شما هنوز تأیید نشده است</h2>
+        <p>سوابق درمانی فقط بعد از تأیید شماره <span dir="ltr">@Model.User.PhoneNumber</span> باز می‌شود.</p>
+        <p><a class="btn btn-primary" asp-action="ConfirmPhone">تأیید موبایل</a></p>
+    </div>
+}
+else
+{
+    @* The same words whether or not somebody has this identity number. Otherwise anybody could find out who is a patient. *@
+    <div class="panel yellow">
+        <h2>هنوز سابقه‌ای با این مشخصات پیدا نشد</h2>
+        <p>هیچ کلینیکی این شماره مدرک را همراه با موبایل <span dir="ltr">@Model.User.PhoneNumber</span> تأیید نکرده است. اگر بیمار کلینیکی هستید:</p>
+        <ol class="steps">
+            <li><span class="round permission">1</span> با مدرک شناسایی به کلینیک خود بروید</li>
+            <li><span class="round patient">2</span> بخواهید شماره موبایل شما را در پرونده تأیید کنند</li>
+            <li><span class="round clinic">3</span> این صفحه را دوباره باز کنید</li>
+        </ol>
+        <p><a asp-action="Profile">بررسی مشخصات من</a></p>
+    </div>
+}
