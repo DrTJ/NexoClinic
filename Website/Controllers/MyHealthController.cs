@@ -44,7 +44,7 @@ namespace RoyaClinic.Website.Controllers
             var access = await Access();
             return View(new MyHealthViewModel
             {
-                Access = access, Upcoming = await _patients.Upcoming(access), Records = await _patients.History(access)
+                Access = access, Upcoming = await _patients.Upcoming(access), Records = await _patients.History(access), Referrals = await _patients.Referrals(access)
             });
         }
 

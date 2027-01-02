@@ -199,7 +199,8 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/Create
-        public async Task<IActionResult> Create()
+        // The form itself takes the patient from the address, if one is named there.
+        public async Task<IActionResult> Create(long? patientId)
         {
             await LoadFormLists();
             return View();

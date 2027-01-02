@@ -1,0 +1,135 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services
+@model ReferralPageViewModel
+@{
+    var v = Model.View;
+    var r = v.Referral;
+    ViewData["Title"] = $"ارجاع {v.Patient.Name}";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var waiting = r.Status == ReferralStatus.Sent;
+    string When(DateTime utc) => $"{PersianDateHelper.InWords(utc.ToLocalTime())}، {utc.ToLocalTime():HH:mm}";
+}
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap align-items-center mb-3">
+        <h1 class="h4 mb-0 ml-3">@ViewData["Title"]</h1>
+        <partial name="_Status" model="(r.Status, r.ToSeenAt != null)" />
+        <a asp-action="Index" asp-route-sent="@(v.IsSender ? "true" : null)" class="btn btn-secondary btn-sm mr-auto">بازگشت به صندوق</a>
+    </div>
+    <div class="row">
+        <div class="col-lg-4 order-lg-2">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">بیمار</h2></div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        @foreach (var (name, value) in new (string, string?)[] { ("نام", v.Patient.Name), ("کد ملی", v.Patient.NationalCode), ("نام پدر", v.Patient.FatherName), ("جنسیت", v.Patient.Gender),
+                            ("تاریخ تولد", v.Patient.DateOfBirth == default ? null : PersianDateHelper.GregorianToPersian(v.Patient.DateOfBirth.ToDateTime(default))), ("تلفن", v.Patient.Phone), ("ایمیل", v.Patient.Email), ("نشانی", v.Patient.Address) })
+                        {
+                            if (!string.IsNullOrWhiteSpace(value))
+                            {
+                                <dt class="text-muted font-weight-normal">@name</dt><dd>@value</dd>
+                            }
+                        }
+                    </dl>
+                </div>
+                @if (v.MyPatientId is long mine)
+                {
+                    <div class="card-footer">
+                        <a asp-controller="Patient" asp-action="Details" asp-route-id="@mine" class="btn btn-primary btn-sm">پرونده بیمار</a>
+                        @if (!v.IsSender)
+                        {
+                            <a asp-controller="Appointment" asp-action="Create" asp-route-patientId="@mine" class="btn btn-success btn-sm">ثبت نوبت</a>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">@(v.IsSender ? "فرستاده شد به" : "فرستنده")</h2></div>
+                <div class="card-body">
+                    <strong>@v.Other.Title</strong>
+                    @if (!string.IsNullOrWhiteSpace(v.Other.Phone)) { <div dir="ltr" class="text-right">@v.Other.Phone</div> }
+                    @foreach (var place in v.Other.Places) { <div class="text-muted">@place</div> }
+                    @if (r.ForWhom != null) { <div class="mt-2">برای: @r.ForWhom</div> }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            @if (waiting && !v.IsSender)
+            {
+                <div class="card card-primary card-outline">
+                    <div class="card-body">
+                        <p>با پذیرفتن، بیمار و مدارک او به پرونده‌های کلینیک شما اضافه می‌شود و می‌توانید برایش نوبت ثبت کنید.</p>
+                        <form asp-action="Accept" asp-route-id="@r.ReferralId" method="post" class="d-inline"><button type="submit" class="btn btn-success">می‌پذیرم</button></form>
+                        <button type="button" class="btn btn-outline-danger" data-toggle="collapse" data-target="#decline" aria-expanded="false" aria-controls="decline">نمی‌پذیرم</button>
+                        <form asp-action="Decline" asp-route-id="@r.ReferralId" method="post" id="decline" class="collapse mt-3">
+                            <label for="reason">دلیل (کلینیک فرستنده آن را می‌بیند)</label>
+                            <textarea id="reason" name="reason" class="form-control mb-2" rows="2" maxlength="@ReferralService.MaxText" required></textarea>
+                            <button type="submit" class="btn btn-danger btn-sm">ارسال پاسخ</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            @if (v.FilesToAdd > 0)
+            {
+                <form asp-action="AddFiles" asp-route-id="@r.ReferralId" method="post" class="alert alert-info d-flex justify-content-between align-items-center">
+                    <span>@v.FilesToAdd مدرک از @v.Other.Title هنوز در پرونده بیمار نزد شما نیست.</span>
+                    <button type="submit" class="btn btn-light btn-sm">افزودن به پرونده</button>
+                </form>
+            }
+            @foreach (var step in v.Steps)
+            {
+                var e = step.Entry;
+                var said = e.Kind switch
+                {
+                    ReferralEntryKind.Accepted => "ارجاع را پذیرفت", ReferralEntryKind.Declined => "ارجاع را نپذیرفت", ReferralEntryKind.Withdrawn => "ارجاع را پس گرفت",
+                    ReferralEntryKind.Opened => "ارجاع را باز کرد", ReferralEntryKind.FileOpened => "این مدرک را باز کرد:", _ => null
+                };
+                if (said != null && e.Kind != ReferralEntryKind.Declined)
+                {
+                    <p class="text-muted small mb-3">@When(e.CreatedAt) @e.UserName (@step.Clinic) @said <bdi>@(e.Kind == ReferralEntryKind.FileOpened ? e.Text : null)</bdi></p>
+                }
+                else
+                {
+                    <div class="card @(step.IsMine ? "bg-light" : null)">
+                        <div class="card-body">
+                            <div class="text-muted small mb-1">@e.UserName، @step.Clinic، @When(e.CreatedAt)</div>
+                            @if (said != null) { <strong>@said</strong> }
+                            @if (e.Text != null) { <p class="mb-2" style="white-space: pre-line">@e.Text</p> }
+                            @foreach (var f in step.Files)
+                            {
+                                <a asp-action="File" asp-route-id="@f.Id" class="btn btn-default btn-sm mb-1">
+                                    <i class="fas fa-file-download"></i> <bdi>@f.Name</bdi> <span class="text-muted">(@f.Type، @PatientDocumentViewModel.FormatFileSize(f.Size))</span>
+                                    @if (f.IsConfidential) { <span class="badge badge-warning">محرمانه</span> }
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            @if (r.Status is ReferralStatus.Sent or ReferralStatus.Accepted)
+            {
+                <form asp-action="Write" asp-route-id="@r.ReferralId" method="post" enctype="multipart/form-data" class="card">
+                    <div class="card-header"><h2 class="card-title">@(r.Status == ReferralStatus.Accepted ? "پاسخ یا نتیجه" : "پیام")</h2></div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="text" class="sr-only">متن</label>
+                            <textarea id="text" name="text" class="form-control" rows="3" maxlength="@ReferralService.MaxText" placeholder="برای @v.Other.Title بنویسید"></textarea>
+                        </div>
+                        @if (Model.Attachments != null)
+                        {
+                            <partial name="_Attachments" model="Model.Attachments" />
+                        }
+                        <button type="submit" class="btn btn-primary">ارسال</button>
+                    </div>
+                </form>
+            }
+            @if (waiting && v.IsSender)
+            {
+                <form asp-action="Withdraw" asp-route-id="@r.ReferralId" method="post" onsubmit="return confirm('این ارجاع پس گرفته شود؟ کلینیک گیرنده دیگر آن را نمی‌بیند.')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">پس گرفتن ارجاع</button>
+                    <span class="text-muted small">تا وقتی پذیرفته نشده است.</span>
+                </form>
+            }
+        </div>
+    </div>
+</div>

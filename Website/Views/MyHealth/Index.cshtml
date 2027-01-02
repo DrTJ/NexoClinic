@@ -72,7 +72,7 @@ else
             </section>
             <section class="last">
                 <h2>کلینیک‌های من</h2>
-                <p class="muted">هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده است.</p>
+                <p class="muted">هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده یا با موافقت شما از کلینیک دیگری گرفته است.</p>
                 <ul class="rows">
                     @foreach (var c in clinics)
                     {
@@ -83,6 +83,29 @@ else
                     }
                 </ul>
             </section>
+            @if (Model.Referrals.Count > 0)
+            {
+                <section class="last">
+                    <h2>فرستاده‌شده بین کلینیک‌ها</h2>
+                    <ul class="rows">
+                        @foreach (var r in Model.Referrals)
+                        {
+                            var (text, color) = r.Status switch
+                            {
+                                RoyaClinic.DAL.Models.ReferralStatus.Accepted => ("پذیرفته شد", "clinic"), RoyaClinic.DAL.Models.ReferralStatus.Declined => ("پذیرفته نشد", "plain"),
+                                RoyaClinic.DAL.Models.ReferralStatus.Withdrawn => ("پس گرفته شد", "plain"), _ => ("منتظر پاسخ", "permission")
+                            };
+                            <li>
+                                <div>
+                                    <strong>از @r.From به @r.To</strong>
+                                    <span class="muted">@PersianDateHelper.InWords(r.SentAt.ToLocalTime())، @(r.Files == 0 ? "بدون مدرک" : $"{r.Files} مدرک")@(r.OpenedBy.Count > 0 ? $"، {string.Join(" و ", r.OpenedBy)} آن را باز کرد" : "")</span>
+                                </div>
+                                <span class="chip @color">@text</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
         </div>
     </div>
 }

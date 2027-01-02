@@ -13,6 +13,9 @@ namespace RoyaClinic.Website.Services
 
     public sealed record MyRecord(RecordKind Kind, long Id, DateTime Date, string Title, string? Detail, MyClinic Clinic);
 
+    /// <summary>What one clinic sent to another about this patient.</summary>
+    public sealed record MyReferral(string From, string To, DateTime SentAt, ReferralStatus Status, int Files, List<string> OpenedBy);
+
     public sealed record MyAppointment(DateTime Start, bool Confirmed, string Service, string Practitioner, string Clinic);
 
     /// <summary>What a patient account may see. Nothing, until the phone is confirmed and a clinic knows the person with it.</summary>
@@ -161,6 +164,19 @@ namespace RoyaClinic.Website.Services
                 .Concat(allergies.Select(a => new MyRecord(RecordKind.Allergy, a.PatientAllergyId, a.DiagnosisDate?.ToDateTime(default) ?? a.CreatedAt, a.AllergenName,
                     Join("حساسیت", a.Reaction), access.Records[a.PatientId])))
                 .OrderByDescending(r => r.Date).ToList();
+        }
+
+        /// <summary>Which clinic sent what to whom, and who opened it there. What was taken back is not shown unless somebody had opened it.</summary>
+        public async Task<List<MyReferral>> Referrals(PatientAccess access)
+        {
+            var ids = access.Records.Keys.ToList();
+            var found = await _context.Referrals.IgnoreQueryFilters().AsNoTracking().Include(r => r.Entries).ThenInclude(e => e.Files)
+                .Where(r => (ids.Contains(r.PatientId) || r.ReceivedPatientId != null && ids.Contains(r.ReceivedPatientId.Value)) && (r.Status != ReferralStatus.Withdrawn || r.ToSeenAt != null))
+                .OrderByDescending(r => r.SentAt).ToListAsync();
+            var clinics = found.SelectMany(r => new[] { r.FromClinicId, r.ToClinicId }).Distinct().ToList();
+            var titles = await _context.Clinics.IgnoreQueryFilters().Where(c => clinics.Contains(c.ClinicId)).ToDictionaryAsync(c => c.ClinicId, c => c.ClinicTitle);
+            return found.Select(r => new MyReferral(titles[r.FromClinicId], titles[r.ToClinicId], r.SentAt, r.Status, r.Entries.Sum(e => e.Files.Count),
+                r.Entries.Where(e => e.Kind == ReferralEntryKind.Opened).Select(e => e.UserName).Distinct().ToList())).ToList();
         }
 
         /// <summary>How many files the clinics have marked as confidential. Patients are told that they exist, and no more.</summary>

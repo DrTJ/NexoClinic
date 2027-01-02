@@ -1,0 +1,36 @@
+@model AttachmentsViewModel
+@if (Model.Documents.Count > 0)
+{
+    <div class="form-group">
+        <label>مدارک پرونده بیمار</label>
+        <div class="border rounded p-2" style="max-height: 260px; overflow-y: auto">
+            @foreach (var d in Model.Documents)
+            {
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="document-@d.PatientDocumentId" name="documents" value="@d.PatientDocumentId" checked="@Model.Chosen.Contains(d.PatientDocumentId)" />
+                    <label class="form-check-label font-weight-normal" for="document-@d.PatientDocumentId">
+                        <bdi>@d.OriginalFileName</bdi>
+                        <span class="text-muted">(@d.DocumentType.TypeName، @PatientDocumentViewModel.FormatFileSize(d.FileSize))</span>
+                        @if (d.IsConfidential) { <span class="badge badge-warning">محرمانه</span> }
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+}
+<div class="form-row">
+    <div class="form-group col-md-7">
+        <label for="files">فایل تازه</label>
+        <input type="file" id="files" name="files" class="form-control-file" multiple />
+        <small class="form-text text-muted">به پرونده بیمار هم اضافه می‌شود. هر فایل تا 10 مگابایت و همه با هم تا 25 مگابایت.</small>
+    </div>
+    <div class="form-group col-md-5">
+        <label for="documentTypeId">نوع فایل تازه</label>
+        <select id="documentTypeId" name="documentTypeId" class="form-control">
+            @foreach (var t in Model.Types)
+            {
+                <option value="@t.DocumentTypeId" selected="@(Model.DocumentTypeId == t.DocumentTypeId)">@t.TypeName</option>
+            }
+        </select>
+    </div>
+</div>

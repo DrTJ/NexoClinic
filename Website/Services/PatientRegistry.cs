@@ -141,6 +141,33 @@ namespace RoyaClinic.Website.Services
             return new(RegistryStatus.Ok, person, patient);
         }
 
+        /// <summary>
+        /// The record of a patient whom another clinic sent here, added if this clinic does not have one yet. Being sent takes
+        /// the place of looking up the number. The history starts empty, as for every other patient.
+        /// </summary>
+        public async Task<Patient> Receive(Patient sent)
+        {
+            var person = sent.PersonId == null ? null : await _context.People.FindAsync(sent.PersonId);
+            if (person != null && await _context.Patients.FirstOrDefaultAsync(p => !p.IsDeleted && p.PersonId == person.PersonId) is { } here)
+            {
+                return here;
+            }
+            var basics = person ?? new Person();
+            if (person == null)
+            {
+                CopyBasics(sent, basics);
+            }
+            var patient = new Patient
+            {
+                PersonId = person?.PersonId, NationalCode = sent.NationalCode, PatientCode = "", Notes = "", EmergencyContact = "", EmergencyPhone = "",
+                FirstVisitDate = DateTime.Now, CreatedAt = DateTime.UtcNow, CreatedBy = UserId
+            };
+            CopyBasics(basics, patient);
+            _context.Patients.Add(patient);
+            await _context.SaveChangesAsync();
+            return patient;
+        }
+
         /// <summary>Shows what the platform knows in a clinic's form.</summary>
         public static void Fill(Patient form, Person person) => CopyBasics(person, form);
 

@@ -134,6 +134,7 @@ namespace RoyaClinic.Website.Controllers
                 .Include(p => p.Gender)
                 .Include(p => p.Insurance)
                 .Include(p => p.ComplementaryInsurance)
+                .Include(p => p.PatientDocuments.Where(d => !d.IsDeleted).OrderByDescending(d => d.UploadedAt)).ThenInclude(d => d.DocumentType)
                 .FirstOrDefaultAsync(m => m.PatientId == id && !m.IsDeleted);
             if (patient == null)
             {
