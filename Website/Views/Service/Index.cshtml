@@ -79,7 +79,7 @@
                                     <tr>
                                         <td>@item.Name</td>
                                         <td>@(item.Description.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</td>
-                                        <td>$@item.Price.ToString("F2")</td>
+                                        <td>@Money.Format(item.Price)</td>
                                         <td>@item.Duration min</td>
                                         <td>@item.Category</td>
                                         <td>@item.Department?.DepartmentTitle</td>

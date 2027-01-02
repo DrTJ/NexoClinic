@@ -4,6 +4,9 @@ namespace RoyaClinic.Website.Models.Api
 {
     public class BillDto
     {
+        /// <summary>The currency of the amounts.</summary>
+        public string Currency { get; set; } = string.Empty;
+
         public long BillId { get; set; }
         public string BillNumber { get; set; } = string.Empty;
         public long? PatientId { get; set; }
@@ -36,6 +39,9 @@ namespace RoyaClinic.Website.Models.Api
 
     public class CreateBillDto
     {
+        /// <summary>From GET /api/v1/Currency. Protects a request prepared before a currency change.</summary>
+        public int? CurrencyId { get; set; }
+
         [Required]
         public long ServiceId { get; set; }
 
@@ -60,6 +66,9 @@ namespace RoyaClinic.Website.Models.Api
 
     public class UpdateBillDto
     {
+        /// <summary>From GET /api/v1/Currency. Protects a request prepared before a currency change.</summary>
+        public int? CurrencyId { get; set; }
+
         [Range(0.01, double.MaxValue)]
         public decimal? TotalCost { get; set; }
 
@@ -76,6 +85,9 @@ namespace RoyaClinic.Website.Models.Api
 
     public class RecordPaymentDto
     {
+        /// <summary>From GET /api/v1/Currency. Protects a request prepared before a currency change.</summary>
+        public int? CurrencyId { get; set; }
+
         [Required]
         [Range(0.01, double.MaxValue)]
         public decimal Amount { get; set; }

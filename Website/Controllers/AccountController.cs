@@ -117,21 +117,16 @@ namespace RoyaClinic.Website.Controllers
 
                     if (isFirstUser)
                     {
-                        // Ensure Admin role exists
-                        if (!await _roleManager.RoleExistsAsync(AuthorizationConstants.AdminRole))
+                        // The first user runs the system: administrator and super admin
+                        foreach (var role in new[] { AuthorizationConstants.AdminRole, AuthorizationConstants.SuperAdminRole })
                         {
-                            var adminRole = new AspNetRole
+                            if (!await _roleManager.RoleExistsAsync(role))
                             {
-                                Name = AuthorizationConstants.AdminRole,
-                                NormalizedName = AuthorizationConstants.AdminRole.ToUpper()
-                            };
-                            await _roleManager.CreateAsync(adminRole);
-                            _logger.LogInformation("Admin role created for first user setup.");
+                                await _roleManager.CreateAsync(new AspNetRole { Name = role, NormalizedName = role.ToUpperInvariant() });
+                            }
+                            await _userManager.AddToRoleAsync(user, role);
                         }
-
-                        // Assign Admin role to the first user
-                        await _userManager.AddToRoleAsync(user, AuthorizationConstants.AdminRole);
-                        _logger.LogInformation("First user {Email} has been assigned Admin role with all privileges.", user.Email);
+                        _logger.LogInformation("First user {Email} has been made administrator and super admin.", user.Email);
                     }
 
                     // Store first and last name as claims (employee onboarding will create the Employee record later)

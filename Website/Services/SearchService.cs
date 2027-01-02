@@ -12,8 +12,11 @@ namespace RoyaClinic.Website.Services
     {
         private readonly ClinicDataContext _context;
 
-        public SearchService(ClinicDataContext context)
+        private readonly MoneyService _money;
+
+        public SearchService(ClinicDataContext context, MoneyService money)
         {
+            _money = money;
             _context = context;
         }
 
@@ -312,25 +315,27 @@ namespace RoyaClinic.Website.Services
         {
             var bills = await _context.Bills
                 .Include(b => b.Patient)
+                .Include(b => b.BillStatus)
                 .Where(b => b.Patient != null && (
                     b.Patient.FirstName.Contains(searchTerm) ||
                     b.Patient.LastName.Contains(searchTerm) ||
                     b.BillNumber.Contains(searchTerm)))
                 .Take(limit)
                 .OrderByDescending(b => b.CreatedAt)
+                .ToListAsync();
+
+            return bills
                 .Select(b => new SearchResultItem
                 {
                     Id = b.Id,
                     Title = $"صورتحساب {b.BillNumber} - {b.Patient.FirstName} {b.Patient.LastName}",
-                    Subtitle = $"مبلغ: {b.TotalCost:N0} تومان",
-                    Description = $"وضعیت: {b.BillStatus.StatusName ?? "نامشخص"} | تاریخ: {b.CreatedAt:yyyy-MM-dd}",
+                    Subtitle = $"مبلغ: {_money.Format(b.TotalCost)}",
+                    Description = $"وضعیت: {b.BillStatus?.StatusName ?? "نامشخص"} | تاریخ: {b.CreatedAt:yyyy-MM-dd}",
                     Url = $"/Bill/Details/{b.Id}",
                     EntityType = "Bill",
                     RelevanceScore = 1
                 })
-                .ToListAsync();
-
-            return bills;
+                .ToList();
         }
 
         private async Task<List<SearchResultItem>> SearchServices(string searchTerm, int limit)

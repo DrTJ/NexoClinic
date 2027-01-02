@@ -21,8 +21,11 @@ namespace RoyaClinic.Website.Api
         private readonly AppointmentService _appointmentService;
         private readonly ILogger<AppointmentsController> _logger;
 
-        public AppointmentsController(ClinicDataContext context, AppointmentService appointmentService, ILogger<AppointmentsController> logger)
+        private readonly MoneyService _money;
+
+        public AppointmentsController(ClinicDataContext context, AppointmentService appointmentService, ILogger<AppointmentsController> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _appointmentService = appointmentService;
             _logger = logger;
@@ -67,6 +70,7 @@ namespace RoyaClinic.Website.Api
                 TreatmentNotes = a.TreatmentNotes,
                 CreatedAt = a.CreatedAt
             }).ToListAsync();
+                appointments.ForEach(a => a.ServicePrice = _money.FromStored(a.ServicePrice));
 
                 return Ok(new ApiResponse<IEnumerable<AppointmentDto>>
                 {
@@ -115,7 +119,7 @@ namespace RoyaClinic.Website.Api
                 PatientName = $"{appointment.Patient.FirstName} {appointment.Patient.LastName}",
                 ServiceId = appointment.ServiceId,
                 ServiceName = appointment.Service.Name,
-                ServicePrice = appointment.Service.Price,
+                ServicePrice = _money.FromStored(appointment.Service.Price),
                 ServiceDurationMinutes = appointment.Service.Duration,
                 EmployeeId = appointment.EmployeeId,
                 EmployeeName = appointment.Employee != null ? $"{appointment.Employee.FirstName} {appointment.Employee.LastName}" : null,

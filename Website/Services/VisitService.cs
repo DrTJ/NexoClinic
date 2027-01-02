@@ -11,8 +11,11 @@ namespace RoyaClinic.Website.Services
     {
         private readonly ClinicDataContext _context;
 
-        public VisitService(ClinicDataContext context)
+        private readonly MoneyService _money;
+
+        public VisitService(ClinicDataContext context, MoneyService money)
         {
+            _money = money;
             _context = context;
         }
 
@@ -199,7 +202,7 @@ namespace RoyaClinic.Website.Services
                 .Sum(pvs => pvs.Service!.Price);
 
             // Update the visit's ServicesReceivedSummary field
-            visit.ServicesReceivedSummary = $"{summary} (Total: {totalCost:C})";
+            visit.ServicesReceivedSummary = $"{summary} (Total: {_money.Format(totalCost)})";
             await _context.SaveChangesAsync();
 
             return visit.ServicesReceivedSummary;

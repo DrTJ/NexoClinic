@@ -45,7 +45,7 @@
                 <div class="small-box bg-success">
                     <div class="inner">
                         <h3>@Model.TotalSpent.ToString("N0")</h3>
-                        <p>مجموع هزینه‌ها (ریال)</p>
+                        <p>مجموع هزینه‌ها</p>
                     </div>
                     <div class="icon">
                         <i class="fas fa-money-bill-wave"></i>
@@ -130,7 +130,7 @@
                                                     <strong>تعداد خدمات:</strong> @visit.ServicesCount
                                                 </div>
                                                 <div class="col-md-6">
-                                                    <strong>مجموع هزینه:</strong> @visit.TotalCost.ToString("N0") ریال
+                                                    <strong>مجموع هزینه:</strong> @Money.Format(visit.TotalCost)
                                                 </div>
                                             </div>
                                         }
@@ -200,7 +200,7 @@
                                             </span>
                                         </td>
                                         <td>@visit.ServicesCount</td>
-                                        <td>@visit.TotalCost.ToString("N0") ریال</td>
+                                        <td>@Money.Format(visit.TotalCost)</td>
                                         <td>
                                             @if (visit.HasPrescription)
                                             {

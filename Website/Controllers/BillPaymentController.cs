@@ -17,8 +17,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly BillingService _billingService;
         private readonly ILogger<BillPaymentController> _logger;
 
-        public BillPaymentController(ClinicDataContext context, BillingService billingService, ILogger<BillPaymentController> logger)
+        private readonly MoneyService _money;
+
+        public BillPaymentController(ClinicDataContext context, BillingService billingService, ILogger<BillPaymentController> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _billingService = billingService;
             _logger = logger;
@@ -85,10 +88,14 @@ namespace RoyaClinic.Website.Controllers
         // POST: BillPayment/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, string? referenceNumber)
+        public async Task<IActionResult> Create(long billId, decimal paymentAmount, int? paymentMethodId, int? bankAccountId, string? referenceNumber, int? currencyId)
         {
             try
             {
+                // Paying the balance as shown settles it exactly, whatever was rounded on screen
+                paymentAmount = _money.ToStored(
+                    paymentAmount, await _billingService.CalculateOutstandingBalance(billId), currencyId);
+
                 // Validate payment amount
                 var isValidAmount = await _billingService.ValidatePaymentAmount(billId, paymentAmount);
                 if (!isValidAmount)
@@ -103,7 +110,7 @@ namespace RoyaClinic.Website.Controllers
 
                     if (payment != null)
                     {
-                        TempData["SuccessMessage"] = $"پرداخت به مبلغ {BillingDisplay.Money(paymentAmount)} با موفقیت ثبت شد";
+                        TempData["SuccessMessage"] = $"پرداخت به مبلغ {_money.Format(paymentAmount)} با موفقیت ثبت شد";
                         return RedirectToAction("Receipt", new { paymentId = payment.BillId, sequenceId = payment.PaymentId });
                     }
                     else
@@ -257,7 +264,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 var refund = await _billingService.RefundPayment(paymentId, sequenceId, refundReason, GetCurrentUserId());
 
-                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {BillingDisplay.Money(-refund.TotalPaid)} با موفقیت ثبت شد";
+                TempData["SuccessMessage"] = $"بازپرداخت به مبلغ {_money.Format(-refund.TotalPaid)} با موفقیت ثبت شد";
                 return RedirectToAction("History", new { billId = paymentId });
             }
             catch (InvalidOperationException ex)

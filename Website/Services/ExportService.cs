@@ -14,8 +14,11 @@ namespace RoyaClinic.Website.Services
     {
         private readonly ClinicDataContext _context;
 
-        public ExportService(ClinicDataContext context)
+        private readonly MoneyService _money;
+
+        public ExportService(ClinicDataContext context, MoneyService money)
         {
+            _money = money;
             _context = context;
         }
 
@@ -140,7 +143,7 @@ namespace RoyaClinic.Website.Services
             // Add headers
             worksheet.Cell(1, 1).Value = "Bill Number";
             worksheet.Cell(1, 2).Value = "Patient Name";
-            worksheet.Cell(1, 3).Value = "Total Cost";
+            worksheet.Cell(1, 3).Value = $"Total Cost ({_money.Current.Title})";
             worksheet.Cell(1, 4).Value = "Insurance Coverage";
             worksheet.Cell(1, 5).Value = "Patient Pay";
             worksheet.Cell(1, 6).Value = "Status";
@@ -162,9 +165,9 @@ namespace RoyaClinic.Website.Services
                 worksheet.Cell(row, 1).Value = bill.BillNumber;
                 worksheet.Cell(row, 2).Value = bill.Patient != null ? $"{bill.Patient.FirstName} {bill.Patient.LastName}" :
                     bill.Visit?.Appointment?.Patient != null ? $"{bill.Visit.Appointment.Patient.FirstName} {bill.Visit.Appointment.Patient.LastName}" : "N/A";
-                worksheet.Cell(row, 3).Value = bill.TotalCost;
-                worksheet.Cell(row, 4).Value = bill.InsuranceCoverageAmount;
-                worksheet.Cell(row, 5).Value = bill.PatientPayAmount > 0 ? bill.PatientPayAmount : bill.TotalCost - bill.InsuranceCoverageAmount;
+                worksheet.Cell(row, 3).Value = _money.FromStored(bill.TotalCost);
+                worksheet.Cell(row, 4).Value = _money.FromStored(bill.InsuranceCoverageAmount);
+                worksheet.Cell(row, 5).Value = _money.FromStored(bill.PatientPayAmount > 0 ? bill.PatientPayAmount : bill.TotalCost - bill.InsuranceCoverageAmount);
                 worksheet.Cell(row, 6).Value = bill.BillStatus?.StatusName;
                 worksheet.Cell(row, 7).Value = bill.DueDate?.ToString("yyyy-MM-dd");
                 worksheet.Cell(row, 8).Value = bill.CreatedAt.ToString("yyyy-MM-dd");

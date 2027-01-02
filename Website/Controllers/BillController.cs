@@ -19,8 +19,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly ClinicBranchService _clinicBranchService;
         private readonly ILogger<BillController> _logger;
 
-        public BillController(ClinicDataContext context, BillingService billingService, ExportService exportService, ClinicBranchService clinicBranchService, ILogger<BillController> logger)
+        private readonly MoneyService _money;
+
+        public BillController(ClinicDataContext context, BillingService billingService, ExportService exportService, ClinicBranchService clinicBranchService, ILogger<BillController> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _billingService = billingService;
             _exportService = exportService;
@@ -190,7 +193,7 @@ namespace RoyaClinic.Website.Controllers
                         if (statusFilter.HasValue)
                             billsQuery = billsQuery.Where(b => b.BillStatusId == statusFilter.Value);
 
-                        var headers = new[] { "Bill Number", "Patient", "Total Cost", "Insurance Coverage", "Patient Pay", "Status", "Due Date", "Created Date", "Payment Method" };
+                        var headers = new[] { "Bill Number", "Patient", $"Total Cost ({_money.Current.Title})", "Insurance Coverage", "Patient Pay", "Status", "Due Date", "Created Date", "Payment Method" };
                         fileBytes = await _exportService.ExportToCsv(billsQuery, headers, b =>
                         {
                             var patientName = b.Patient != null ? $"{b.Patient.FirstName} {b.Patient.LastName}" :
@@ -198,9 +201,9 @@ namespace RoyaClinic.Website.Controllers
                             return new object[] {
                                 b.BillNumber,
                                 patientName,
-                                b.TotalCost,
-                                b.InsuranceCoverageAmount,
-                                b.PatientPayAmount > 0 ? b.PatientPayAmount : b.TotalCost - b.InsuranceCoverageAmount,
+                                _money.FromStored(b.TotalCost),
+                                _money.FromStored(b.InsuranceCoverageAmount),
+                                _money.FromStored(b.PatientPayAmount > 0 ? b.PatientPayAmount : b.TotalCost - b.InsuranceCoverageAmount),
                                 b.BillStatus?.StatusName ?? "",
                                 b.DueDate?.ToString("yyyy-MM-dd") ?? "",
                                 b.CreatedAt.ToString("yyyy-MM-dd"),
@@ -234,8 +237,8 @@ namespace RoyaClinic.Website.Controllers
                             return new object[] {
                                 b.BillNumber,
                                 patientName,
-                                b.TotalCost,
-                                b.PatientPayAmount > 0 ? b.PatientPayAmount : b.TotalCost - b.InsuranceCoverageAmount,
+                                _money.FromStored(b.TotalCost),
+                                _money.FromStored(b.PatientPayAmount > 0 ? b.PatientPayAmount : b.TotalCost - b.InsuranceCoverageAmount),
                                 b.BillStatus?.StatusName ?? "",
                                 b.DueDate?.ToString("yyyy-MM-dd") ?? "",
                                 b.CreatedAt.ToString("yyyy-MM-dd")
@@ -427,10 +430,10 @@ namespace RoyaClinic.Website.Controllers
                 .Select(s => new SelectListItem
                 {
                     Value = s.ServiceId.ToString(),
-                    Text = $"{s.Name} - {BillingDisplay.Money(s.Price)}"
+                    Text = $"{s.Name} - {_money.Format(s.Price)}"
                 })
                 .ToList();
-            ViewBag.ServicePrices = services.ToDictionary(s => s.ServiceId.ToString(), s => s.Price);
+            ViewBag.ServicePrices = services.ToDictionary(s => s.ServiceId.ToString(), s => _money.FromStored(s.Price));
 
             ViewBag.PaymentMethods = (await _context.PaymentMethods
                     .Where(pm => pm.IsActive)
@@ -443,8 +446,14 @@ namespace RoyaClinic.Website.Controllers
         // POST: Bill/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PatientId,ServiceId,TotalCost,Notes,DueDate,PaymentMethodId")] Bill bill)
+        public async Task<IActionResult> Create([Bind("PatientId,ServiceId,TotalCost,Notes,DueDate,PaymentMethodId")] Bill bill, int? currencyId)
         {
+            var servicePrice = await _context.Services
+                .Where(s => s.ServiceId == bill.ServiceId)
+                .Select(s => (decimal?)s.Price)
+                .FirstOrDefaultAsync();
+            bill.TotalCost = _money.ToStored(bill.TotalCost, servicePrice, currencyId);
+
             // Notes are optional on the form but required in the database.
             bill.Notes ??= "";
             ModelState.Remove(nameof(Bill.Notes));
@@ -558,7 +567,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Bill/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, [Bind("Id,ServiceId,TotalCost,InsuranceCoverageAmount,DueDate,PaymentMethodId,Notes")] Bill form, bool isCancelled = false)
+        public async Task<IActionResult> Edit(long id, [Bind("Id,ServiceId,TotalCost,InsuranceCoverageAmount,DueDate,PaymentMethodId,Notes")] Bill form, int? currencyId, bool isCancelled = false)
         {
             if (id != form.Id)
             {
@@ -570,6 +579,9 @@ namespace RoyaClinic.Website.Controllers
             {
                 return NotFound();
             }
+
+            form.TotalCost = _money.ToStored(form.TotalCost, bill.TotalCost, currencyId);
+            form.InsuranceCoverageAmount = _money.ToStored(form.InsuranceCoverageAmount, bill.InsuranceCoverageAmount, currencyId);
 
             ModelState.Remove(nameof(Bill.Notes));
             var paid = bill.BillPayments.Sum(bp => bp.TotalPaid);

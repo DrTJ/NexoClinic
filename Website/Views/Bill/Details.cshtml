@@ -56,15 +56,15 @@
                     <div class="card-body">
                         <dl class="row mb-0">
                         <dt class="col-sm-4">مبلغ کل</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.TotalCost)</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.TotalCost)</dd>
                         <dt class="col-sm-4">سهم بیمه</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.InsuranceCoverageAmount)</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.InsuranceCoverageAmount)</dd>
                         <dt class="col-sm-4">سهم بیمار</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.PatientPayAmount)</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.PatientPayAmount)</dd>
                         <dt class="col-sm-4">پرداخت شده</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.BillPayments.Sum(p => p.TotalPaid))</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.BillPayments.Sum(p => p.TotalPaid))</dd>
                         <dt class="col-sm-4">مانده بدهی</dt>
-                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(ViewBag.OutstandingBalance)</strong></dd>
+                        <dd class="col-sm-8"><strong>@Money.Format(ViewBag.OutstandingBalance)</strong></dd>
                         </dl>
                     </div>
                 </div>
@@ -101,7 +101,7 @@
                                 {
                                     <tr>
                                                 <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
-                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@Money.Format(Math.Abs(payment.TotalPaid))</td>
                                         <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
                                         <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
                                         <td class="text-nowrap">

@@ -29,17 +29,17 @@
         <div class="row">
             <div class="col-md-3 col-6">
                 <div class="small-box bg-info">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.Bill.PatientPayAmount)</h4><p>سهم بیمار</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.Bill.PatientPayAmount)</h4><p>سهم بیمار</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="small-box bg-success">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.TotalPaid)</h4><p>پرداخت شده</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.TotalPaid)</h4><p>پرداخت شده</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="small-box bg-warning">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.OutstandingBalance)</h4><p>مانده بدهی</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.OutstandingBalance)</h4><p>مانده بدهی</p></div>
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@
                                 {
                                     <tr>
                                                 <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
-                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@Money.Format(Math.Abs(payment.TotalPaid))</td>
                                         <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
                                         <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
                                         <td class="text-nowrap">

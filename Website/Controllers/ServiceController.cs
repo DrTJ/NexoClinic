@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
@@ -11,8 +13,11 @@ namespace RoyaClinic.Website.Controllers
     {
         private readonly ClinicDataContext _context;
 
-        public ServiceController(ClinicDataContext context)
+        private readonly MoneyService _money;
+
+        public ServiceController(ClinicDataContext context, MoneyService money)
         {
+            _money = money;
             _context = context;
         }
 
@@ -54,11 +59,13 @@ namespace RoyaClinic.Website.Controllers
         // POST: Service/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,DepartmentId,Name,Description,Price,Duration,Category,IsActive,CreatedBy")] Service service)
+        public async Task<IActionResult> Create([Bind("DepartmentId,Name,Description,Price,Duration,Category,IsActive")] Service service, int? currencyId)
         {
+            service.Price = _money.ToStored(service.Price, currencyId: currencyId);
             if (ModelState.IsValid)
             {
                 service.CreatedAt = DateTime.UtcNow;
+                service.CreatedBy = GetCurrentUserId();
                 _context.Add(service);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -87,34 +94,31 @@ namespace RoyaClinic.Website.Controllers
         // POST: Service/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, [Bind("Id,DepartmentId,Name,Description,Price,Duration,Category,IsActive,CreatedBy")] Service service)
+        public async Task<IActionResult> Edit(long id, [Bind("ServiceId,DepartmentId,Name,Description,Price,Duration,Category,IsActive")] Service form, int? currencyId)
         {
-            if (id != service.ServiceId)
+            var service = await _context.Services.FindAsync(id);
+            if (id != form.ServiceId || service == null)
             {
                 return NotFound();
             }
 
+            // Copy only what the form edits; everything else on the record is kept.
+            service.DepartmentId = form.DepartmentId;
+            service.Name = form.Name;
+            service.Description = form.Description;
+            service.Price = _money.ToStored(form.Price, service.Price, currencyId);
+            service.Duration = form.Duration;
+            service.Category = form.Category;
+            service.IsActive = form.IsActive;
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    service.UpdatedAt = DateTime.UtcNow;
-                    _context.Update(service);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ServiceExists(service.ServiceId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                service.UpdatedAt = DateTime.UtcNow;
+                service.UpdatedBy = GetCurrentUserId();
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["DepartmentId"] = await _context.Departments.ToListAsync();
             return View(service);
         }
@@ -147,9 +151,8 @@ namespace RoyaClinic.Website.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool ServiceExists(long id)
-        {
-            return _context.Services.Any(e => e.ServiceId == id);
-        }
+        private long GetCurrentUserId() =>
+            long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("The signed-in user has no ID."));
     }
 }

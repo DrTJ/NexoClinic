@@ -3,6 +3,7 @@
 @model BillPayment
 @{
     ViewData["Title"] = Model.TotalPaid < 0 ? "رسید بازپرداخت" : "رسید پرداخت";
+    var paidIn = Money.At(Model.PaidAt);
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -39,7 +40,11 @@
                         <dt class="col-sm-4">صورتحساب</dt>
                         <dd class="col-sm-8">@Model.Bill.BillNumber</dd>
                         <dt class="col-sm-4">مبلغ</dt>
-                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Math.Abs(Model.TotalPaid))</strong></dd>
+                        <dd class="col-sm-8"><strong>@Money.Format(Math.Abs(Model.TotalPaid), paidIn)</strong>
+                            @if (paidIn.CurrencyId != Money.Current.CurrencyId)
+                            {
+                                <span class="text-muted">(برابر با @Money.Format(Math.Abs(Model.TotalPaid)))</span>
+                            }</dd>
                         <dt class="col-sm-4">تاریخ</dt>
                         <dd class="col-sm-8">@BillingDisplay.Date(Model.PaidAt.ToLocalTime()) @Model.PaidAt.ToLocalTime().ToString("HH:mm")</dd>
                         <dt class="col-sm-4">روش پرداخت</dt>

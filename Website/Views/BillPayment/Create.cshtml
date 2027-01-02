@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
     ViewData["Title"] = "ثبت پرداخت";
-    var balance = ((decimal)ViewBag.OutstandingBalance).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var balance = Money.Input((decimal)ViewBag.OutstandingBalance);
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -32,12 +32,14 @@
                 <div class="card">
                     <form asp-action="Create" asp-route-billId="@ViewBag.Bill.Id" method="post">
                         <div class="card-body">
+                            <input type="hidden" name="currencyId" value="@Money.Current.CurrencyId" />
+                            <input type="hidden" name="__Invariant" value="paymentAmount" />
                             <p>بیمار: <strong>@ViewBag.Bill.Patient.FirstName @ViewBag.Bill.Patient.LastName</strong></p>
-                            <p>مانده بدهی: <strong>@BillingDisplay.Money(ViewBag.OutstandingBalance)</strong></p>
+                            <p>مانده بدهی: <strong>@Money.Format(ViewBag.OutstandingBalance)</strong></p>
                             @Html.ValidationSummary(false, "", new { @class = "text-danger" })
                         <div class="form-group">
-                            <label for="paymentAmount" class="control-label">مبلغ پرداخت (@BillingDisplay.Currency) *</label>
-                            <input type="number" id="paymentAmount" name="paymentAmount" class="form-control" min="0.01" max="@balance" step="any" value="@balance" required />
+                            <label for="paymentAmount" class="control-label">مبلغ پرداخت (@Money.Current.Title) *</label>
+                            <input type="number" id="paymentAmount" name="paymentAmount" class="form-control" min="0" max="@balance" step="any" value="@balance" required />
                         </div>
                         <div class="form-group">
                             <label for="paymentMethodId" class="control-label">روش پرداخت</label>

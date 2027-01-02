@@ -45,7 +45,7 @@
                                     <td>@item.TotalAppointments</td>
                                     <td>@item.CompletionRate.ToString("F1")%</td>
                                     <td>@item.TotalVisits</td>
-                                    <td>@item.ServiceRevenue.ToString("N0")</td>
+                                    <td>@Money.Format(item.ServiceRevenue)</td>
                                 </tr>
                             }
                         </tbody>

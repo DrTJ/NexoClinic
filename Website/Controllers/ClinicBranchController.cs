@@ -10,8 +10,11 @@ namespace RoyaClinic.Website.Controllers
     {
         private readonly ClinicBranchService _clinicBranchService;
 
-        public ClinicBranchController(ClinicBranchService clinicBranchService)
+        private readonly MoneyService _money;
+
+        public ClinicBranchController(ClinicBranchService clinicBranchService, MoneyService money)
         {
+            _money = money;
             _clinicBranchService = clinicBranchService;
         }
 
@@ -76,7 +79,14 @@ namespace RoyaClinic.Website.Controllers
             }
 
             var statistics = await _clinicBranchService.GetClinicBranchStatistics(branchId);
-            return Json(statistics);
+            return Json(new
+            {
+                statistics.ClinicBranchId,
+                statistics.AppointmentsCount,
+                statistics.VisitsCount,
+                statistics.BillsCount,
+                MonthlyRevenueText = _money.Format(statistics.MonthlyRevenue)
+            });
         }
     }
 }

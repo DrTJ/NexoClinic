@@ -2,13 +2,9 @@ using RoyaClinic.DAL.Models;
 
 namespace RoyaClinic.Website.Helpers
 {
-    /// <summary>How money, dates and bill statuses are written on the billing pages.</summary>
+    /// <summary>How dates and bill statuses are written on the billing pages.</summary>
     public static class BillingDisplay
     {
-        public const string Currency = "ریال";
-
-        public static string Money(decimal amount) => $"{amount:N0} {Currency}";
-
         public static string Date(DateTime? date) =>
             date.HasValue ? PersianDateHelper.GregorianToPersian(date.Value) : "—";
 

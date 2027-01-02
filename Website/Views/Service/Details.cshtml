@@ -62,7 +62,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="control-label font-weight-bold">Price</label>
-                                    <p class="form-control-plaintext">$@Model.Price.ToString("F2")</p>
+                                    <p class="form-control-plaintext">@Money.Format(Model.Price)</p>
                                 </div>
                             </div>
                             <div class="col-md-6">

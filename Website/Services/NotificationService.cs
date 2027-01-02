@@ -15,8 +15,11 @@ namespace RoyaClinic.Website.Services
         private readonly ClinicDataContext _context;
         private readonly ILogger<NotificationService> _logger;
 
-        public NotificationService(ClinicDataContext context, ILogger<NotificationService> logger)
+        private readonly MoneyService _money;
+
+        public NotificationService(ClinicDataContext context, ILogger<NotificationService> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _logger = logger;
         }
@@ -488,7 +491,7 @@ namespace RoyaClinic.Website.Services
             return template
                 .Replace("{{PatientName}}", $"{bill.Patient.FirstName} {bill.Patient.LastName}")
                 .Replace("{{BillNumber}}", bill.BillNumber ?? bill.Id.ToString())
-                .Replace("{{Amount}}", $"{bill.TotalCost:N0} ریال")
+                .Replace("{{Amount}}", _money.Format(bill.TotalCost))
                 .Replace("{{DueDate}}", bill.DueDate?.ToString("yyyy/MM/dd") ?? "نامشخص")
                 .Replace("{{ServiceName}}", bill.Service?.Name ?? "خدمات درمانی")
                 .Replace("{{ClinicPhone}}", "021-12345678"); // TODO: Get from clinic settings

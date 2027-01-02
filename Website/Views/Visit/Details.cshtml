@@ -157,7 +157,7 @@
 
                     <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TotalCost)</dt>
                     <dd class="col-sm-9">
-                        <strong>@Model.TotalCost.ToString("N0") ریال</strong>
+                        <strong>@Money.Format(Model.TotalCost)</strong>
                     </dd>
 
                     @if (Model.BillId.HasValue)
@@ -192,8 +192,8 @@
                                     <tr>
                                         <td>@Html.DisplayFor(item => service.ServiceName)</td>
                                         <td>@Html.DisplayFor(item => service.Quantity)</td>
-                                        <td>@service.UnitPrice.ToString("N0") ریال</td>
-                                        <td><strong>@service.TotalPrice.ToString("N0") ریال</strong></td>
+                                        <td>@Money.Format(service.UnitPrice)</td>
+                                        <td><strong>@Money.Format(service.TotalPrice)</strong></td>
                                         <td>@(string.IsNullOrEmpty(service.Notes) ? "-" : service.Notes)</td>
                                     </tr>
                                 }
@@ -271,7 +271,7 @@
                                     </span>
                                     <h3 class="timeline-header">فاکتور صادر شد</h3>
                                     <div class="timeline-body">
-                                        فاکتور به مبلغ @Model.TotalCost.ToString("N0") ریال صادر شده است.
+                                        فاکتور به مبلغ @Money.Format(Model.TotalCost) صادر شده است.
                                         <br><small>وضعیت: @Model.BillStatus</small>
                                     </div>
                                 </div>
