@@ -83,10 +83,10 @@ namespace RoyaClinic.Website.Services
 
                 // Check if bill already exists
                 var existingBill = await _context.Bills
-                    .FirstOrDefaultAsync(b => b.AppointmentId == appointmentId);
+                    .FirstOrDefaultAsync(b => b.AppointmentId == appointmentId || b.Visit!.AppointmentId == appointmentId);
 
                 if (existingBill != null)
-                    throw new InvalidOperationException("Bill already exists for this appointment");
+                    throw new InvalidOperationException("برای این نوبت قبلاً صورتحساب صادر شده است");
 
                 var serviceCost = (await _prices.Load(appointment.PatientId))
                     .Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId);
@@ -164,14 +164,14 @@ namespace RoyaClinic.Website.Services
                     throw new ArgumentException("Visit not found");
 
                 if (visit.VisitStatus != "Completed")
-                    throw new InvalidOperationException("Visit must be completed before generating bill");
+                    throw new InvalidOperationException("اول ویزیت را تکمیل کنید");
 
                 // Check if bill already exists
                 var existingBill = await _context.Bills
-                    .FirstOrDefaultAsync(b => b.VisitId == visitId);
+                    .FirstOrDefaultAsync(b => b.VisitId == visitId || (visit.AppointmentId != null && b.AppointmentId == visit.AppointmentId));
 
                 if (existingBill != null)
-                    throw new InvalidOperationException("Bill already exists for this visit");
+                    throw new InvalidOperationException("برای این ویزیت یا نوبت آن قبلاً صورتحساب صادر شده است");
 
                 // Calculate total cost from all services in the visit
                 var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);

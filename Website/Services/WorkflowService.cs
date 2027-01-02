@@ -231,7 +231,7 @@ namespace RoyaClinic.Website.Services
         {
             var appointment = await _context.Appointments
                 .Include(a => a.AppointmentStatus)
-                .Include(a => a.Visit)
+                .Include(a => a.Visit).ThenInclude(v => v!.Bills)
                 .Include(v => v.Bills)
                 .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
 
@@ -240,14 +240,19 @@ namespace RoyaClinic.Website.Services
                 return new AppointmentWorkflowActions { AppointmentId = appointmentId };
             }
 
+            // The bill can come from the appointment or from its visit.
+            var bill = appointment.Bills.Concat(appointment.Visit?.Bills ?? Enumerable.Empty<Bill>()).MaxBy(b => b.Id);
             var actions = new AppointmentWorkflowActions
             {
                 AppointmentId = appointmentId,
                 Status = appointment.AppointmentStatus.AppointmentStatusTitle_En,
                 CanCreateVisit = appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2 && appointment.Visit == null,
-                CanGenerateBill = appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2,
+                // With a visit, the bill belongs to the visit, which knows every service.
+                CanGenerateBill = appointment.AppointmentStatusId == Controllers.AppointmentStatus.Completed_2 && appointment.Visit == null && bill == null,
                 HasVisit = appointment.Visit != null,
-                HasBill = appointment.Bills.Any()
+                VisitId = appointment.Visit?.VisitId ?? 0,
+                HasBill = bill != null,
+                BillId = bill?.Id ?? 0
             };
 
             return actions;
@@ -278,7 +283,7 @@ namespace RoyaClinic.Website.Services
             {
                 VisitId = visitId,
                 HasServices = visit.PatientVisitServices.Any(),
-                CanGenerateBill = visit.PatientVisitServices.Any() && bill == null,
+                CanGenerateBill = visit.VisitStatus == VisitService.Completed && visit.PatientVisitServices.Any() && bill == null,
                 HasBill = bill != null,
                 BillId = bill?.Id,
                 BillNumber = bill?.BillNumber
@@ -376,10 +381,10 @@ namespace RoyaClinic.Website.Services
         public bool CanGenerateBill { get; set; }
         
         public bool HasVisit { get; set; }
-        public int VisitId { get; set; }
+        public long VisitId { get; set; }
 
         public bool HasBill { get; set; }
-        public int BillId { get; set; }
+        public long BillId { get; set; }
     }
 
     public class VisitWorkflowActions

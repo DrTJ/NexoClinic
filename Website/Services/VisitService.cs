@@ -9,6 +9,8 @@ namespace RoyaClinic.Website.Services
 {
     public class VisitService
     {
+        public const string Planned = "Scheduled", Completed = "Completed";
+
         private readonly ClinicDataContext _context;
 
         private readonly MoneyService _money;
@@ -225,7 +227,7 @@ namespace RoyaClinic.Website.Services
         /// <param name="visitTypeId">Visit type ID</param>
         /// <param name="updatedBy">User ID making the update</param>
         public async Task UpdateVisitDetails(long visitId, string description, string? prescriptionCode,
-            string prescriptionDetails, string additionalNotes, int visitTypeId, long updatedBy)
+            string prescriptionDetails, string additionalNotes, int visitTypeId, long updatedBy, DateTime? plannedFor = null)
         {
             var visit = await _context.Visits.FindAsync(visitId);
             if (visit == null)
@@ -238,6 +240,11 @@ namespace RoyaClinic.Website.Services
             visit.PrescriptionDetails = prescriptionDetails;
             visit.AdditionalNotes = additionalNotes;
             visit.VisitTypeId = visitTypeId;
+            // A visit that took place keeps its time. A planned one can move.
+            if (visit.VisitStatus != Completed && plannedFor is { } time && time != default)
+            {
+                visit.VisitDateTime = time;
+            }
             visit.UpdatedAt = DateTime.UtcNow;
             visit.UpdatedBy = updatedBy;
 

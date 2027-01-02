@@ -154,6 +154,7 @@ namespace RoyaClinic.Website.Controllers
                 AppointmentId = visit.AppointmentId,
                 VisitTypeName = visit.VisitType.TypeName,
                 VisitDateTime = visit.VisitDateTime,
+                IsCompleted = visit.VisitStatus == VisitService.Completed,
                 Description = visit.Description,
                 PrescriptionCode = visit.PrescriptionCode,
                 PrescriptionDetails = visit.PrescriptionDetails,
@@ -173,8 +174,8 @@ namespace RoyaClinic.Website.Controllers
             };
 
             // Check if bill exists for this visit
-            var existingBill = await _context.Bills
-                .FirstOrDefaultAsync(b => b.VisitId == visit.VisitId);
+            var existingBill = await _context.Bills.Include(b => b.BillStatus)
+                .FirstOrDefaultAsync(b => b.VisitId == visit.VisitId || (visit.AppointmentId != null && b.AppointmentId == visit.AppointmentId));
 
             if (existingBill != null)
             {
@@ -311,7 +312,7 @@ namespace RoyaClinic.Website.Controllers
                         await _visitService.AddServicesToVisit(visit.VisitId, model.SelectedServiceIds, currentUserId);
                     }
 
-                    TempData["SuccessMessage"] = "Visit created successfully.";
+                    TempData["SuccessMessage"] = "ویزیت ثبت شد.";
                     return RedirectToAction(nameof(Details), new { id = visit.VisitId });
                 }
                 catch (Exception ex)
@@ -407,8 +408,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 try
                 {
-                    // TODO: Get current user ID
-                    long currentUserId = 0;
+                    var currentUserId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
                     // Update visit details
                     await _visitService.UpdateVisitDetails(
@@ -418,7 +418,8 @@ namespace RoyaClinic.Website.Controllers
                         model.PrescriptionDetails,
                         model.AdditionalNotes,
                         model.VisitTypeId,
-                        currentUserId);
+                        currentUserId,
+                        model.VisitDateTime);
 
                     // Update services - remove existing and add new ones
                     var existingServices = await _context.PatientVisitServices
@@ -433,7 +434,7 @@ namespace RoyaClinic.Website.Controllers
                         await _visitService.AddServicesToVisit(model.VisitId, model.SelectedServiceIds, currentUserId);
                     }
 
-                    TempData["SuccessMessage"] = "Visit updated successfully.";
+                    TempData["SuccessMessage"] = "ویزیت ذخیره شد.";
                     return RedirectToAction(nameof(Details), new { id = model.VisitId });
                 }
                 catch (DbUpdateConcurrencyException)
@@ -470,6 +471,31 @@ namespace RoyaClinic.Website.Controllers
             return View(model);
         }
 
+        // POST: Visit/Complete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Complete(long id)
+        {
+            var visit = await _context.Visits.FirstOrDefaultAsync(v => v.VisitId == id);
+            if (visit == null)
+            {
+                return NotFound();
+            }
+            if (visit.VisitStatus != VisitService.Completed)
+            {
+                visit.VisitStatus = VisitService.Completed;
+                // A patient who came earlier than planned was here today, and not in the future.
+                if (visit.VisitDateTime > DateTime.Now)
+                {
+                    visit.VisitDateTime = DateTime.Now;
+                }
+                (visit.UpdatedAt, visit.UpdatedBy) = (DateTime.UtcNow, long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "ویزیت تکمیل شد. حالا می‌توانید صورتحساب صادر کنید.";
+            }
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         // POST: Visit/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
@@ -478,6 +504,12 @@ namespace RoyaClinic.Website.Controllers
             var visit = await _context.Visits
                 .Include(v => v.PatientVisitServices)
                 .FirstOrDefaultAsync(v => v.VisitId == id);
+
+            if (visit != null && await _context.Bills.AnyAsync(b => b.VisitId == id))
+            {
+                TempData["ErrorMessage"] = "این ویزیت صورتحساب دارد و حذف نمی‌شود.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
 
             if (visit != null)
             {
@@ -488,7 +520,7 @@ namespace RoyaClinic.Website.Controllers
                 _context.Visits.Remove(visit);
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Visit deleted successfully.";
+                TempData["SuccessMessage"] = "ویزیت حذف شد.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -551,8 +583,7 @@ namespace RoyaClinic.Website.Controllers
         {
             try
             {
-                // TODO: Get current user ID
-                long currentUserId = 0;
+                var currentUserId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
                 var visit = await _visitService.CreateVisitFromAppointment(appointmentId, currentUserId);
 
                 TempData["SuccessMessage"] = $"Visit {visit.VisitId} created from appointment successfully.";
@@ -572,8 +603,7 @@ namespace RoyaClinic.Website.Controllers
         {
             try
             {
-                // TODO: Get current user ID
-                long currentUserId = 0;
+                var currentUserId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
                 var result = await _workflowService.GenerateBillFromVisit(visitId, currentUserId);
 
                 if (result.IsSuccess)

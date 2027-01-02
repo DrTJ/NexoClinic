@@ -1,0 +1,63 @@
+@using System.Globalization
+@using RoyaClinic.Website.Helpers
+@model RescheduleViewModel
+@{
+    ViewData["Title"] = "تغییر زمان نوبت";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var a = Model.Appointment;
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+<div class="content-header"><div class="container-fluid"><h1 class="m-0">@ViewData["Title"]</h1></div></div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-body">
+                <p class="mb-1"><strong>@a.Patient.FirstName @a.Patient.LastName</strong>، @a.Service.Name با @a.Employee.FirstName @a.Employee.LastName</p>
+                <p class="mb-0">زمان فعلی: @PersianDateHelper.GregorianToPersian(a.StartTime) ساعت @a.StartTime.ToString("HH:mm")، @a.Room.RoomTitle</p>
+            </div>
+        </div>
+        <div class="card">
+            <form method="get" class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-4 form-group">
+                        <label for="date">روز جدید</label>
+                        <input type="date" id="date" name="date" class="form-control" value="@Iso(Model.Date)" min="@Iso(DateTime.Today)" required onchange="this.form.submit()" />
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="roomId">اتاق</label>
+                        <select id="roomId" name="roomId" class="form-control" asp-items="Model.Rooms" onchange="this.form.submit()"></select>
+                    </div>
+                    <div class="col-md-4 form-group"><button type="submit" class="btn btn-secondary">نمایش ساعت‌های خالی</button></div>
+                </div>
+            </form>
+        </div>
+        <div class="card">
+            <form method="post">
+                <div class="card-body">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                    <input type="hidden" name="date" value="@Iso(Model.Date)" />
+                    <input type="hidden" name="roomId" value="@Model.RoomId" />
+                    <p>ساعت‌های خالی در @PersianDateHelper.GregorianToPersian(Model.Date) برای @Model.Duration دقیقه:</p>
+                    @if (Model.FreeTimes.Count == 0)
+                    {
+                        <p class="text-muted">در این روز ساعت خالی نیست. روز یا اتاق دیگری را انتخاب کنید.</p>
+                    }
+                    <div class="mb-3">
+                        @foreach (var time in Model.FreeTimes)
+                        {
+                            <button type="button" class="btn btn-outline-primary btn-sm mb-1" onclick="document.getElementById('time').value='@time.ToString("HH:mm")'">@time.ToString("HH:mm")</button>
+                        }
+                    </div>
+                    <div class="form-group">
+                        <label for="time">ساعت جدید</label>
+                        <input type="time" id="time" name="time" class="form-control" style="max-width: 12rem" value="@Model.Time?.ToString("HH:mm")" required />
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">ذخیره زمان جدید</button>
+                    <a asp-action="Details" asp-route-id="@a.AppointmentId" class="btn btn-secondary">لغو</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
