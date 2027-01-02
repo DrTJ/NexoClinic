@@ -1,0 +1,40 @@
+@using RoyaClinic.Website
+@using RoyaClinic.Website.Services
+@model PatientHistory
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title h5">آلرژی‌ها</h2>
+        <div class="card-tools"><a asp-action="CreateAllergy" asp-route-id="@Model.PatientId" class="btn btn-success btn-sm">افزودن</a></div>
+    </div>
+    <div class="card-body table-responsive">
+        @if (Model.Allergies.Count == 0)
+        {
+            <p class="mb-0">آلرژی ثبت نشده است. این به معنی نداشتن آلرژی نیست.</p>
+        }
+        else
+        {
+            <table class="table table-bordered table-striped mb-0">
+                <thead><tr><th>ماده</th><th>نوع</th><th>شدت</th><th>واکنش</th><th>تاریخ تشخیص</th><th>یادداشت</th><th>عملیات</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Allergies)
+                    {
+                        <tr>
+                            <td><strong>@item.AllergenName</strong></td>
+                            <td>@HistoryLists.AllergenTypes.Text(item.AllergenType)</td>
+                            <td><span class="badge badge-@(item.Severity == "Severe" ? "danger" : item.Severity == "Moderate" ? "warning" : "info")">@HistoryLists.Severities.Text(item.Severity)</span></td>
+                            <td>@item.Reaction</td>
+                            <td>@HistoryLists.Date(item.DiagnosisDate)</td>
+                            <td>@item.Notes</td>
+                            <td class="text-nowrap">
+                                <a asp-action="EditAllergy" asp-route-id="@item.PatientAllergyId" class="btn btn-warning btn-sm">ویرایش</a>
+                                <form asp-action="DeleteAllergy" asp-route-id="@item.PatientAllergyId" method="post" class="d-inline" onsubmit="return confirm('این مورد از سابقه بیمار حذف شود؟');">
+                                    <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

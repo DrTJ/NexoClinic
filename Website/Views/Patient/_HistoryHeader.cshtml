@@ -1,0 +1,29 @@
+@using RoyaClinic.Website.Helpers
+@{
+    var patient = (RoyaClinic.DAL.Models.Patient)ViewData["Patient"]!;
+    var age = PatientAge.Years(patient.DateOfBirth);
+    var current = ViewContext.RouteData.Values["action"] as string;
+}
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+                <p class="mb-0">@patient.FirstName @patient.LastName@(age == null ? "" : $"، {age} ساله")، کد بیمار @patient.PatientCode</p>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-route-id="">بیماران</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@patient.PatientId">@patient.FirstName @patient.LastName</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+        <nav class="nav nav-pills" aria-label="سابقه پزشکی">
+            @foreach (var (action, title) in new[] { ("MedicalHistory", "همه سوابق"), ("Allergies", "آلرژی‌ها"), ("Medications", "داروها"), ("FamilyHistory", "سابقه خانوادگی") })
+            {
+                <a class="nav-link @(action == current ? "active" : "")" asp-action="@action" asp-route-id="@patient.PatientId">@title</a>
+            }
+        </nav>
+    </div>
+</div>

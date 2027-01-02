@@ -1,0 +1,16 @@
+@using RoyaClinic.Website.Helpers
+@model IEnumerable<RoyaClinic.Website.Services.HistoryEvent>
+<ul class="list-group list-group-flush">
+    @foreach (var item in Model)
+    {
+        <li class="list-group-item">
+            <i class="fas @(item.Kind switch { "Visit" => "fa-stethoscope text-success", "Medication" => "fa-pills text-info", "Allergy" => "fa-allergies text-danger", _ => "fa-calendar text-secondary" })"></i>
+            <strong>@if (item.Url == null) { @item.Title } else { <a href="@item.Url">@item.Title</a> }</strong>
+            <span class="text-muted">@PersianDateHelper.GregorianToPersian(item.Date)</span>
+            @foreach (var (label, text) in item.Details)
+            {
+                <div style="white-space: pre-line"><span class="text-muted">@label:</span> @text</div>
+            }
+        </li>
+    }
+</ul>

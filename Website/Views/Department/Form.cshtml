@@ -1,7 +1,7 @@
 @using RoyaClinic.DAL.Models;
 @model RoyaClinic.DAL.Models.Department
 @{
-    ViewData["Title"] = "ویرایش بخش";
+    ViewData["Title"] = Model.DepartmentId == 0 ? "بخش جدید" : "ویرایش بخش";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -9,13 +9,13 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">ویرایش بخش</h1>
+                <h1 class="m-0">@ViewData["Title"]</h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-left">
                     <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
                     <li class="breadcrumb-item"><a href="@Url.Action("Index")">بخش‌ها</a></li>
-                    <li class="breadcrumb-item active">ویرایش</li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
                 </ol>
             </div>
         </div>
@@ -29,12 +29,11 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">ویرایش اطلاعات بخش</h3>
+                        <h3 class="card-title">اطلاعات بخش</h3>
                     </div>
-                    <form asp-action="Edit">
+                    <form method="post">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <input type="hidden" asp-for="DepartmentId" />
                             
                             <div class="form-group">
                                 <label for="DepartmentTitle" class="control-label">عنوان بخش</label>
@@ -44,21 +43,17 @@
                             
                             <div class="form-group">
                                 <label for="ClinicBranchId" class="control-label">شعبه کلینیک</label>
-                                <select asp-for="ClinicBranchId" class="form-control col-8" asp-items="@(new SelectList(ViewData["ClinicBranchId"] as IEnumerable<ClinicBranch>, nameof(ClinicBranch.ClinicBranchId), nameof(ClinicBranch.BranchTitle)))">
+                                <select asp-for="ClinicBranchId" class="form-control col-8" asp-items="@(new SelectList(ViewData["Branches"] as IEnumerable<ClinicBranch>, nameof(ClinicBranch.ClinicBranchId), nameof(ClinicBranch.BranchTitle)))">
                                     <option value="">انتخاب شعبه کلینیک</option>
                                 </select>
                                 <span asp-validation-for="ClinicBranchId" class="text-danger"></span>
                             </div>
                             
-                            <input asp-for="CreatedBy" type="hidden" />
                         </div>
                         <div class="card-footer">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> ذخیره تغییرات
+                                <i class="fas fa-save"></i> ذخیره
                             </button>
-                            <a href="@Url.Action("Details", new { id = Model.DepartmentId })" class="btn btn-info">
-                                <i class="fas fa-eye"></i> مشاهده جزئیات
-                            </a>
                             <a href="@Url.Action("Index")" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left"></i> لغو
                             </a>

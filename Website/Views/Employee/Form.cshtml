@@ -2,7 +2,8 @@
 
 @model RoyaClinic.DAL.Models.Employee
 @{
-    ViewData["Title"] = "ایجاد کارمند";
+    var isNew = Model.EmployeeId == 0;
+    ViewData["Title"] = isNew ? "کارمند جدید" : "ویرایش کارمند";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -10,13 +11,13 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">ایجاد کارمند</h1>
+                <h1 class="m-0">@ViewData["Title"]</h1>
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-left">
                     <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
                     <li class="breadcrumb-item"><a href="@Url.Action("Index")">کارمندان</a></li>
-                    <li class="breadcrumb-item active">ایجاد</li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
                 </ol>
             </div>
         </div>
@@ -30,9 +31,9 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">افزودن کارمند جدید</h3>
+                        <h3 class="card-title">اطلاعات کارمند</h3>
                     </div>
-                    <form asp-action="Create">
+                    <form method="post">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                             <input type="hidden" name="currencyId" value="@Money.Current.CurrencyId" />
@@ -104,8 +105,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="ConsultationFee" class="control-label">حق مشاوره (@Money.Current.Title)</label>
-                                        <input asp-for="ConsultationFee" class="form-control" type="number" step="any" value="@(Model == null ? "" : Money.Input(Model.ConsultationFee))" min="0" />
+                                        <label for="ConsultationFee" class="control-label">حق مشاوره (@Money.Current.Title) <span class="text-danger">*</span></label>
+                                        <input asp-for="ConsultationFee" class="form-control" type="number" step="any" value="@(isNew && Model.ConsultationFee == 0 ? "" : Money.Input(Model.ConsultationFee))" min="0" />
                                         <span asp-validation-for="ConsultationFee" class="text-danger"></span>
                                     </div>
                                 </div>
@@ -136,10 +137,31 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="MainPositionId" class="control-label">سمت اصلی</label>
-                                        <select asp-for="MainPositionId" class="form-control" asp-items="@(new SelectList(ViewData["MainPositionId"] as IEnumerable<Position>, nameof(Position.Id), nameof(Position.PositionTitle)))">
+                                        <select asp-for="MainPositionId" class="form-control" asp-items="@(new SelectList(ViewData["Positions"] as IEnumerable<Position>, nameof(Position.Id), nameof(Position.PositionTitle)))">
                                             <option value="">انتخاب سمت</option>
                                         </select>
                                         <span asp-validation-for="MainPositionId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="ClinicBranchId" class="control-label">شعبه <span class="text-danger">*</span></label>
+                                        <select asp-for="ClinicBranchId" class="form-control" asp-items="@(new SelectList(ViewData["Branches"] as IEnumerable<ClinicBranch>, nameof(ClinicBranch.ClinicBranchId), nameof(ClinicBranch.BranchTitle)))">
+                                            <option value="">انتخاب شعبه</option>
+                                        </select>
+                                        <span asp-validation-for="ClinicBranchId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="DepartmentId" class="control-label">بخش</label>
+                                        <select asp-for="DepartmentId" class="form-control" asp-items="@(new SelectList(ViewData["Departments"] as IEnumerable<Department>, nameof(Department.DepartmentId), nameof(Department.DepartmentTitle)))">
+                                            <option value="">بدون بخش</option>
+                                        </select>
+                                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
                                     </div>
                                 </div>
                             </div>
@@ -179,15 +201,10 @@
                                     </label>
                                 </div>
                             </div>
-                            
-                            <input asp-for="ClinicId" type="hidden" value="1" />
-                            <input asp-for="ClinicBranchId" type="hidden" value="1" />
-                            <input asp-for="DepartmentId" type="hidden" value="1" />
-                            <input asp-for="CreatedBy" type="hidden" value="1" />
                         </div>
                         <div class="card-footer">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> ایجاد
+                                <i class="fas fa-save"></i> ذخیره
                             </button>
                             <a href="@Url.Action("Index")" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left"></i> لغو
@@ -199,3 +216,4 @@
         </div>
     </div>
 </section>
+

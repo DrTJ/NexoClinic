@@ -1,0 +1,41 @@
+@using RoyaClinic.Website
+@using RoyaClinic.Website.Services
+@model PatientHistory
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title h5">داروها</h2>
+        <div class="card-tools"><a asp-action="CreateMedication" asp-route-id="@Model.PatientId" class="btn btn-success btn-sm">افزودن</a></div>
+    </div>
+    <div class="card-body table-responsive">
+        @if (Model.Medications.Count == 0)
+        {
+            <p class="mb-0">دارویی ثبت نشده است.</p>
+        }
+        else
+        {
+            <table class="table table-bordered table-striped mb-0">
+                <thead><tr><th>دارو</th><th>دوز و دفعات</th><th>روش مصرف</th><th>شروع</th><th>پایان</th><th>وضعیت</th><th>توضیح</th><th>عملیات</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Medications)
+                    {
+                        <tr>
+                            <td><strong>@item.MedicationName</strong> <small class="d-block text-muted">@item.GenericName</small></td>
+                            <td>@item.Dosage @item.Frequency</td>
+                            <td>@item.Route</td>
+                            <td>@HistoryLists.Date(item.StartDate)</td>
+                            <td>@HistoryLists.Date(item.EndDate)</td>
+                            <td><span class="badge badge-@(PatientHistory.IsCurrent(item) ? "success" : "secondary")">@(PatientHistory.IsCurrent(item) ? "در حال مصرف" : "پایان‌یافته")</span></td>
+                            <td>@item.Indication @(item.SideEffects == null ? "" : $"عوارض: {item.SideEffects}") @item.Notes</td>
+                            <td class="text-nowrap">
+                                <a asp-action="EditMedication" asp-route-id="@item.PatientMedicationId" class="btn btn-warning btn-sm">ویرایش</a>
+                                <form asp-action="DeleteMedication" asp-route-id="@item.PatientMedicationId" method="post" class="d-inline" onsubmit="return confirm('این مورد از سابقه بیمار حذف شود؟');">
+                                    <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

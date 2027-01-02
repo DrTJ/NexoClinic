@@ -1,0 +1,111 @@
+@using System.Globalization
+@using RoyaClinic.Website.Services
+@model ReportTable
+@inject ReportService Reports
+@{
+    const int Shown = 500;
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var filter = Model.Filter;
+    string? Iso(DateTime? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"><h1 class="m-0">@Model.Title</h1></div>
+            <div class="col-sm-6 no-print">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">گزارش‌ها</a></li>
+                    <li class="breadcrumb-item active">@Model.Title</li>
+                </ol>
+            </div>
+        </div>
+        <p class="mb-0">@Model.ClinicTitle، @ReportService.Range(filter)</p>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card no-print">
+            <form asp-action="@Model.Name" method="get" class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-3 form-group">
+                        <label for="startDate">از تاریخ</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control" value="@Iso(filter.StartDate)" />
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label for="endDate">تا تاریخ</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control" value="@Iso(filter.EndDate)" />
+                    </div>
+                    @if (Model.Groups.Count > 0)
+                    {
+                        <div class="col-md-2 form-group">
+                            <label for="groupBy">گروه‌بندی</label>
+                            <select id="groupBy" name="groupBy" class="form-control">
+                                @foreach (var (value, title) in Model.Groups)
+                                {
+                                    <option value="@value" selected="@(value == filter.GroupBy)">@title</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    @if (Model.Name == "PatientStatistics")
+                    {
+                        <div class="col-md-2 form-group">
+                            <label for="minVisits">حداقل ویزیت</label>
+                            <input type="number" min="0" id="minVisits" name="minVisits" class="form-control" value="@filter.MinVisits" />
+                        </div>
+                    }
+                    <div class="col-md-4 form-group">
+                        <button type="submit" class="btn btn-primary">نمایش</button>
+                        <button type="submit" name="format" value="excel" class="btn btn-success">اکسل</button>
+                        <button type="button" class="btn btn-secondary" onclick="window.print()">چاپ یا PDF</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="row">
+            @foreach (var card in Model.Cards)
+            {
+                <div class="col-lg-3 col-sm-6">
+                    <div class="card"><div class="card-body py-3">
+                        <div class="text-muted">@card.Title</div>
+                        <div class="h4 mb-0">@Reports.Format(card.Value, card.Kind)</div>
+                    </div></div>
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-body table-responsive">
+                @if (Model.Rows.Count == 0)
+                {
+                    <p class="mb-0">در این بازه چیزی ثبت نشده است.</p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped">
+                        <thead><tr>@foreach (var column in Model.Columns) { <th>@column.Title</th> }</tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows.Take(Shown))
+                            {
+                                <tr>@for (var i = 0; i < row.Length; i++) { <td>@Reports.Format(row[i], Model.Columns[i].Kind)</td> }</tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                @if (Model.Rows.Count > Shown)
+                {
+                    <p>@Shown ردیف اول از @Model.Rows.Count ردیف. همه ردیف‌ها در فایل اکسل است.</p>
+                }
+                @if (Model.Note != "")
+                {
+                    <p class="text-muted mb-0">@Model.Note</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>

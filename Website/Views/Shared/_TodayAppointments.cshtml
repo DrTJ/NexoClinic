@@ -1,0 +1,40 @@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Authorization
+@using RoyaClinic.Website.Services
+@inject IAuthorizationService Authorization
+@inject ClinicDataContext Db
+@inject ClinicScope Scope
+@inject ClinicBranchService Branches
+@if (Scope.ClinicId != null && (await Authorization.AuthorizeAsync(User, AuthorizationConstants.ClinicStaffPolicy)).Succeeded)
+{
+    // What is still to come today.
+    var (now, tomorrow) = (DateTime.Now, DateTime.Today.AddDays(1));
+    var waiting = Branches.ApplyClinicBranchFilter(Db.Appointments).Where(a => a.StartTime >= now && a.StartTime < tomorrow
+        && a.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Cancelled_4
+        && a.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.NoShow_5
+        && a.AppointmentStatusId != RoyaClinic.Website.Controllers.AppointmentStatus.Completed_2);
+    var count = await waiting.CountAsync();
+    var next = count == 0 ? new() : await waiting.OrderBy(a => a.StartTime).Take(5)
+        .Select(a => new { a.AppointmentId, a.StartTime, a.Patient.FirstName, a.Patient.LastName, Service = a.Service.Name }).ToListAsync();
+    <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-label="نوبت‌های باقی‌مانده امروز: @count">
+            <i class="fas fa-calendar-alt"></i>
+            @if (count > 0)
+            {
+                <span class="badge badge-info navbar-badge">@count</span>
+            }
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+            <span class="dropdown-item dropdown-header">@(count == 0 ? "امروز نوبت دیگری نیست" : "نوبت‌های باقی‌مانده امروز")</span>
+            @foreach (var item in next)
+            {
+                <a href="@Url.Action("Details", "Appointment", new { id = item.AppointmentId })" class="dropdown-item">
+                    @item.StartTime.ToString("HH:mm") @item.FirstName @item.LastName <span class="text-muted text-sm">@item.Service</span>
+                </a>
+            }
+            <a href="@Url.Action("Index", "Appointment", new { id = "" })" class="dropdown-item dropdown-footer">همه نوبت‌ها</a>
+        </div>
+    </li>
+}
