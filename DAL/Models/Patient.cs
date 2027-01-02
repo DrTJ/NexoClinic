@@ -11,7 +11,6 @@ namespace RoyaClinic.DAL.Models;
 [Index("Email", Name = "IX_Patients_Email")]
 [Index("LastName", Name = "IX_Patients_LastName")]
 [Index("StateId", Name = "IX_Patients_StateId")]
-[Index("Email", Name = "UQ__Patients__A9D1053495521970", IsUnique = true)]
 public partial class Patient
 {
     [Key]

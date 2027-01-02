@@ -167,6 +167,8 @@ namespace RoyaClinic.DAL
 
             return new AuditLog
             {
+                // A shared patient is logged in the clinic whose record changed.
+                ClinicId = (entry.Entity as IClinicOwned)?.ClinicId,
                 EntityType = entityType,
                 EntityId = entityId,
                 Action = action,

@@ -59,6 +59,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: RoomType/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
@@ -67,6 +68,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: RoomType/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("RoomTypeId,RoomTypeTitle")] DAL.Models.RoomType roomType)
         {
             if (ModelState.IsValid)
@@ -80,6 +82,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: RoomType/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -98,6 +101,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: RoomType/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("RoomTypeId,RoomTypeTitle")] DAL.Models.RoomType roomType)
         {
             if (id != roomType.RoomTypeId)
@@ -132,6 +136,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: RoomType/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try

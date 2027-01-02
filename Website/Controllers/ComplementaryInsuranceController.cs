@@ -50,6 +50,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: ComplementaryInsurance/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
@@ -58,6 +59,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: ComplementaryInsurance/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("InsuranceName,InsuranceCode,ContactPhone,ContactEmail,Address,Website,IsActive,Notes,CreatedBy")] ComplementaryInsurance complementaryInsurance)
         {
             if (ModelState.IsValid)
@@ -73,6 +75,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: ComplementaryInsurance/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -94,6 +97,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: ComplementaryInsurance/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("ComplementaryInsuranceId,InsuranceName,InsuranceCode,ContactPhone,ContactEmail,Address,Website,IsActive,Notes,UpdatedBy")] ComplementaryInsurance complementaryInsurance)
         {
             if (id != complementaryInsurance.ComplementaryInsuranceId)
@@ -145,6 +149,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: ComplementaryInsurance/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -172,6 +177,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: ComplementaryInsurance/ImportCSV
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult ImportCSV()
         {
             return View();
@@ -180,6 +186,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: ComplementaryInsurance/ImportCSV
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> ImportCSV(IFormFile? csvFile, long createdBy = 1)
         {
             try
@@ -229,6 +236,7 @@ namespace RoyaClinic.Website.Controllers
         // GET: ComplementaryInsurance/ImportFromFile
         // این متد فایل CSV پیش‌فرض را از پوشه Scripts می‌خواند و وارد می‌کند
         [HttpGet]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> ImportFromFile(long createdBy = 1)
         {
             try

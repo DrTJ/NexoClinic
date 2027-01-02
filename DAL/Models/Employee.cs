@@ -15,8 +15,6 @@ namespace RoyaClinic.DAL.Models;
 [Index("IsActive", Name = "IX_Employees_IsActive")]
 [Index("LicenseNumber", Name = "IX_Employees_LicenseNumber")]
 [Index("Specialization", Name = "IX_Employees_Specialization")]
-[Index("Email", Name = "UQ__Doctors__A9D105342432C5A1", IsUnique = true)]
-[Index("LicenseNumber", Name = "UQ__Doctors__E8890166347398C8", IsUnique = true)]
 public partial class Employee
 {
     [Key]

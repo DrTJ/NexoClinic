@@ -52,3 +52,15 @@ add users in Role Management.
 
 On an existing database, run `DAL/Scripts/Implementation/18_Currency_Database_Changes.sql`. The end of
 that script shows how to make an existing user the super admin.
+
+## Many clinics
+
+- Every account works in one clinic and only sees that clinic's records. The super admin adds clinics and chooses which one
+  to work in on the Clinics page, and moves accounts between clinics on the user's edit page.
+- `ClinicDataContext` applies this to every query and every save. A new table that belongs to a clinic implements
+  `IClinicOwned`. `IgnoreQueryFilters` skips the protection, so do not use it in pages.
+- Cities, insurances and the other shared lists are changed by the super admin only.
+- An existing SQL Server database needs script 21 first. Make a backup before running it. It stops without changes if more
+  than one clinic already has records.
+- Basic patient information is shared by national code or passport number. Lookups are logged in `PersonLookups` and limited
+  to 30 an hour for each user and 300 a day for each clinic.

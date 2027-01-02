@@ -1,0 +1,30 @@
+@using RoyaClinic.DAL.Models
+@model RoyaClinic.DAL.Models.Patient
+@{
+    var identityType = (IdentityType?)ViewBag.IdentityType ?? IdentityType.NationalCode;
+    var reviewed = (bool?)ViewBag.Reviewed ?? false;
+    var isNew = Model == null || Model.PatientId == 0;
+}
+<div class="form-group">
+    <label for="NationalCode" class="control-label">کد ملی یا گذرنامه</label>
+    <div class="input-group">
+        <div class="input-group-prepend">
+            <select name="identityType" id="identityType" class="form-control" aria-label="نوع مدرک">
+                <option value="NationalCode" selected="@(identityType == IdentityType.NationalCode)">کد ملی</option>
+                <option value="Passport" selected="@(identityType == IdentityType.Passport)">گذرنامه</option>
+            </select>
+        </div>
+        <input asp-for="NationalCode" class="form-control" maxlength="20" data-val="false" dir="ltr" />
+        @if (isNew)
+        {
+            <div class="input-group-append">
+                <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("Lookup")" formnovalidate title="جستجو در سامانه">
+                    <i class="fas fa-search"></i> جستجو
+                </button>
+            </div>
+        }
+    </div>
+    <input type="hidden" name="reviewed" value="@(reviewed ? "true" : "false")" />
+    <span asp-validation-for="NationalCode" class="text-danger"></span>
+    <small class="form-text text-muted">بدون این شماره، بیمار فقط در کلینیک شما ثبت می‌شود.</small>
+</div>

@@ -3,14 +3,16 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using RoyaClinic.DAL.Models;
 
 namespace RoyaClinic.Website.Services.Databases
 {
     /// <summary>
-    /// Ties every sign-in to the database it was made in. User numbers repeat between databases,
-    /// so without this a session could continue as somebody else after a switch.
+    /// Ties every sign-in to the database and the clinic it was made in. User numbers repeat
+    /// between databases, so without this a session could continue as somebody else after a
+    /// switch. An account that is moved to another clinic or deleted is signed out at once.
     /// </summary>
     public static class DatabaseSignIn
     {
@@ -18,7 +20,7 @@ namespace RoyaClinic.Website.Services.Databases
 
         public static async Task ValidateCookie(CookieValidatePrincipalContext context)
         {
-            if (!IsCurrent(context.Principal, context.HttpContext))
+            if (!await IsCurrent(context.Principal, context.HttpContext))
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
@@ -27,17 +29,39 @@ namespace RoyaClinic.Website.Services.Databases
             await SecurityStampValidator.ValidatePrincipalAsync(context);
         }
 
-        public static Task ValidateToken(TokenValidatedContext context)
+        public static async Task ValidateToken(TokenValidatedContext context)
         {
-            if (!IsCurrent(context.Principal, context.HttpContext))
+            if (!await IsCurrent(context.Principal, context.HttpContext))
             {
-                context.Fail("The token was issued for another database.");
+                context.Fail("The token was issued for another database or clinic.");
             }
-            return Task.CompletedTask;
         }
 
-        private static bool IsCurrent(ClaimsPrincipal? user, HttpContext http) =>
-            user?.FindFirstValue(ClaimType) == http.RequestServices.GetRequiredService<DatabaseConnectionStore>().Stamp;
+        private static async Task<bool> IsCurrent(ClaimsPrincipal? user, HttpContext http)
+        {
+            if (user?.FindFirstValue(ClaimType) != http.RequestServices.GetRequiredService<DatabaseConnectionStore>().Stamp
+                || !int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return false;
+            }
+            var account = await http.RequestServices.GetRequiredService<ClinicDataContext>().Users
+                .Where(u => u.Id == userId).Select(u => new { u.ClinicId }).FirstOrDefaultAsync();
+            return account != null && account.ClinicId?.ToString() == user.FindFirstValue(ClinicScope.ClaimType);
+        }
+
+        /// <summary>The claims that only the system may set.</summary>
+        public static IEnumerable<Claim> ClaimsFor(AspNetUser user, string stamp)
+        {
+            yield return new Claim(ClaimType, stamp);
+            if (user.ClinicId.HasValue)
+            {
+                yield return new Claim(ClinicScope.ClaimType, user.ClinicId.Value.ToString());
+            }
+        }
+
+        public static bool IsReserved(string claimType) =>
+            claimType is ClaimType or ClinicScope.ClaimType or ClaimTypes.Role or ClaimTypes.NameIdentifier or ClaimTypes.Name or "role" or "sub"
+            || claimType == new ClaimsIdentityOptions().SecurityStampClaimType;
     }
 
     public class DatabaseClaimsPrincipalFactory : UserClaimsPrincipalFactory<AspNetUser, AspNetRole>
@@ -51,7 +75,11 @@ namespace RoyaClinic.Website.Services.Databases
         protected override async Task<ClaimsIdentity> GenerateClaimsAsync(AspNetUser user)
         {
             var identity = await base.GenerateClaimsAsync(user);
-            identity.AddClaim(new Claim(DatabaseSignIn.ClaimType, _store.Stamp));
+            foreach (var claim in identity.Claims.Where(c => c.Type is DatabaseSignIn.ClaimType or ClinicScope.ClaimType).ToList())
+            {
+                identity.RemoveClaim(claim);
+            }
+            identity.AddClaims(DatabaseSignIn.ClaimsFor(user, _store.Stamp));
             return identity;
         }
     }

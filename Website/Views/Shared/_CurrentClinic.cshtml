@@ -1,0 +1,22 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Authorization
+@using Microsoft.EntityFrameworkCore
+@inject ClinicScope Scope
+@inject ClinicDataContext Db
+@{
+    var title = Scope.ClinicId is int id
+        ? await Db.Clinics.Where(c => c.ClinicId == id).Select(c => c.ClinicTitle).FirstOrDefaultAsync()
+        : null;
+}
+<li class="nav-item">
+    @if (User.IsInRole(AuthorizationConstants.SuperAdminRole))
+    {
+        <a class="nav-link @(title == null ? "text-danger" : "")" href="@Url.Action("Index", "Clinic")">
+            <i class="fas fa-hospital"></i> @(title ?? "یک کلینیک انتخاب کنید")
+        </a>
+    }
+    else
+    {
+        <span class="nav-link"><i class="fas fa-hospital"></i> @(title ?? "حساب شما به کلینیکی وصل نیست")</span>
+    }
+</li>

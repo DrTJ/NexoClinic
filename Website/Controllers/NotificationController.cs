@@ -58,6 +58,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Notification/CreateTemplate
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult CreateTemplate()
         {
             return View();
@@ -66,6 +67,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Notification/CreateTemplate
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> CreateTemplate(NotificationTemplateViewModel model)
         {
             if (ModelState.IsValid)
@@ -92,6 +94,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Notification/EditTemplate/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> EditTemplate(int? id)
         {
             if (id == null)
@@ -122,6 +125,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Notification/EditTemplate/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> EditTemplate(int id, NotificationTemplateViewModel model)
         {
             if (id != model.TemplateId)
@@ -170,6 +174,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Notification/DeleteTemplate/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> DeleteTemplate(int? id)
         {
             if (id == null)
@@ -191,6 +196,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Notification/DeleteTemplate/5
         [HttpPost, ActionName("DeleteTemplate")]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> DeleteTemplateConfirmed(int id)
         {
             var template = await _context.NotificationTemplates.FindAsync(id);

@@ -1,5 +1,9 @@
+@using RoyaClinic.DAL.Models
 @model IEnumerable<RoyaClinic.DAL.Models.Clinic>
+@using RoyaClinic.Website.Authorization
+@inject ClinicScope Scope
 @{
+    var isSuperAdmin = User.IsInRole(AuthorizationConstants.SuperAdminRole);
     ViewData["Title"] = "Clinics";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
 }
@@ -29,9 +33,12 @@
                     <div class="card-header">
                         <h3 class="card-title">Clinic Management</h3>
                         <div class="card-tools">
-                            <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus"></i> Add New Clinic
-                            </a>
+                            @if (isSuperAdmin)
+                            {
+                                <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Add New Clinic
+                                </a>
+                            }
                         </div>
                     </div>
                     <div class="card-header">
@@ -76,15 +83,28 @@
                                         <td>@item.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
                                         <td>@(item.UpdatedAt?.ToString("MMM dd, yyyy HH:mm") ?? "Never")</td>
                                         <td>
+                                            @if (isSuperAdmin && item.ClinicId == Scope.ClinicId)
+                                            {
+                                                <span class="badge badge-success">کلینیک فعلی</span>
+                                            }
+                                            else if (isSuperAdmin)
+                                            {
+                                                <form method="post" asp-action="Choose" asp-route-id="@item.ClinicId" class="d-inline">
+                                                    <button type="submit" class="btn btn-primary btn-sm">کار در این کلینیک</button>
+                                                </form>
+                                            }
                                             <a href="@Url.Action("Details", new { id = item.ClinicId })" class="btn btn-info btn-sm">
                                                 <i class="fas fa-eye"></i>
                                             </a>
                                             <a href="@Url.Action("Edit", new { id = item.ClinicId })" class="btn btn-warning btn-sm">
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                            <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" data-clinic-id="@item.ClinicId" data-clinic-title="@item.ClinicTitle">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                            @if (isSuperAdmin)
+                                            {
+                                                <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" data-clinic-id="@item.ClinicId" data-clinic-title="@item.ClinicTitle">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            }
                                         </td>
                                     </tr>
                                 }

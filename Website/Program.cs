@@ -50,6 +50,7 @@ if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<ExcludeNavigationPropertiesAttribute>();
+    options.Filters.Add<ClinicBoundaryFilter>();
 });
 
 // Add session support
@@ -111,6 +112,9 @@ builder.Services.AddSwaggerGen(options =>
 
 // Add HttpContext accessor for audit logging
 builder.Services.AddHttpContextAccessor();
+
+// Decides whose records a request may see
+builder.Services.AddScoped<ClinicScope>();
 
 // Register audit interceptor
 builder.Services.AddSingleton<AuditLogInterceptor>();
@@ -194,6 +198,7 @@ builder.Services.AddScoped<FileStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<MoneyService>();
 builder.Services.AddScoped<PriceService>();
+builder.Services.AddScoped<PatientRegistry>();
 builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();

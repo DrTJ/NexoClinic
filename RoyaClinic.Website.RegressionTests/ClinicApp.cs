@@ -72,7 +72,8 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
                 return;
             services.RemoveAll<DbContextOptions<ClinicDataContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<ClinicDataContext>>();
-            services.AddDbContext<ClinicDataContext>(o => o.UseInMemoryDatabase(_databaseName));
+            services.AddDbContext<ClinicDataContext>((sp, o) => o.UseInMemoryDatabase(_databaseName)
+                .AddInterceptors(sp.GetRequiredService<RoyaClinic.DAL.AuditLogInterceptor>()));
         });
     }
 
@@ -85,20 +86,30 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     public async Task<T> Db<T>(Func<ClinicDataContext, Task<T>> work)
     {
         using var scope = Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<ClinicScope>().UseAllClinics();
         var db = scope.ServiceProvider.GetRequiredService<ClinicDataContext>();
+        db.SavingChanges += (_, _) =>
+        {
+            foreach (var entry in db.ChangeTracker.Entries<IClinicOwned>().Where(e => e.State == EntityState.Added && e.Entity.ClinicId == 0))
+                entry.Entity.ClinicId = 1;
+        };
         var result = await work(db);
         if (Postgres != null)
             await ResetCounters(db);
         return result;
     }
 
-    public async Task<int> AddUser(string name, params string[] roles)
+    public Task<int> AddUser(string name, params string[] roles) => AddUserIn(1, name, roles);
+
+    public async Task<int> AddUserIn(int? clinicId, string name, params string[] roles)
     {
+        if (clinicId.HasValue)
+            await EnsureClinic(clinicId.Value);
         using var scope = Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AspNetUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AspNetRole>>();
         // The user name differs from the email on purpose: sign-in is by email.
-        var user = new AspNetUser { UserName = name, Email = $"{name}@example.test", EmailConfirmed = true };
+        var user = new AspNetUser { UserName = name, Email = $"{name}@example.test", ClinicId = clinicId, EmailConfirmed = true };
         Assert.True((await users.CreateAsync(user, Password)).Succeeded);
         foreach (var role in roles)
         {
@@ -109,9 +120,18 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
         return user.Id;
     }
 
-    public async Task<HttpClient> SignedIn(string name, params string[] roles)
+    public Task<int> EnsureClinic(int id) => Db(async db =>
     {
-        await AddUser(name, roles);
+        if (!await db.Clinics.AnyAsync(c => c.ClinicId == id))
+            db.Clinics.Add(new Clinic { ClinicId = id, ClinicTitle = $"Clinic {id}" });
+        return await db.SaveChangesAsync();
+    });
+
+    public Task<HttpClient> SignedIn(string name, params string[] roles) => SignedInTo(1, name, roles);
+
+    public async Task<HttpClient> SignedInTo(int? clinicId, string name, params string[] roles)
+    {
+        await AddUserIn(clinicId, name, roles);
         var browser = Browser();
         var response = await SignIn(browser, name, Password);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
@@ -137,9 +157,11 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
         return await browser.PostAsync(action, new FormUrlEncodedContent(fields));
     }
 
-    public async Task<HttpClient> ApiClient(string name, params string[] roles)
+    public Task<HttpClient> ApiClient(string name, params string[] roles) => ApiClientIn(1, name, roles);
+
+    public async Task<HttpClient> ApiClientIn(int? clinicId, string name, params string[] roles)
     {
-        await AddUser(name, roles);
+        await AddUserIn(clinicId, name, roles);
         var client = Browser();
         var login = await client.PostAsJsonAsync("/api/v1/Auth/login",
             new { Email = $"{name}@example.test", Password });
@@ -152,7 +174,8 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     /// <summary>One patient, doctor, 45 minute service, room in branch 7, and the statuses.</summary>
     public Task<int> SeedClinic() => Db(async db =>
     {
-        db.Clinics.Add(new Clinic { ClinicId = 1, ClinicTitle = "Clinic" });
+        if (!await db.Clinics.AnyAsync(c => c.ClinicId == 1))
+            db.Clinics.Add(new Clinic { ClinicId = 1, ClinicTitle = "Clinic 1" });
         db.ClinicBranches.Add(new ClinicBranch { ClinicBranchId = 7, ClinicId = 1, BranchTitle = "Main" });
         db.Departments.Add(new Department { DepartmentId = 1, ClinicBranchId = 7, DepartmentTitle = "Therapy" });
         db.RoomTypes.Add(new RoomType { RoomTypeId = 1, RoomTypeTitle = "Standard" });

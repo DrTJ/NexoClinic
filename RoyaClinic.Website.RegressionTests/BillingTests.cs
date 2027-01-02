@@ -15,6 +15,7 @@ public sealed class BillingTests : IDisposable
     private async Task<T> Billing<T>(Func<BillingService, Task<T>> work)
     {
         using var scope = _app.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<ClinicScope>().UseClinic(1);
         return await work(scope.ServiceProvider.GetRequiredService<BillingService>());
     }
 
