@@ -1,10 +1,10 @@
 # Configuration
 
-The app will not start until these two settings exist. Never commit them.
+The app needs these two settings to start. Never commit them.
 
 | Setting | Environment variable | Notes |
 | --- | --- | --- |
-| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | SQL Server connection string |
+| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | Connection string of the first database |
 | `Jwt:Key` | `Jwt__Key` | Signs API tokens. At least 32 random bytes, different in every environment |
 
 ## On a developer machine
@@ -28,6 +28,21 @@ Set the two environment variables in the hosting control panel, and make sure
 | --- | --- | --- |
 | `FileStorage:LocalPath` | `App_Data/documents` | Patient files. Must be outside `wwwroot`, and must be backed up |
 | `Email:SmtpHost`, `SmtpPort`, `SmtpUser`, `SmtpPassword`, `FromEmail` | none | Without these, password reset emails are only logged |
+
+| `Database:Provider` | `SqlServer` | Type of the database above: `SqlServer` or `PostgreSql` |
+| `Database:SettingsPath` | `App_Data/database` | Where the super admin's database choice and its keys are kept |
+
+## Choosing the database
+
+A super admin can add SQL Server and PostgreSQL connections under "پایگاه داده", prepare an empty
+one, and switch to it. The choice applies to this server only and needs no restart.
+
+- Keep `App_Data/database` when you deploy, and include it in backups. It holds the choice and the
+  keys that decrypt it. Anyone who can read the whole folder can read the saved passwords.
+- If the chosen database is lost and nobody can sign in, delete
+  `App_Data/database/connections.json`. The app then uses the database from the settings above.
+- PostgreSQL needs version 13 or newer, and a user that may create the `citext` extension.
+- SQL views are only created by the SQL Server scripts. The app does not need them.
 
 ## First administrator
 

@@ -68,6 +68,7 @@ public sealed class BookingTests : IDisposable
         Assert.Equal((before.CreatedAt, before.CreatedBy), (after.CreatedAt, after.CreatedBy));
 
         Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync($"/Appointment/Details/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync($"/Appointment/Delete/{id}")).StatusCode);
         await ClinicApp.Post(browser, "/Appointment/Create", $"/Appointment/Complete/{id}", new());
         Assert.Equal(2, (await Appointments()).Single().AppointmentStatusId);
         await ClinicApp.Post(browser, "/Appointment/Create", $"/Appointment/Cancel/{id}", new());

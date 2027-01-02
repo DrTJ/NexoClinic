@@ -304,6 +304,7 @@ namespace RoyaClinic.Website.Controllers
                 .Include(a => a.Patient)
                 .Include(a => a.Employee)
                 .Include(a => a.Service)
+                .Include(a => a.AppointmentStatus)
                 .FirstOrDefaultAsync(m => m.AppointmentId == id);
 
             if (appointment == null)

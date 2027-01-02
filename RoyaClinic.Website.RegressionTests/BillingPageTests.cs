@@ -16,7 +16,6 @@ public sealed class BillingPageTests : IDisposable
         await _app.SeedClinic();
         await _app.Db(async db =>
         {
-            db.PaymentMethods.Add(new PaymentMethod { PaymentMethodId = 1, MethodName = "Cash", IsActive = true });
             db.BillStatuses.Add(new BillStatus { BillStatusId = 5, StatusName = "Cancelled" });
             return await db.SaveChangesAsync();
         });

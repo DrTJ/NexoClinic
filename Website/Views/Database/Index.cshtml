@@ -1,0 +1,71 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services.Databases
+@model IReadOnlyList<DatabaseConnection>
+@{
+    ViewData["Title"] = "پایگاه داده";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">پایگاه داده‌های این سرور</h3>
+                <div class="card-tools">
+                    <a asp-action="Create" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> اتصال جدید</a>
+                </div>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead><tr><th>نام</th><th>نوع</th><th>سرور / پایگاه داده</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                    <tbody>
+                        @foreach (var connection in Model)
+                        {
+                            <tr>
+                                <td>@connection.Name</td>
+                                <td>@DatabaseDisplay.Provider(connection.Provider)</td>
+                                <td><span dir="ltr">@connection.Target</span></td>
+                                <td>
+                                    @if (connection.Id == ViewBag.ActiveId)
+                                    {
+                                        <span class="badge badge-success">در حال استفاده</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@connection.Id" class="btn btn-primary btn-sm">بررسی و انتخاب</a>
+                                    @if (!connection.IsFromConfiguration)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@connection.Id" class="btn btn-warning btn-sm">ویرایش</a>
+                                        if (connection.Id != ViewBag.ActiveId)
+                                        {
+                                            <form asp-action="Delete" asp-route-id="@connection.Id" method="post" class="d-inline" onsubmit="return confirm('این اتصال حذف شود؟ خود پایگاه داده حذف نمی‌شود.');">
+                                                <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                                            </form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

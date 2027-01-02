@@ -260,6 +260,11 @@ namespace RoyaClinic.Website.Controllers
         // GET: Waitlist/Statistics
         public async Task<IActionResult> Statistics()
         {
+            var waits = await _context.Waitlists
+                .Where(w => w.Status == "Booked" && w.BookedAt.HasValue)
+                .Select(w => new { w.AddedAt, w.BookedAt })
+                .ToListAsync();
+
             var stats = new
             {
                 TotalActive = await _context.Waitlists.CountAsync(w => w.Status == "Active"),
@@ -277,10 +282,7 @@ namespace RoyaClinic.Website.Controllers
                     .GroupBy(w => w.Service.Name)
                     .Select(g => new { Service = g.Key, Count = g.Count() })
                     .ToListAsync(),
-                AverageWaitTime = await _context.Waitlists
-                    .Where(w => w.Status == "Booked" && w.BookedAt.HasValue)
-                    .Select(w => EF.Functions.DateDiffDay(w.AddedAt, w.BookedAt.Value))
-                    .AverageAsync()
+                AverageWaitTime = waits.Count == 0 ? 0 : waits.Average(w => (w.BookedAt!.Value - w.AddedAt).TotalDays)
             };
 
             return View(stats);

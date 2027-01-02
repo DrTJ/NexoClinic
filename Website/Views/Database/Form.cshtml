@@ -1,0 +1,101 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model DatabaseFormViewModel
+@{
+    ViewData["Title"] = Model.Id == null ? "اتصال جدید" : "ویرایش اتصال";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">پایگاه داده</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <form asp-action="Save" method="post" autocomplete="off">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+                            <div class="form-group">
+                                <label for="Name" class="control-label">نام اتصال *</label>
+                                <input asp-for="Name" class="form-control" required />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Provider" class="control-label">نوع پایگاه داده *</label>
+                                <select asp-for="Provider" class="form-control">
+                                    <option value="SqlServer">SQL Server</option>
+                                    <option value="PostgreSql">PostgreSQL</option>
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                            <div class="form-group">
+                                <label for="Host" class="control-label">آدرس سرور *</label>
+                                <input asp-for="Host" class="form-control" dir="ltr" required />
+                                <span asp-validation-for="Host" class="text-danger"></span>
+                            </div>
+                                </div>
+                                <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="Port" class="control-label">پورت</label>
+                                <input asp-for="Port" class="form-control" type="number" dir="ltr" min="1" max="65535" />
+                                <span asp-validation-for="Port" class="text-danger"></span>
+                                <small class="form-text text-muted">خالی یعنی پورت پیش‌فرض.</small>
+                            </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="Database" class="control-label">نام پایگاه داده *</label>
+                                <input asp-for="Database" class="form-control" dir="ltr" required />
+                                <span asp-validation-for="Database" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Username" class="control-label">نام کاربری *</label>
+                                <input asp-for="Username" class="form-control" dir="ltr" autocomplete="off" required />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Password" class="control-label">رمز عبور</label>
+                                <input asp-for="Password" class="form-control" type="password" dir="ltr" autocomplete="new-password" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                                @if (Model.Id != null)
+                                {
+                                    <small class="form-text text-muted">برای نگه داشتن رمز فعلی، خالی بگذارید.</small>
+                                }
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Encrypt" class="form-check-input" />
+                                <label for="Encrypt" class="form-check-label">اتصال رمزنگاری شده</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="TrustServerCertificate" class="form-check-input" />
+                                <label for="TrustServerCertificate" class="form-check-label">پذیرش گواهی سرور بدون بررسی (فقط برای شبکه داخلی)</label>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ذخیره و بررسی اتصال</button>
+                            <a asp-action="Index" class="btn btn-secondary">لغو</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

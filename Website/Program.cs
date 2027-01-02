@@ -8,18 +8,36 @@ using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Filters;
 using RoyaClinic.Website.Authorization;
 using RoyaClinic.Website.Services;
+using RoyaClinic.Website.Services.Databases;
+using Microsoft.AspNetCore.DataProtection;
 using RoyaClinic.Website.Middleware;
 using RoyaClinic.DAL;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Required secrets. These are never stored in the repository (see docs/CONFIGURATION.md).
+// Dates are stored without a time zone on both databases, as the code has always assumed.
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+// The database comes from the server's configuration until a super admin picks another one.
+// See docs/CONFIGURATION.md.
+var databaseFolder = Path.GetFullPath(builder.Configuration["Database:SettingsPath"] ?? Path.Combine("App_Data", "database"));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException(
-        "ConnectionStrings:DefaultConnection is not configured. See docs/CONFIGURATION.md.");
-}
+var configuredDatabase = string.IsNullOrWhiteSpace(connectionString)
+    ? null
+    : new DatabaseConnection(
+        DatabaseConnectionStore.ConfigurationId,
+        "تنظیمات سرور",
+        builder.Configuration.GetValue("Database:Provider", DatabaseProvider.SqlServer),
+        connectionString);
+
+// Encrypts the saved connections and the sign-in cookies. The keys must survive restarts.
+builder.Services.AddDataProtection()
+    .SetApplicationName("RoyaClinic")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(databaseFolder, "keys")));
+builder.Services.AddSingleton(services => new DatabaseConnectionStore(
+    Path.Combine(databaseFolder, "connections.json"),
+    services.GetRequiredService<IDataProtectionProvider>(),
+    configuredDatabase));
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
@@ -101,8 +119,9 @@ builder.Services.AddSingleton<AuditLogInterceptor>();
 builder.Services.AddDbContext<ClinicDataContext>((serviceProvider, options) =>
 {
     var interceptor = serviceProvider.GetRequiredService<AuditLogInterceptor>();
-    options.UseSqlServer(connectionString)
-        .AddInterceptors(interceptor);
+    // Read for every request, so a change of database needs no restart.
+    serviceProvider.GetRequiredService<DatabaseConnectionStore>().Active.Configure(options);
+    options.AddInterceptors(interceptor);
 });
 
 // Register application services
@@ -129,7 +148,8 @@ builder.Services.AddIdentity<AspNetUser, AspNetRole>(options =>
     options.User.RequireUniqueEmail = true;
 })
 .AddEntityFrameworkStores<ClinicDataContext>()
-.AddDefaultTokenProviders();
+.AddDefaultTokenProviders()
+.AddClaimsPrincipalFactory<DatabaseClaimsPrincipalFactory>();
 
 // Configure JWT authentication for the API.
 // The Identity cookie stays the default scheme for pages; API controllers request the
@@ -147,6 +167,7 @@ builder.Services.AddAuthentication()
         ValidAudience = builder.Configuration["Jwt:Audience"] ?? "RoyaClinicAPI",
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
     };
+    options.Events = new JwtBearerEvents { OnTokenValidated = DatabaseSignIn.ValidateToken };
 });
 
 // Configure authorization policies
@@ -172,6 +193,7 @@ builder.Services.AddScoped<SearchService>();
 builder.Services.AddScoped<FileStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<MoneyService>();
+builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();
 
@@ -186,9 +208,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromHours(24);
     options.SlidingExpiration = true;
+    options.Events.OnValidatePrincipal = DatabaseSignIn.ValidateCookie;
 });
 
 var app = builder.Build();
+
+// Stop here, with a clear message, if there is no database to use.
+_ = app.Services.GetRequiredService<DatabaseConnectionStore>().Active;
 
 // Configure the HTTP request pipeline.
 // Add global exception handler middleware (should be early in pipeline)

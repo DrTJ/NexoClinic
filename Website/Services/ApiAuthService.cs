@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services.Databases;
 using RoyaClinic.Website.Models.Api;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,13 +16,16 @@ namespace RoyaClinic.Website.Services
         private readonly SignInManager<AspNetUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<ApiAuthService> _logger;
+        private readonly DatabaseConnectionStore _databases;
 
         public ApiAuthService(
             UserManager<AspNetUser> userManager,
             SignInManager<AspNetUser> signInManager,
             IConfiguration configuration,
-            ILogger<ApiAuthService> logger)
+            ILogger<ApiAuthService> logger,
+            DatabaseConnectionStore databases)
         {
+            _databases = databases;
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
@@ -89,7 +93,8 @@ namespace RoyaClinic.Website.Services
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(DatabaseSignIn.ClaimType, _databases.Stamp)
             };
 
             foreach (var role in roles)

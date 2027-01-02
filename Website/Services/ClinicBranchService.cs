@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services.Databases;
 using System.Security.Claims;
 
 namespace RoyaClinic.Website.Services
@@ -9,9 +10,12 @@ namespace RoyaClinic.Website.Services
     {
         private readonly ClinicDataContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly string _branchKey;
 
-        public ClinicBranchService(ClinicDataContext context, IHttpContextAccessor httpContextAccessor)
+        public ClinicBranchService(ClinicDataContext context, IHttpContextAccessor httpContextAccessor, DatabaseConnectionStore databases)
         {
+            // Branch numbers differ between databases, so each remembers its own selection.
+            _branchKey = $"CurrentClinicBranchId_{databases.Stamp}";
             _context = context;
             _httpContextAccessor = httpContextAccessor;
         }
@@ -26,17 +30,17 @@ namespace RoyaClinic.Website.Services
                 return null;
 
             // Try to get from session first
-            var sessionBranchId = httpContext.Session.GetInt32("CurrentClinicBranchId");
+            var sessionBranchId = httpContext.Session.GetInt32(_branchKey);
             if (sessionBranchId.HasValue)
                 return sessionBranchId.Value;
 
             // Try to get from cookies
-            if (httpContext.Request.Cookies.TryGetValue("CurrentClinicBranchId", out var cookieValue))
+            if (httpContext.Request.Cookies.TryGetValue(_branchKey, out var cookieValue))
             {
                 if (int.TryParse(cookieValue, out var branchId))
                 {
                     // Store in session for faster access
-                    httpContext.Session.SetInt32("CurrentClinicBranchId", branchId);
+                    httpContext.Session.SetInt32(_branchKey, branchId);
                     return branchId;
                 }
             }
@@ -61,8 +65,8 @@ namespace RoyaClinic.Website.Services
                 return false;
 
             // Store in session and cookies
-            httpContext.Session.SetInt32("CurrentClinicBranchId", clinicBranchId);
-            httpContext.Response.Cookies.Append("CurrentClinicBranchId", clinicBranchId.ToString(),
+            httpContext.Session.SetInt32(_branchKey, clinicBranchId);
+            httpContext.Response.Cookies.Append(_branchKey, clinicBranchId.ToString(),
                 new CookieOptions
                 {
                     Expires = DateTime.Now.AddDays(30),
@@ -232,8 +236,8 @@ namespace RoyaClinic.Website.Services
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null)
             {
-                httpContext.Session.Remove("CurrentClinicBranchId");
-                httpContext.Response.Cookies.Delete("CurrentClinicBranchId");
+                httpContext.Session.Remove(_branchKey);
+                httpContext.Response.Cookies.Delete(_branchKey);
             }
         }
     }

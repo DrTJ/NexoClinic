@@ -644,7 +644,7 @@ namespace RoyaClinic.Website.Services
         }
 
         // Helper methods
-        private int CalculateRelevance(string searchTerm, string content)
+        private static int CalculateRelevance(string searchTerm, string content)
         {
             var score = 0;
             var terms = searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
