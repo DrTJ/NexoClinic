@@ -69,7 +69,7 @@ namespace RoyaClinic.Website.Controllers
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                    ModelState.AddModelError(string.Empty, "ایمیل یا رمز عبور درست نیست. بعد از چند تلاش نادرست، حساب ۵ دقیقه بسته می‌شود");
                     return View(model);
                 }
             }
@@ -165,6 +165,27 @@ namespace RoyaClinic.Website.Controllers
             return View();
         }
 
+        // GET: Account/ConfirmEmail, from the email to a new patient
+        [HttpGet]
+        public async Task<IActionResult> ConfirmEmail(string? userId, string? code)
+        {
+            var user = string.IsNullOrEmpty(userId) ? null : await _userManager.FindByIdAsync(userId);
+            var confirmed = false;
+            if (user != null && !string.IsNullOrEmpty(code))
+            {
+                try
+                {
+                    confirmed = (await _userManager.ConfirmEmailAsync(user, Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code)))).Succeeded;
+                }
+                catch (FormatException)
+                {
+                    // Not a link that we sent.
+                }
+            }
+            TempData[confirmed ? "SuccessMessage" : "ErrorMessage"] = confirmed ? "ایمیل شما تأیید شد" : "این پیوند درست نیست یا زمان آن گذشته است";
+            return User.IsInRole(AuthorizationConstants.PatientRole) ? RedirectToAction("Profile", "MyHealth") : RedirectToAction(nameof(Login));
+        }
+
         [HttpGet]
         public IActionResult ForgotPassword()
         {
@@ -201,16 +222,16 @@ namespace RoyaClinic.Website.Controllers
                         <h2>بازنشانی رمز عبور</h2>
                         <p>سلام،</p>
                         <p>برای بازنشانی رمز عبور خود، لطفاً روی لینک زیر کلیک کنید:</p>
-                        <p><a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;'>بازنشانی رمز عبور</a></p>
+                        <p><a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}' style='background-color: #3F6593; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;'>بازنشانی رمز عبور</a></p>
                         <p>یا لینک زیر را در مرورگر خود کپی کنید:</p>
                         <p style='word-break: break-all;'>{HtmlEncoder.Default.Encode(callbackUrl ?? "")}</p>
                         <p>اگر شما این درخواست را نکرده‌اید، لطفاً این ایمیل را نادیده بگیرید.</p>
-                        <p>با تشکر،<br/>تیم کلینیک رویا</p>
+                        <p>با تشکر،<br/>تیم نکسو کلینیک</p>
                     </div>";
 
                 try
                 {
-                    await _emailService.SendEmailAsync(user.Email ?? "", "بازنشانی رمز عبور - کلینیک رویا", emailBody);
+                    await _emailService.SendEmailAsync(user.Email ?? "", "بازنشانی رمز عبور - نکسو کلینیک", emailBody);
                 }
                 catch (EmailException ex)
                 {

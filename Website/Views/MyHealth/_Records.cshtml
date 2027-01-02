@@ -1,0 +1,25 @@
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services
+@model IEnumerable<MyRecord>
+<ul class="rows">
+    @foreach (var r in Model)
+    {
+        var color = r.Kind switch { RecordKind.Visit => "clinic", RecordKind.Medication => "permission", RecordKind.Allergy => "patient", _ => "plain" };
+        var when = PersianDateHelper.InWords(r.Date);
+        <li>
+            <span class="round @color"><partial name="_Icon" model="r.Kind.ToString()" /></span>
+            <div>
+                <strong>@r.Title</strong>
+                <span class="muted">@string.Join("، ", new[] { r.Detail, r.Clinic.Title, when }.Where(t => t != null))</span>
+            </div>
+            @if (r.Kind == RecordKind.Visit)
+            {
+                <a asp-action="Visit" asp-route-id="@r.Id" class="btn small" aria-label="دیدن @r.Title، @when">دیدن</a>
+            }
+            else if (r.Kind == RecordKind.File)
+            {
+                <a asp-action="File" asp-route-id="@r.Id" class="btn small" aria-label="دریافت @r.Detail">دریافت</a>
+            }
+        </li>
+    }
+</ul>

@@ -12,7 +12,7 @@ using RoyaClinic.Website.Services.Gateways;
 namespace RoyaClinic.Website.Controllers
 {
     /// <summary>What a clinic has, and where its administrator buys more. Open to a blocked clinic.</summary>
-    [Authorize]
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     [AllowWithoutSubscription]
     public class SubscriptionController : Controller
     {
@@ -36,7 +36,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 return User.IsInRole(AuthorizationConstants.SuperAdminRole) ? RedirectToAction("Index", "ClinicSubscription") : NotFound();
             }
-            return View(new SubscriptionPageViewModel
+            var page = new SubscriptionPageViewModel
             {
                 ClinicTitle = await _context.Clinics.Where(c => c.ClinicId == clinicId).Select(c => c.ClinicTitle).SingleAsync(),
                 Current = await _subscriptions.Current(),
@@ -51,7 +51,9 @@ namespace RoyaClinic.Website.Controllers
                 OnlinePayment = await _gateways.Active(GatewayKind.Payment) != null,
                 TransferInstructions = await _gateways.BankTransferInstructions(),
                 MayBuy = User.IsInRole(AuthorizationConstants.AdminRole) || User.IsInRole(AuthorizationConstants.SuperAdminRole)
-            });
+            };
+            // A clinic that never had a subscription cannot use the menus, so it does not see them.
+            return View(page.Current == null && !page.HasEnded ? "Blocked" : "Index", page);
         }
 
         // POST: Subscription/Buy

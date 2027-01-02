@@ -1,0 +1,37 @@
+@model PatientSignupViewModel
+@{
+    ViewData["Title"] = "ثبت‌نام بیمار";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+<header>
+    <h1>حساب خود را بسازید</h1>
+    <p class="muted">برای بیماران رایگان است. بعد از تأیید موبایل، سوابق خود را می‌بینید.</p>
+</header>
+<form asp-action="Index" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="panel">
+        <partial name="~/Views/MyHealth/_Details.cshtml" />
+        <div class="pair wide">
+            <div class="form-group">
+                <label for="Email">ایمیل</label>
+                <input asp-for="Email" class="form-control latin" dir="ltr" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label for="Password">رمز عبور</label>
+                <input asp-for="Password" class="form-control latin" dir="ltr" autocomplete="new-password" aria-describedby="password-help" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+        </div>
+        <span id="password-help" class="muted">رمز: دست‌کم 6 نویسه، با حرف بزرگ، حرف کوچک، عدد و نشانه</span>
+    </div>
+    <button type="submit" class="btn btn-primary">ساخت حساب</button>
+</form>
+<div class="between">
+    <p class="muted">حساب دارید؟ <a asp-controller="Account" asp-action="Login">وارد شوید</a></p>
+    <p class="muted">کلینیک دارید؟ <a asp-controller="ClinicSignup" asp-action="Index">آن را ثبت کنید</a></p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

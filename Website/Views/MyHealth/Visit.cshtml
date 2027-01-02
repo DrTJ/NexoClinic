@@ -1,0 +1,26 @@
+@using RoyaClinic.Website.Helpers
+@model RoyaClinic.DAL.Models.Visit
+@{
+    ViewData["Title"] = Model.VisitType.TypeName;
+    ViewData["Width"] = "narrow";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+    var parts = new (string Title, string? Text)[]
+    {
+        ("پزشک", $"{Model.MainPractitioner.FirstName} {Model.MainPractitioner.LastName}"),
+        ("خدمات", string.Join("، ", Model.PatientVisitServices.Select(s => s.Service.Name))),
+        ("شرح", Model.Description), ("تشخیص", Model.Diagnosis), ("درمان", Model.Treatment), ("نسخه", Model.PrescriptionDetails), ("کد نسخه", Model.PrescriptionCode)
+    };
+}
+<a asp-action="History" class="back"><partial name="_Icon" model='"Back"' /> سوابق</a>
+<header>
+    <h1>@Model.VisitType.TypeName</h1>
+    <p class="muted">@ViewBag.Clinic، @PersianDateHelper.InWords(Model.VisitDateTime)</p>
+</header>
+<div class="panel blue">
+    <dl>
+        @foreach (var (title, text) in parts.Where(p => !string.IsNullOrWhiteSpace(p.Text)))
+        {
+            <div><dt>@title</dt><dd>@text</dd></div>
+        }
+    </dl>
+</div>

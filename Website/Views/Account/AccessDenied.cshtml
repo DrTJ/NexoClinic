@@ -1,44 +1,11 @@
 @{
-    ViewData["Title"] = "دسترسی ممنوع";
+    ViewData["Title"] = "این صفحه برای شما باز نیست";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
-
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card mt-5">
-                <div class="card-body text-center">
-                    <div class="mb-4">
-                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
-                    </div>
-                    <h2 class="card-title">@ViewData["Title"]</h2>
-                    <p class="card-text">
-                        شما دسترسی لازم برای مشاهده این صفحه را ندارید.
-                    </p>
-                    <p class="text-muted">
-                        اگر فکر می‌کنید این یک اشتباه است، لطفاً با مدیر سیستم تماس بگیرید.
-                    </p>
-
-                    <div class="mt-4">
-                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
-                            <i class="fas fa-home"></i> بازگشت به خانه
-                        </a>
-                        <a href="@Url.Action("Logout", "Account")" class="btn btn-secondary ml-2">
-                            <i class="fas fa-sign-out-alt"></i> خروج از سیستم
-                        </a>
-                    </div>
-
-                    @if (User.IsInRole("Doctor") || User.IsInRole("Receptionist") || User.IsInRole("Nurse"))
-                    {
-                        <div class="mt-3">
-                            <small class="text-muted">
-                                نقش شما: @(User.IsInRole("Doctor") ? "پزشک" :
-                                         User.IsInRole("Receptionist") ? "منشی" :
-                                         User.IsInRole("Nurse") ? "پرستار" : "کاربر")
-                            </small>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<h1>@ViewData["Title"]</h1>
+<p>حساب شما اجازه دیدن آن را ندارد. اگر کارمند کلینیک هستید، مدیر کلینیک می‌تواند دسترسی شما را عوض کند.</p>
+<p><a href="/" class="btn btn-primary">بازگشت به خانه</a></p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="Logout" method="post"><button type="submit" class="link">ورود با حساب دیگر</button></form>
+}

@@ -43,8 +43,8 @@ namespace RoyaClinic.Website.Services.Databases
 
             await Add(new[]
             {
-                ("Initial", 60, true), ("Follow-up", 45, true), ("Emergency", 30, false), ("Consultation", 30, false),
-                ("Check-up", 30, true), ("Treatment", 60, true), ("Assessment", 45, true), ("Re-evaluation", 30, true)
+                ("ویزیت اول", 60, true), ("ویزیت پیگیری", 45, true), ("ویزیت اورژانسی", 30, false), ("مشاوره", 30, false),
+                ("معاینه دوره‌ای", 30, true), ("جلسه درمان", 60, true), ("ارزیابی", 45, true), ("ارزیابی دوباره", 30, true)
             }.Select(x => new VisitType { TypeName = x.Item1, IsActive = true, DefaultDuration = x.Item2, RequiresAppointment = x.Item3, CreatedAt = now }).ToArray());
 
             await Add(new[]
@@ -52,7 +52,7 @@ namespace RoyaClinic.Website.Services.Databases
                 "Forgot Appointment", "Transportation Issues", "Family Emergency", "Work Conflict", "Weather Conditions", "Illness", "Double Booking", "Other"
             }.Select(name => new NoShowReason { ReasonName = name, IsActive = true, CreatedAt = now }).ToArray());
 
-            await Add(new[] { "Prescription", "Lab Results", "Imaging", "Medical Report", "Other" }.Select(name => new DocumentType { TypeName = name, IsActive = true, MaxFileSizeMB = 10, CreatedAt = now }).ToArray());
+            await Add(new[] { "نسخه", "نتیجه آزمایش", "تصویربرداری", "گزارش پزشکی", "سایر" }.Select(name => new DocumentType { TypeName = name, IsActive = true, MaxFileSizeMB = 10, CreatedAt = now }).ToArray());
 
             await Add(new Gender { GenderName = "زن" }, new Gender { GenderName = "مرد" });
             await Add(new RoomType { RoomTypeTitle = "اتاق معاینه" }, new RoomType { RoomTypeTitle = "اتاق درمان" });

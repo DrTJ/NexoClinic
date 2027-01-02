@@ -43,6 +43,10 @@ namespace RoyaClinic.Website.Authorization
                 policy.RequireRole(AuthorizationConstants.SuperAdminRole, AuthorizationConstants.AdminRole, AuthorizationConstants.DoctorRole,
                                  AuthorizationConstants.ReceptionistRole, AuthorizationConstants.NurseRole));
 
+            // The pages where patients see their own records
+            options.AddPolicy(AuthorizationConstants.PatientOnlyPolicy, policy =>
+                policy.RequireRole(AuthorizationConstants.PatientRole));
+
             // Claim-based policies for more granular permissions
             options.AddPolicy("PatientManagement", policy =>
                 policy.RequireClaim(AuthorizationConstants.PatientManagementClaim));

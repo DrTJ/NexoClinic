@@ -1,0 +1,35 @@
+@model PatientDetailsViewModel
+@{
+    ViewData["Title"] = "حساب من";
+    ViewData["Width"] = "narrow";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+    var user = (RoyaClinic.DAL.Models.AspNetUser)ViewBag.User;
+}
+<h1>حساب من</h1>
+<form asp-action="Profile" method="post">
+    <div class="panel">
+        <partial name="_Details" />
+        @if (user.PhoneNumberConfirmed)
+        {
+            <p class="muted">موبایل شما تأیید شده است. اگر آن را عوض کنید، باید دوباره تأیید شود.</p>
+        }
+        else if (!string.IsNullOrEmpty(user.PhoneNumber))
+        {
+            <p class="muted">موبایل شما هنوز تأیید نشده است. <a asp-action="ConfirmPhone">تأیید موبایل</a></p>
+        }
+    </div>
+    <button type="submit" class="btn btn-primary">ذخیره</button>
+</form>
+<section>
+    <h2>ورود به حساب</h2>
+    <p class="latin" dir="ltr" style="text-align: right">@user.Email</p>
+    @if (!user.EmailConfirmed)
+    {
+        <p class="muted">این ایمیل هنوز تأیید نشده است. بدون تأیید، اگر رمز را فراموش کنید نمی‌توانید آن را عوض کنید.</p>
+        @if (ViewBag.CanSendEmail)
+        {
+            <form asp-action="SendEmail" method="post"><button type="submit" class="link">ارسال پیام تأیید</button></form>
+        }
+    }
+    <p><a asp-controller="Password" asp-action="Index">تغییر رمز عبور</a></p>
+</section>

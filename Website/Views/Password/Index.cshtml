@@ -1,7 +1,8 @@
 @model ChangePasswordViewModel
 @{
     ViewData["Title"] = "تغییر رمز عبور";
-    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Width"] = "narrow";
+    Layout = User.HasClaim(c => c.Type == RoyaClinic.DAL.Models.ClinicScope.ClaimType) || !User.IsInRole("Patient") ? "~/Views/Shared/_DashboardLayout.cshtml" : "~/Views/Shared/_PatientLayout.cshtml";
 }
 <div class="content-header"><div class="container-fluid"><h1 class="m-0">@ViewData["Title"]</h1></div></div>
 <section class="content">

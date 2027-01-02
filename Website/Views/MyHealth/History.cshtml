@@ -1,0 +1,55 @@
+@using RoyaClinic.Website.Helpers
+@using RoyaClinic.Website.Services
+@model MyHealthViewModel
+@{
+    ViewData["Title"] = "سوابق من";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+    var kinds = new (RecordKind? Kind, string Title)[] { (null, "همه"), (RecordKind.Visit, "ویزیت‌ها"), (RecordKind.Medication, "داروها"), (RecordKind.File, "فایل‌ها"), (RecordKind.Allergy, "حساسیت‌ها") };
+}
+<header>
+    <h1>سوابق من</h1>
+    @if (Model.Access.IsOpen)
+    {
+        <p class="muted">@Model.Records.Count مورد</p>
+    }
+</header>
+@if (!Model.Access.IsOpen)
+{
+    <partial name="_Locked" model="Model.Access" />
+}
+else
+{
+    <section>
+        <nav class="segments box" aria-label="نوع">
+            @foreach (var (kind, title) in kinds)
+            {
+                <a asp-action="History" asp-route-kind="@kind" asp-route-clinicId="@Model.ClinicId" aria-current="@(Model.Kind == kind ? "true" : null)">@title</a>
+            }
+        </nav>
+        @if (Model.Access.Clinics.Count > 1)
+        {
+            <nav class="segments box" aria-label="کلینیک">
+                <a asp-action="History" asp-route-kind="@Model.Kind" aria-current="@(Model.ClinicId == null ? "true" : null)">همه کلینیک‌ها</a>
+                @foreach (var c in Model.Access.Clinics)
+                {
+                    <a asp-action="History" asp-route-kind="@Model.Kind" asp-route-clinicId="@c.ClinicId" aria-current="@(Model.ClinicId == c.ClinicId ? "true" : null)">@c.Title</a>
+                }
+            </nav>
+        }
+    </section>
+    @if (Model.Records.Count == 0)
+    {
+        <p class="muted">موردی پیدا نشد.</p>
+    }
+    @foreach (var month in Model.Records.GroupBy(r => PersianDateHelper.Month(r.Date)))
+    {
+        <section>
+            <h2>@month.Key</h2>
+            <partial name="_Records" model="month" />
+        </section>
+    }
+    @if (Model.ConfidentialFiles > 0)
+    {
+        <p class="muted">@Model.ConfidentialFiles فایل را کلینیک محرمانه گذاشته است و اینجا دیده نمی‌شود. درباره آن از کلینیک بپرسید.</p>
+    }
+}

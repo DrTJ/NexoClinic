@@ -5,7 +5,7 @@ using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public class ClinicBranchController : Controller
     {
         private readonly ClinicBranchService _clinicBranchService;

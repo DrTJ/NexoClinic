@@ -54,9 +54,6 @@ namespace RoyaClinic.Website.Services
         };
 
         private static readonly PersianCalendar Persian = new();
-        private static readonly string[] Months =
-            { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
-        private static readonly string[] Days = { "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه" };
 
         private readonly ClinicDataContext _context;
         private readonly ClinicBranchService _branches;
@@ -182,7 +179,7 @@ namespace RoyaClinic.Website.Services
                     day = day.AddDays(-(((int)day.DayOfWeek + 1) % 7)); // weeks start on Saturday
                 }
                 return filter.GroupBy == "Monthly"
-                    ? (Persian.GetYear(day) * 12 + Persian.GetMonth(day), $"{Months[Persian.GetMonth(day) - 1]} {Persian.GetYear(day)}")
+                    ? (Persian.GetYear(day) * 12 + Persian.GetMonth(day), PersianDateHelper.Month(day))
                     : ((int)(day - DateTime.UnixEpoch).TotalDays, (filter.GroupBy == "Weekly" ? "هفته " : "") + PersianDateHelper.GregorianToPersian(day));
             }
 
@@ -251,7 +248,7 @@ namespace RoyaClinic.Website.Services
             report.Cards.Add(new("غیبت", Count(rows, AppointmentState.NoShow_5)));
             if (rows.Count > 0)
             {
-                report.Cards.Add(new("شلوغ‌ترین روز هفته", Days[(int)rows.GroupBy(a => a.StartTime.DayOfWeek).MaxBy(g => g.Count())!.Key], ReportValue.Text));
+                report.Cards.Add(new("شلوغ‌ترین روز هفته", PersianDateHelper.Days[(int)rows.GroupBy(a => a.StartTime.DayOfWeek).MaxBy(g => g.Count())!.Key], ReportValue.Text));
                 report.Cards.Add(new("شلوغ‌ترین ساعت", $"{rows.GroupBy(a => a.StartTime.Hour).MaxBy(g => g.Count())!.Key}:00", ReportValue.Text));
             }
             return report;

@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "تأیید موبایل";
+    ViewData["Width"] = "narrow";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+}
+@if (ViewBag.CanSend)
+{
+    <header>
+        <h1>کد پیامک را وارد کنید</h1>
+        <p class="muted">کد شش‌رقمی به <span dir="ltr">@ViewBag.Phone</span> پیامک می‌شود و 5 دقیقه اعتبار دارد.</p>
+    </header>
+    <form asp-action="ConfirmPhone" method="post">
+        <input name="code" class="form-control code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required autofocus aria-label="کد شش‌رقمی" />
+        <button type="submit" class="btn btn-primary">تأیید</button>
+    </form>
+    <div class="between">
+        <form asp-action="SendCode" method="post"><button type="submit" class="link">ارسال کد تازه</button></form>
+        <a asp-action="Profile">تغییر شماره</a>
+    </div>
+}
+else
+{
+    <header>
+        <h1>حساب شما آماده است</h1>
+        <p>ارسال پیامک در سایت هنوز فعال نیست. سوابق شما تا تأیید شماره <span dir="ltr">@ViewBag.Phone</span> بسته می‌ماند.</p>
+    </header>
+    <p><a asp-action="Profile">تغییر شماره</a></p>
+}
+<div class="panel blue">
+    <h2>چرا موبایل؟</h2>
+    <p>کد ملی به‌تنهایی پرونده هیچ‌کس را باز نمی‌کند. این شماره باید همان باشد که کلینیک از شما دارد.</p>
+</div>

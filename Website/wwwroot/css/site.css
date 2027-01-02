@@ -206,16 +206,6 @@ html[dir="rtl"] .card {
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
-/* Auth pages */
-.auth-bg {
-  background: linear-gradient(135deg, #f8f9fa 0%, #eef4ff 50%, #e6f0ff 100%);
-  min-height: 100vh;
-}
-
-.auth-card {
-  border-radius: 0.75rem;
-}
-
 /* On paper, only the content of a page. */
 @media print {
   .no-print, .main-header, .main-sidebar, .main-footer, .control-sidebar {

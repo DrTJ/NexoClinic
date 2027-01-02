@@ -1,57 +1,34 @@
-@model RoyaClinic.Website.Models.LoginViewModel
+@model LoginViewModel
 @{
     ViewData["Title"] = "ورود";
     Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
-
-<div class="text-center mb-4">
-    <a href="@Url.Action("Index","Home")" class="text-decoration-none">
-        <i class="fas fa-hospital text-primary fs-1 mb-2 d-block"></i>
-        <h1 class="h4 fw-bold mb-0">کلینیک رویا</h1>
-    </a>
-    <p class="text-muted mt-2 mb-0">برای ورود به سیستم اطلاعات خود را وارد کنید</p>
-    <hr class="mt-3" />
-</div>
-
-@if (TempData["SuccessMessage"] is string success)
-{
-    <div class="alert alert-success">@success</div>
-}
-@if (TempData["ErrorMessage"] is string error)
-{
-    <div class="alert alert-warning">@error</div>
-}
-
-<form asp-action="Login" method="post" class="mt-3">
+<h1>ورود</h1>
+<form asp-action="Login" method="post">
     <input type="hidden" name="returnUrl" value="@((string?)ViewData["ReturnUrl"])" />
-
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-    <div class="mb-3">
-        <label for="Email" class="form-label control-label">ایمیل</label>
-        <input asp-for="Email" class="form-control" autocomplete="username" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <label for="Password" class="form-label control-label mb-0">رمز عبور</label>
-            <a asp-action="ForgotPassword" class="text-decoration-none small">رمز عبور را فراموش کرده‌اید؟</a>
+    <div class="panel">
+        <div class="form-group">
+            <label for="Email">ایمیل</label>
+            <input asp-for="Email" class="form-control latin" dir="ltr" autocomplete="username" />
+            <span asp-validation-for="Email" class="text-danger"></span>
         </div>
-        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <div class="form-group">
+            <label for="Password">رمز عبور</label>
+            <input asp-for="Password" class="form-control latin" dir="ltr" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
     </div>
-
-    <div class="mb-3 form-check">
-        <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
-        <label class="form-check-label" for="rememberMe">مرا به خاطر بسپار</label>
+    <div class="between">
+        <label class="check"><input asp-for="RememberMe" /> مرا به خاطر بسپار</label>
+        <a asp-action="ForgotPassword">رمز را فراموش کرده‌اید؟</a>
     </div>
-
-    <div class="d-grid gap-2">
-        <button type="submit" class="btn btn-primary btn-lg">ورود</button>
-    </div>
+    <button type="submit" class="btn btn-primary">ورود</button>
 </form>
-<p class="text-center mt-3 mb-0">کلینیک دارید؟ <a asp-controller="ClinicSignup" asp-action="Index">آن را ثبت کنید</a></p>
+<div class="between">
+    <p class="muted">بیمار هستید؟ <a asp-controller="PatientSignup" asp-action="Index">حساب رایگان بسازید</a></p>
+    <p class="muted">کلینیک دارید؟ <a asp-controller="ClinicSignup" asp-action="Index">آن را ثبت کنید</a></p>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
