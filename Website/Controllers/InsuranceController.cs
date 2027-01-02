@@ -98,7 +98,8 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            ViewBag.InsuranceTypes = await _context.InsuranceTypes.OrderBy(it => it.InsuranceTypeTitle).ToListAsync();
+            var insuranceTypes = await _context.InsuranceTypes.OrderBy(it => it.InsuranceTypeTitle).ToListAsync();
+            ViewBag.InsuranceTypes = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(insuranceTypes, "InsuranceTypeId", "InsuranceTypeTitle");
             return View(insurance);
         }
 

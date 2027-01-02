@@ -38,6 +38,7 @@ namespace RoyaClinic.Website.Controllers
                 .Include(a => a.Patient)
                 .Include(a => a.Employee)
                 .Include(a => a.Service)
+                .Include(a => a.AppointmentStatus)
                 .AsQueryable();
 
             // Apply clinic branch filtering
@@ -74,7 +75,7 @@ namespace RoyaClinic.Website.Controllers
             ViewBag.SearchString = searchString;
             ViewBag.StatusFilter = statusFilter;
             ViewBag.DateFilter = dateFilter?.ToString("yyyy-MM-dd");
-            ViewBag.StatusOptions = new List<string> { "Pending", "Confirmed", "Completed", "Cancelled", "No-Show" };
+            ViewBag.StatusOptions = await _context.AppointmentStatuses.OrderBy(s => s.AppointmentStatusId).Select(s => s.AppointmentStatusTitle).ToListAsync();
 
             return View(await appointments.ToListAsync());
         }

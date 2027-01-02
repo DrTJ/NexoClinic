@@ -126,6 +126,14 @@ public sealed class InsuranceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_super_admin_opens_the_form_of_an_insurance()
+    {
+        await Start();
+        var html = await (await _app.SignedIn("owner", "SuperAdmin")).GetStringAsync("/Insurance/Edit/1");
+        Assert.Matches("<option[^>]*value=\"1\"[^>]*>Basic</option>", html);
+    }
+
+    [Fact]
     public async Task The_patient_form_offers_the_supplementary_insurances_it_saves()
     {
         var admin = await Start();
