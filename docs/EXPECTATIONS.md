@@ -159,7 +159,7 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [ ] Can patients read the doctor's private notes? Suggested: no, only diagnosis, treatment, medications and files.
 - [x] Which SMS provider? The super admin chooses it. An account at one of them is needed before patients can sign up.
 - [ ] Apple usually asks for another private sign-in, such as Sign in with Apple, when an app offers Google. Add it on iPhone?
-- [ ] Can clinics pay inside the app, or only on the website? Suggested: the website first. App stores have their own rules for selling subscriptions.
+- [x] Clinics pay for their subscription on the website only, not in the mobile app.
 - [ ] Parents and children: can one person manage a child's record?
 - [ ] App name, languages and store accounts.
 
