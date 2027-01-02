@@ -135,7 +135,7 @@
                                                     </a>
                                                 </td>
                                                 <td>@(service.Description != null && service.Description.Length > 50 ? service.Description.Substring(0, 50) + "..." : service.Description)</td>
-                                                <td>$@service.Price.ToString("F2")</td>
+                                                <td>@Money.Format(service.Price)</td>
                                                 <td>@service.Duration دقیقه</td>
                                                 <td>@service.Category</td>
                                                 <td>

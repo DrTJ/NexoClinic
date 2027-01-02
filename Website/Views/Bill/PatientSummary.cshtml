@@ -28,17 +28,17 @@
         <div class="row">
             <div class="col-md-3 col-6">
                 <div class="small-box bg-info">
-                    <div class="inner"><h4>@BillingDisplay.Money(Model.TotalBilled)</h4><p>مجموع صورتحساب‌ها</p></div>
+                    <div class="inner"><h4>@Money.Format(Model.TotalBilled)</h4><p>مجموع صورتحساب‌ها</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="small-box bg-success">
-                    <div class="inner"><h4>@BillingDisplay.Money(Model.TotalPaid)</h4><p>مجموع پرداخت‌ها</p></div>
+                    <div class="inner"><h4>@Money.Format(Model.TotalPaid)</h4><p>مجموع پرداخت‌ها</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="small-box bg-warning">
-                    <div class="inner"><h4>@BillingDisplay.Money(Model.OutstandingBalance)</h4><p>مانده بدهی</p></div>
+                    <div class="inner"><h4>@Money.Format(Model.OutstandingBalance)</h4><p>مانده بدهی</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
@@ -65,8 +65,8 @@
                             <tr>
                                 <td><a asp-action="Details" asp-route-id="@bill.Id">@bill.BillNumber</a></td>
                                 <td>@BillingDisplay.Date(bill.CreatedAt)</td>
-                                <td>@BillingDisplay.Money(bill.TotalCost)</td>
-                                <td>@BillingDisplay.Money(bill.PatientPayAmount - bill.BillPayments.Sum(p => p.TotalPaid))</td>
+                                <td>@Money.Format(bill.TotalCost)</td>
+                                <td>@Money.Format(bill.PatientPayAmount - bill.BillPayments.Sum(p => p.TotalPaid))</td>
                                 <td><span class="badge @BillingDisplay.StatusBadge(bill.BillStatusId)">@BillingDisplay.Status(bill.BillStatus)</span></td>
                             </tr>
                         }

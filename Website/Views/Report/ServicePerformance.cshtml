@@ -39,10 +39,10 @@
                             {
                                 <tr>
                                     <td>@item.ServiceName</td>
-                                    <td>@item.Price.ToString("N0")</td>
+                                    <td>@Money.Format(item.Price)</td>
                                     <td>@item.TotalAppointments</td>
                                     <td>@item.CompletionRate.ToString("F1")%</td>
-                                    <td>@item.ActualRevenue.ToString("N0")</td>
+                                    <td>@Money.Format(item.ActualRevenue)</td>
                                     <td>@item.UtilizationRate.ToString("F1")%</td>
                                 </tr>
                             }

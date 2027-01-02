@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Models.Api;
 
 namespace RoyaClinic.Website.Api
@@ -18,8 +19,11 @@ namespace RoyaClinic.Website.Api
         private readonly ClinicDataContext _context;
         private readonly ILogger<VisitsController> _logger;
 
-        public VisitsController(ClinicDataContext context, ILogger<VisitsController> logger)
+        private readonly MoneyService _money;
+
+        public VisitsController(ClinicDataContext context, ILogger<VisitsController> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _logger = logger;
         }
@@ -66,6 +70,8 @@ namespace RoyaClinic.Website.Api
                     Notes = pvs.Description
                 }).ToList()
             }).ToListAsync();
+                foreach (var service in visits.SelectMany(v => v.Services))
+                    service.ServicePrice = _money.FromStored(service.ServicePrice);
 
                 return Ok(new ApiResponse<IEnumerable<VisitDto>> { Success = true, Data = visits });
             }
@@ -125,7 +131,7 @@ namespace RoyaClinic.Website.Api
                     EmployeeId = pvs.EmployeeId,
                     ServiceId = pvs.ServiceId,
                     ServiceName = pvs.Service.Name,
-                    ServicePrice = pvs.Service.Price,
+                    ServicePrice = _money.FromStored(pvs.Service.Price),
                     Notes = pvs.Description
                 }).ToList()
             };

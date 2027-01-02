@@ -34,7 +34,7 @@
         <div class="row">
             <div class="col-md-3 col-6">
                 <div class="small-box bg-success">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.TotalPayments)</h4><p>خالص دریافتی</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.TotalPayments)</h4><p>خالص دریافتی</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
@@ -76,7 +76,7 @@
                                         <td><a asp-controller="Bill" asp-action="Details" asp-route-id="@payment.BillId">@payment.Bill.BillNumber</a></td>
                                         <td>@payment.Bill.Patient.FirstName @payment.Bill.Patient.LastName</td>
                                         <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
-                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@Money.Format(Math.Abs(payment.TotalPaid))</td>
                                         <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
                                         <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
                                         <td class="text-nowrap">

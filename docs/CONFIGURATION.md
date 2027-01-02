@@ -32,4 +32,8 @@ Set the two environment variables in the hosting control panel, and make sure
 ## First administrator
 
 On an empty database, open `/Account/Register` to create the first administrator before the
-site is public. Registration then closes, and administrators add users in Role Management.
+site is public. That person is also the super admin. Registration then closes, and administrators
+add users in Role Management.
+
+On an existing database, run `DAL/Scripts/Implementation/18_Currency_Database_Changes.sql`. The end of
+that script shows how to make an existing user the super admin.

@@ -1,0 +1,80 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model IEnumerable<Service>
+@{
+    ViewData["Title"] = "پیش‌نمایش تغییر پول";
+    var next = (Currency)ViewBag.NewCurrency;
+    string Number(string raw) => decimal.Parse(raw, System.Globalization.CultureInfo.InvariantCulture).ToString("#,0.######", System.Globalization.CultureInfo.InvariantCulture);
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">پول و نرخ تبدیل</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <p>
+                            هر <strong>@Number(Context.Request.Form["OldAmount"]!) @Money.Current.Title</strong>
+                            برابر است با <strong>@Number(Context.Request.Form["NewAmount"]!) @next.Title</strong>.
+                            هنوز چیزی تغییر نکرده است.
+                        </p>
+                        @if (!Model.Any())
+                        {
+                            <p class="text-muted">خدمت فعالی با قیمت ثبت نشده است.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead><tr><th>خدمت</th><th>قیمت فعلی</th><th>قیمت جدید</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var service in Model)
+                                        {
+                                            <tr>
+                                                <td>@service.Name</td>
+                                                <td>@Money.Format(service.Price)</td>
+                                                <td>@Money.Format(service.Price, next)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        <p class="mb-0">با تأیید، همه قیمت‌ها، صورتحساب‌ها و گزارش‌ها با پول جدید نمایش داده می‌شوند. این تغییر قابل لغو است.</p>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="Apply" method="post">
+                            @foreach (var name in new[] { "Title", "OldAmount", "NewAmount", "DecimalPlaces", "StartDate", "FromCurrencyId", "__Invariant" })
+                            {
+                                foreach (var value in Context.Request.Form[name])
+                                {
+                                    <input type="hidden" name="@name" value="@value" />
+                                }
+                            }
+                            <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> تأیید و اعمال</button>
+                            <a asp-action="Index" class="btn btn-secondary">لغو</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

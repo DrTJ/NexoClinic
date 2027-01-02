@@ -28,12 +28,12 @@
         <div class="row">
             <div class="col-md-3 col-6">
                 <div class="small-box bg-success">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.TotalPayments)</h4><p>خالص پرداخت‌ها</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.TotalPayments)</h4><p>خالص پرداخت‌ها</p></div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="small-box bg-secondary">
-                    <div class="inner"><h4>@BillingDisplay.Money(ViewBag.Refunds)</h4><p>بازپرداخت‌ها</p></div>
+                    <div class="inner"><h4>@Money.Format(ViewBag.Refunds)</h4><p>بازپرداخت‌ها</p></div>
                 </div>
             </div>
         </div>
@@ -64,7 +64,7 @@
                                     <tr>
                                         <td><a asp-controller="Bill" asp-action="Details" asp-route-id="@payment.BillId">@payment.Bill.BillNumber</a></td>
                                             <td><span class="badge @(payment.TotalPaid < 0 ? "badge-secondary" : "badge-success")">@(payment.TotalPaid < 0 ? "بازپرداخت" : "پرداخت")</span></td>
-                                        <td>@BillingDisplay.Money(Math.Abs(payment.TotalPaid))</td>
+                                        <td>@Money.Format(Math.Abs(payment.TotalPaid))</td>
                                         <td>@BillingDisplay.Date(payment.PaidAt.ToLocalTime())</td>
                                         <td>@BillingDisplay.Method(payment.PaymentMethod)</td>
                                         <td class="text-nowrap">

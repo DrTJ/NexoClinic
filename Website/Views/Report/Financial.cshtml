@@ -67,7 +67,7 @@
             <div class="col-lg-3 col-6">
                 <div class="small-box bg-info">
                     <div class="inner">
-                        <h3>@Model.Sum(x => x.TotalRevenue).ToString("N0")</h3>
+                        <h3>@Money.Format(Model.Sum(x => x.TotalRevenue))</h3>
                         <p>کل درآمد</p>
                     </div>
                     <div class="icon">
@@ -89,7 +89,7 @@
             <div class="col-lg-3 col-6">
                 <div class="small-box bg-warning">
                     <div class="inner">
-                        <h3>@Model.Sum(x => x.OutstandingAmount).ToString("N0")</h3>
+                        <h3>@Money.Format(Model.Sum(x => x.OutstandingAmount))</h3>
                         <p>مانده حساب</p>
                     </div>
                     <div class="icon">
@@ -137,7 +137,7 @@
                             {
                                 <tr>
                                     <td>@item.Period</td>
-                                    <td>@item.TotalRevenue.ToString("N0")</td>
+                                    <td>@Money.Format(item.TotalRevenue)</td>
                                     <td>@item.TotalInsuranceCoverage.ToString("N0")</td>
                                     <td>@item.TotalPatientPayments.ToString("N0")</td>
                                     <td>@item.TotalBills</td>
@@ -145,7 +145,7 @@
                                     <td>@item.PartialBills</td>
                                     <td>@item.PendingBills</td>
                                     <td>@item.CancelledBills</td>
-                                    <td>@item.OutstandingAmount.ToString("N0")</td>
+                                    <td>@Money.Format(item.OutstandingAmount)</td>
                                 </tr>
                             }
                         </tbody>

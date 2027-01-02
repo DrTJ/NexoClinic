@@ -41,7 +41,7 @@
                         <dt class="col-sm-4">بیمار</dt>
                         <dd class="col-sm-8">@Model.Patient.FirstName @Model.Patient.LastName</dd>
                         <dt class="col-sm-4">مبلغ کل</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.TotalCost)</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.TotalCost)</dd>
                         <dt class="col-sm-4">وضعیت</dt>
                         <dd class="col-sm-8"><span class="badge @BillingDisplay.StatusBadge(Model.BillStatusId)">@BillingDisplay.Status(Model.BillStatus)</span></dd>
                         </dl>

@@ -38,7 +38,7 @@
                         <dt class="col-sm-4">صورتحساب</dt>
                         <dd class="col-sm-8">@Model.Bill.BillNumber</dd>
                         <dt class="col-sm-4">مبلغ</dt>
-                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Math.Abs(Model.TotalPaid))</strong></dd>
+                        <dd class="col-sm-8"><strong>@Money.Format(Math.Abs(Model.TotalPaid))</strong></dd>
                         <dt class="col-sm-4">تاریخ</dt>
                         <dd class="col-sm-8">@BillingDisplay.Date(Model.PaidAt.ToLocalTime()) @Model.PaidAt.ToLocalTime().ToString("HH:mm")</dd>
                         <dt class="col-sm-4">روش پرداخت</dt>
@@ -50,7 +50,7 @@
                         </div>
                         </div>
                         <div class="card-footer">
-                            <button type="submit" class="btn btn-danger"><i class="fas fa-undo"></i> بازپرداخت @BillingDisplay.Money(Model.TotalPaid)</button>
+                            <button type="submit" class="btn btn-danger"><i class="fas fa-undo"></i> بازپرداخت @Money.Format(Model.TotalPaid)</button>
                             <a asp-action="Details" asp-route-paymentId="@Model.BillId" asp-route-sequenceId="@Model.PaymentId" class="btn btn-secondary">لغو</a>
                         </div>
                     </form>

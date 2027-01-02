@@ -21,8 +21,11 @@ namespace RoyaClinic.Website.Api
         private readonly BillingService _billingService;
         private readonly ILogger<BillsController> _logger;
 
-        public BillsController(ClinicDataContext context, BillingService billingService, ILogger<BillsController> logger)
+        private readonly MoneyService _money;
+
+        public BillsController(ClinicDataContext context, BillingService billingService, ILogger<BillsController> logger, MoneyService money)
         {
+            _money = money;
             _context = context;
             _billingService = billingService;
             _logger = logger;
@@ -82,6 +85,7 @@ namespace RoyaClinic.Website.Api
                     Notes = "" // bp.Notes
                 }).ToList()
             }).ToListAsync();
+                bills.ForEach(ConvertToCurrentCurrency);
 
                 return Ok(new ApiResponse<IEnumerable<BillDto>> { Success = true, Data = bills });
             }
@@ -153,6 +157,7 @@ namespace RoyaClinic.Website.Api
                 }).ToList()
             };
 
+                ConvertToCurrentCurrency(dto);
                 return Ok(new ApiResponse<BillDto> { Success = true, Data = dto });
             }
             catch (Exception ex)
@@ -181,6 +186,11 @@ namespace RoyaClinic.Website.Api
 
             try
             {
+                dto.TotalCost = _money.ToStored(dto.TotalCost, currencyId: dto.CurrencyId);
+                dto.PatientPayAmount = _money.ToStored(dto.PatientPayAmount, currencyId: dto.CurrencyId);
+                if (dto.InsuranceCoverageAmount.HasValue)
+                    dto.InsuranceCoverageAmount = _money.ToStored(dto.InsuranceCoverageAmount.Value, currencyId: dto.CurrencyId);
+
                 var bill = new Bill
             {
                 PatientId = dto.PatientId,
@@ -235,15 +245,15 @@ namespace RoyaClinic.Website.Api
             }
 
             if (dto.TotalCost.HasValue) {
-                bill.TotalCost = dto.TotalCost.Value;
+                bill.TotalCost = _money.ToStored(dto.TotalCost.Value, bill.TotalCost, dto.CurrencyId);
             }
 
             if (dto.InsuranceCoverageAmount.HasValue) {
-                bill.InsuranceCoverageAmount = dto.InsuranceCoverageAmount.Value;
+                bill.InsuranceCoverageAmount = _money.ToStored(dto.InsuranceCoverageAmount.Value, bill.InsuranceCoverageAmount, dto.CurrencyId);
             }
 
             if (dto.PatientPayAmount.HasValue) {
-                bill.PatientPayAmount = dto.PatientPayAmount.Value;
+                bill.PatientPayAmount = _money.ToStored(dto.PatientPayAmount.Value, bill.PatientPayAmount, dto.CurrencyId);
             }
 
             if (dto.DueDate.HasValue) {
@@ -286,7 +296,9 @@ namespace RoyaClinic.Website.Api
                     return NotFound(new ApiResponse<bool> { Success = false, Message = "Bill not found" });
 
                 var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                await _billingService.RecordPayment(id, dto.Amount, dto.PaymentMethodId, null, userId, dto.ReferenceNumber);
+                var amount = _money.ToStored(
+                    dto.Amount, await _billingService.CalculateOutstandingBalance(id), dto.CurrencyId);
+                await _billingService.RecordPayment(id, amount, dto.PaymentMethodId, null, userId, dto.ReferenceNumber);
 
                 return Ok(new ApiResponse<bool> { Success = true, Message = "Payment recorded" });
             }
@@ -310,6 +322,15 @@ namespace RoyaClinic.Website.Api
                     }.Where(e => !string.IsNullOrEmpty(e)).ToList()
                 });
             }
+        }
+
+        private void ConvertToCurrentCurrency(BillDto bill)
+        {
+            bill.TotalCost = _money.FromStored(bill.TotalCost);
+            bill.InsuranceCoverageAmount = bill.InsuranceCoverageAmount.HasValue ? _money.FromStored(bill.InsuranceCoverageAmount.Value) : null;
+            bill.PatientPayAmount = bill.PatientPayAmount.HasValue ? _money.FromStored(bill.PatientPayAmount.Value) : null;
+            bill.Payments?.ForEach(p => p.TotalPaid = _money.FromStored(p.TotalPaid));
+            bill.Currency = _money.Current.Title;
         }
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Authorization;
 
 namespace RoyaClinic.Website.Controllers
@@ -11,8 +12,11 @@ namespace RoyaClinic.Website.Controllers
     {
         private readonly ClinicDataContext _context;
 
-        public EmployeeController(ClinicDataContext context)
+        private readonly MoneyService _money;
+
+        public EmployeeController(ClinicDataContext context, MoneyService money)
         {
+            _money = money;
             _context = context;
         }
 
@@ -54,8 +58,9 @@ namespace RoyaClinic.Website.Controllers
         // POST: Employee/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,ClinicId,ClinicBranchId,DepartmentId,FirstName,LastName,Email,Phone,MainPositionId,Specialization,LicenseNumber,Experience,Education,Availability,ConsultationFee,IsActive,HireDate,Address,EmergencyContact,EmergencyPhone,CreatedBy")] Employee employee)
+        public async Task<IActionResult> Create([Bind("Id,ClinicId,ClinicBranchId,DepartmentId,FirstName,LastName,Email,Phone,MainPositionId,Specialization,LicenseNumber,Experience,Education,Availability,ConsultationFee,IsActive,HireDate,Address,EmergencyContact,EmergencyPhone,CreatedBy")] Employee employee, int? currencyId)
         {
+            employee.ConsultationFee = _money.ToStored(employee.ConsultationFee, currencyId: currencyId);
             if (ModelState.IsValid)
             {
                 employee.CreatedAt = DateTime.UtcNow;
@@ -87,8 +92,14 @@ namespace RoyaClinic.Website.Controllers
         // POST: Employee/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, [Bind("Id,ClinicId,ClinicBranchId,DepartmentId,FirstName,LastName,Email,Phone,MainPositionId,Specialization,LicenseNumber,Experience,Education,Availability,ConsultationFee,IsActive,HireDate,Address,EmergencyContact,EmergencyPhone,CreatedBy")] Employee employee)
+        public async Task<IActionResult> Edit(long id, [Bind("Id,ClinicId,ClinicBranchId,DepartmentId,FirstName,LastName,Email,Phone,MainPositionId,Specialization,LicenseNumber,Experience,Education,Availability,ConsultationFee,IsActive,HireDate,Address,EmergencyContact,EmergencyPhone,CreatedBy")] Employee employee, int? currencyId)
         {
+            var storedFee = await _context.Employees
+                .Where(e => e.EmployeeId == id)
+                .Select(e => (decimal?)e.ConsultationFee)
+                .FirstOrDefaultAsync();
+            employee.ConsultationFee = _money.ToStored(employee.ConsultationFee, storedFee, currencyId);
+
             if (id != employee.EmployeeId)
             {
                 return NotFound();

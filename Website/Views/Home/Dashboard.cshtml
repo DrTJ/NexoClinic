@@ -70,7 +70,7 @@
     <div class="col-lg-3 col-6">
         <div class="small-box bg-success">
             <div class="inner">
-                <h3>@Model.FinancialMetrics.CurrentMonthRevenue.ToString("N0") تومان</h3>
+                <h3>@Money.Format(Model.FinancialMetrics.CurrentMonthRevenue)</h3>
                 <p>درآمد ماه جاری</p>
                 <div class="text-xs">
                     @if (Model.FinancialMetrics.RevenueChangePercent >= 0)
@@ -101,7 +101,7 @@
                 <h3>@Model.FinancialMetrics.PendingPaymentsCount</h3>
                 <p>پرداخت‌های در انتظار</p>
                 <div class="text-xs">
-                    <span class="text-danger">@Model.FinancialMetrics.OverdueAmount.ToString("N0") تومان</span>
+                    <span class="text-danger">@Money.Format(Model.FinancialMetrics.OverdueAmount)</span>
                     <span class="text-muted">معوق</span>
                 </div>
             </div>
@@ -214,7 +214,7 @@
                                         </td>
                                         <td>@performer.EmployeeName</td>
                                         <td>@performer.TotalAppointments</td>
-                                        <td>@performer.RevenueGenerated.ToString("N0") تومان</td>
+                                        <td>@Money.Format(performer.RevenueGenerated)</td>
                                     </tr>
                                     rank++;
                                 }
@@ -315,7 +315,7 @@
                                             <span class="badge badge-light">@(bill.BillNumber ?? bill.Id.ToString())</span>
                                         </td>
                                         <td>@bill.Patient.FirstName @bill.Patient.LastName</td>
-                                        <td>@bill.PatientPayAmount.ToString("N0") تومان</td>
+                                        <td>@Money.Format(bill.PatientPayAmount)</td>
                                         <td>
                                             @if (bill.DueDate.HasValue)
                                             {
@@ -899,13 +899,14 @@
         // Revenue Trend Chart
         const revenueCtx = document.getElementById('revenueChart');
         if (revenueCtx) {
-            const revenueData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueTrendData.Select(d => new { label = d.Label, value = d.Value })));
+            const currencyTitle = @Json.Serialize(Money.Current.Title);
+            const revenueData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueTrendData.Select(d => new { label = d.Label, value = Money.FromStored(d.Value) })));
             new Chart(revenueCtx, {
                 type: 'line',
                 data: {
                     labels: revenueData.map(d => d.label),
                     datasets: [{
-                        label: 'درآمد (تومان)',
+                        label: 'درآمد (' + currencyTitle + ')',
                         data: revenueData.map(d => d.value),
                         borderColor: '#4CAF50',
                         backgroundColor: 'rgba(76, 175, 80, 0.1)',
@@ -921,7 +922,7 @@
                             beginAtZero: true,
                             ticks: {
                                 callback: function(value) {
-                                    return value.toLocaleString('fa-IR') + ' تومان';
+                                    return value.toLocaleString('fa-IR') + ' ' + currencyTitle;
                                 }
                             }
                         }

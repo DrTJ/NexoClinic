@@ -37,11 +37,11 @@
                         <dt class="col-sm-4">خدمت</dt>
                         <dd class="col-sm-8">@Model.Service.Name</dd>
                         <dt class="col-sm-4">مبلغ کل</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(Model.Service.Price)</dd>
+                        <dd class="col-sm-8">@Money.Format(Model.Service.Price)</dd>
                         <dt class="col-sm-4">سهم بیمه</dt>
-                        <dd class="col-sm-8">@BillingDisplay.Money(ViewBag.InsuranceCoverage)</dd>
+                        <dd class="col-sm-8">@Money.Format(ViewBag.InsuranceCoverage)</dd>
                         <dt class="col-sm-4">سهم بیمار</dt>
-                        <dd class="col-sm-8"><strong>@BillingDisplay.Money(Model.Service.Price - ViewBag.InsuranceCoverage)</strong></dd>
+                        <dd class="col-sm-8"><strong>@Money.Format(Model.Service.Price - ViewBag.InsuranceCoverage)</strong></dd>
                         </dl>
                     </div>
                     <div class="card-footer">

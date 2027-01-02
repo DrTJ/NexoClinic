@@ -154,13 +154,7 @@ namespace RoyaClinic.Website.Controllers
                 SelectedRoles = currentRoles.ToList()
             };
 
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -179,6 +173,11 @@ namespace RoyaClinic.Website.Controllers
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user, model.SelectedRoles))
+            {
+                return Forbid();
             }
 
             if (ModelState.IsValid)
@@ -225,13 +224,7 @@ namespace RoyaClinic.Website.Controllers
                 }
             }
 
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -275,6 +268,11 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
+            if (!await MayManage(user))
+            {
+                return Forbid();
+            }
+
             if (ModelState.IsValid)
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -306,6 +304,11 @@ namespace RoyaClinic.Website.Controllers
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user))
+            {
+                return Forbid();
             }
 
             if (await _userManager.IsLockedOutAsync(user))
@@ -371,6 +374,11 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
+            if (!await MayManage(user))
+            {
+                return Forbid();
+            }
+
             if (!string.IsNullOrWhiteSpace(claimType) && !string.IsNullOrWhiteSpace(claimValue))
             {
                 var result = await _userManager.AddClaimAsync(user, new System.Security.Claims.Claim(claimType, claimValue));
@@ -396,6 +404,11 @@ namespace RoyaClinic.Website.Controllers
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user))
+            {
+                return Forbid();
             }
 
             var result = await _userManager.RemoveClaimAsync(user, new System.Security.Claims.Claim(claimType, claimValue));
@@ -486,13 +499,7 @@ namespace RoyaClinic.Website.Controllers
             };
 
             // Add all available roles
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -511,6 +518,11 @@ namespace RoyaClinic.Website.Controllers
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user, model.SelectedRoles))
+            {
+                return Forbid();
             }
 
             if (ModelState.IsValid)
@@ -549,13 +561,7 @@ namespace RoyaClinic.Website.Controllers
             }
 
             // Repopulate ViewBag on error
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -565,13 +571,7 @@ namespace RoyaClinic.Website.Controllers
         {
             var model = new UserRoleCreateViewModel();
 
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -581,6 +581,11 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UserRoleCreateViewModel model)
         {
+            if (!await MayManage(null, model.SelectedRoles))
+            {
+                return Forbid();
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -627,13 +632,7 @@ namespace RoyaClinic.Website.Controllers
                 }
             }
 
-            ViewBag.AvailableRoles = new[]
-            {
-                AuthorizationConstants.AdminRole,
-                AuthorizationConstants.DoctorRole,
-                AuthorizationConstants.ReceptionistRole,
-                AuthorizationConstants.NurseRole
-            };
+            ViewBag.AvailableRoles = GetAssignableRoles();
 
             return View(model);
         }
@@ -647,6 +646,11 @@ namespace RoyaClinic.Website.Controllers
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user))
+            {
+                return Forbid();
             }
 
             // Prevent deletion of the current admin user
@@ -668,6 +672,30 @@ namespace RoyaClinic.Website.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        private string[] GetAssignableRoles()
+        {
+            var roles = new List<string>
+            {
+                AuthorizationConstants.AdminRole,
+                AuthorizationConstants.DoctorRole,
+                AuthorizationConstants.ReceptionistRole,
+                AuthorizationConstants.NurseRole
+            };
+            if (User.IsInRole(AuthorizationConstants.SuperAdminRole))
+            {
+                roles.Insert(0, AuthorizationConstants.SuperAdminRole);
+            }
+            return roles.ToArray();
+        }
+
+        /// <summary>
+        /// Only a super admin may change another super admin or hand out that role.
+        /// </summary>
+        private async Task<bool> MayManage(AspNetUser? user, IEnumerable<string>? newRoles = null) =>
+            User.IsInRole(AuthorizationConstants.SuperAdminRole)
+            || !((newRoles?.Contains(AuthorizationConstants.SuperAdminRole, StringComparer.OrdinalIgnoreCase) ?? false)
+                || (user != null && await _userManager.IsInRoleAsync(user, AuthorizationConstants.SuperAdminRole)));
 
         private bool UserExists(int id)
         {
