@@ -1,0 +1,46 @@
+@using RoyaClinic.DAL.Models
+@model OnlinePayment
+@{
+    Layout = null;
+    var unknown = ViewBag.Unknown == true;
+    var paid = Model.Status == OnlinePaymentStatus.Paid;
+    var title = unknown ? "نتیجه پرداخت هنوز معلوم نیست" : paid ? "پرداخت انجام شد" : "پرداخت انجام نشد";
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@title</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background: #f3f6f5; color: #13211e; margin: 0; padding: 24px; line-height: 1.9; }
+        main { max-width: 420px; margin: 10vh auto; background: #fff; border-radius: 16px; padding: 28px; }
+        h1 { font-size: 1.3rem; margin-top: 0; }
+        dt { color: #566662; } dd { margin: 0 0 10px; font-weight: bold; }
+        a { display: block; text-align: center; background: #0b4a40; color: #fff; padding: 12px; border-radius: 12px; text-decoration: none; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>@title</h1>
+        @if (unknown)
+        {
+            <p>شرکت پرداخت الان پاسخ نمی‌دهد. اگر پول از حساب شما کم شده، دوباره پرداخت نکنید و چند دقیقه دیگر همین صفحه را باز کنید.</p>
+        }
+        else if (!paid)
+        {
+            <p>اگر پولی از حساب شما کم شده، معمولاً بانک آن را برمی‌گرداند.</p>
+        }
+        <dl>
+            <dt>بابت</dt><dd>@Model.Description</dd>
+            <dt>مبلغ</dt><dd>@Model.Amount.ToString("N0") تومان</dd>
+            @if (paid && Model.Receipt != null)
+            {
+                <dt>کد پیگیری</dt><dd dir="ltr">@Model.Receipt</dd>
+            }
+        </dl>
+        <a href="@Url.Action("Index", "Home")">بازگشت به سامانه</a>
+    </main>
+</body>
+</html>

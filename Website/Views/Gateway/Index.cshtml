@@ -1,0 +1,164 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Controllers
+@using RoyaClinic.Website.Services.Gateways
+@model GatewayPageViewModel
+@{
+    ViewData["Title"] = "درگاه پرداخت و پیامک";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"><h1 class="m-0">@ViewData["Title"]</h1></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        @foreach (var (kind, title, rows, off) in new[]
+        {
+            (GatewayKind.Payment, "پرداخت آنلاین اشتراک", Model.Payment, "خاموش: کلینیک‌ها بیرون از سامانه واریز می‌کنند و مدیر کل پرداخت را ثبت می‌کند."),
+            (GatewayKind.Sms, "پیامک", Model.Sms, "خاموش: هیچ پیامکی فرستاده نمی‌شود.")
+        })
+        {
+            var active = rows.FirstOrDefault(r => r.Setting?.IsActive == true);
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">@title</h3>
+                    <div class="card-tools">
+                        @if (active != null)
+                        {
+                            <form asp-action="Choose" method="post" class="d-inline" onsubmit="return confirm('خاموش شود؟');">
+                                <input type="hidden" name="kind" value="@kind" />
+                                <span class="badge badge-success ml-2">روشن: @active.Gateway.Title</span>
+                                <button type="submit" class="btn btn-outline-danger btn-sm">خاموش کردن</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="badge badge-secondary">خاموش</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-body table-responsive">
+                    @if (active == null)
+                    {
+                        <p class="text-muted">@off</p>
+                    }
+                    <table class="table table-bordered">
+                        <thead><tr><th>شرکت</th><th>وضعیت</th><th>آزمایش</th><th>عملیات</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in rows)
+                            {
+                                var ready = !string.IsNullOrEmpty(row.Setting?.Secret);
+                                <tr>
+                                    <td>@row.Gateway.Title</td>
+                                    <td>
+                                        @if (row.Setting?.IsActive == true)
+                                        {
+                                            <span class="badge badge-success">در حال استفاده</span>
+                                        }
+                                        else if (row.Setting?.TestMode == true)
+                                        {
+                                            <span class="badge badge-warning">حالت آزمایشی</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">@(ready ? "آماده" : "تنظیم نشده")</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (ready && kind == GatewayKind.Payment)
+                                        {
+                                            <form asp-action="TestPayment" method="post" class="d-inline" onsubmit="@(row.Setting!.TestMode ? null : "return confirm('این پرداخت واقعی است. ادامه می‌دهید؟');")">
+                                                <input type="hidden" name="provider" value="@row.Gateway.Provider" />
+                                                <button type="submit" class="btn btn-outline-primary btn-sm">پرداخت @GatewayController.TestAmount.ToString("N0") تومان</button>
+                                            </form>
+                                        }
+                                        else if (ready)
+                                        {
+                                            <form asp-action="TestSms" method="post" class="form-inline">
+                                                <input type="hidden" name="provider" value="@row.Gateway.Provider" />
+                                                <input name="phone" class="form-control form-control-sm ml-2" dir="ltr" placeholder="09..." aria-label="شماره موبایل" required />
+                                                <button type="submit" class="btn btn-outline-primary btn-sm">ارسال پیامک آزمایشی</button>
+                                            </form>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@row.Gateway.Provider" class="btn btn-warning btn-sm">تنظیمات</a>
+                                        @if (ready && row.Setting!.IsActive == false && !row.Setting.TestMode)
+                                        {
+                                            <form asp-action="Choose" method="post" class="d-inline">
+                                                <input type="hidden" name="kind" value="@kind" />
+                                                <input type="hidden" name="provider" value="@row.Gateway.Provider" />
+                                                <button type="submit" class="btn btn-success btn-sm">استفاده از این شرکت</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">راهنمای واریز بانکی</h3></div>
+            <form asp-action="BankTransfer" method="post">
+                <div class="card-body">
+                    <p class="text-muted">وقتی پرداخت آنلاین خاموش است، این متن به کلینیک نشان داده می‌شود. شماره حساب و راه فرستادن رسید را بنویسید.</p>
+                    <textarea name="instructions" rows="4" maxlength="2000" class="form-control" aria-label="راهنمای واریز بانکی">@Model.BankTransferInstructions</textarea>
+                </div>
+                <div class="card-footer"><button type="submit" class="btn btn-primary">ذخیره</button></div>
+            </form>
+        </div>
+
+        @if (Model.Payments.Count > 0)
+        {
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">آخرین پرداخت‌های آنلاین</h3></div>
+                <div class="card-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead><tr><th>شماره</th><th>بابت</th><th>مبلغ (تومان)</th><th>شرکت</th><th>وضعیت</th><th>کد پیگیری</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var payment in Model.Payments)
+                            {
+                                <tr>
+                                    <td>@payment.OnlinePaymentId</td>
+                                    <td>@payment.Description</td>
+                                    <td>@payment.Amount.ToString("N0")</td>
+                                    <td>@(Model.Payment.FirstOrDefault(r => r.Gateway.Provider == payment.Provider)?.Gateway.Title ?? payment.Provider) @(payment.TestMode ? "(آزمایشی)" : "")</td>
+                                    <td>
+                                        @(payment.Status switch { OnlinePaymentStatus.Paid => "پرداخت شد", OnlinePaymentStatus.Started => "نامشخص", _ => "پرداخت نشد" })
+                                        @if (payment.Error != null)
+                                        {
+                                            <small class="d-block text-muted">@payment.Error</small>
+                                        }
+                                    </td>
+                                    <td dir="ltr">@payment.Receipt</td>
+                                    <td>
+                                        @if (payment.Status != OnlinePaymentStatus.Paid && payment.Reference != null)
+                                        {
+                                            <form asp-action="CheckPayment" asp-route-id="@payment.OnlinePaymentId" method="post">
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm">بررسی دوباره</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</section>

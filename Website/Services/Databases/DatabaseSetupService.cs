@@ -33,7 +33,7 @@ namespace RoyaClinic.Website.Services.Databases
         {
             typeof(State), typeof(City), typeof(Gender), typeof(Clinic), typeof(ClinicBranch), typeof(Position),
             typeof(AppointmentStatus), typeof(NoShowReason), typeof(CommonCancellationReason), typeof(VisitType),
-            typeof(BillStatus), typeof(PaymentMethod), typeof(Currency), typeof(DocumentType), typeof(RoomType),
+            typeof(BillStatus), typeof(PaymentMethod), typeof(Currency), typeof(GatewaySetting), typeof(PlatformSetting), typeof(DocumentType), typeof(RoomType),
             typeof(InsuranceType), typeof(Insurance), typeof(ComplementaryInsurance), typeof(NotificationTemplate),
             typeof(AspNetRole), typeof(Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>)
         };

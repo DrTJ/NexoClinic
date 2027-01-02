@@ -23,7 +23,7 @@ public sealed class AccessTests : IDisposable
             .Select(a => a!.ControllerName == "Account" ? "Account" : $"{a.ControllerName}.{a.ActionName}")
             .Distinct().Order();
 
-        Assert.Equal(new[] { "Account", "Auth.Login", "Home.Error", "Home.Privacy" }, open);
+        Assert.Equal(new[] { "Account", "Auth.Login", "Home.Error", "Home.Privacy", "OnlinePayment.Return" }, open);
     }
 
     [Theory]

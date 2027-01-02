@@ -277,7 +277,8 @@ public sealed class ClinicSeparationTests : IDisposable
         {
             typeof(Person), typeof(City), typeof(State), typeof(Gender), typeof(Insurance), typeof(InsuranceType), typeof(ComplementaryInsurance),
             typeof(RoomType), typeof(VisitType), typeof(DocumentType), typeof(PaymentMethod), typeof(BillStatus), typeof(AppointmentStatus),
-            typeof(NoShowReason), typeof(CommonCancellationReason), typeof(Currency), typeof(NotificationTemplate), typeof(AspNetUser), typeof(AspNetRole)
+            typeof(NoShowReason), typeof(CommonCancellationReason), typeof(Currency), typeof(NotificationTemplate), typeof(AspNetUser), typeof(AspNetRole),
+            typeof(GatewaySetting), typeof(PlatformSetting), typeof(OnlinePayment)
         };
         var open = await _app.Db(db => Task.FromResult(db.Model.GetEntityTypes()
             .Where(e => e.GetQueryFilter() == null && e.GetViewName() == null && !shared.Contains(e.ClrType) && e.ClrType.Namespace != "Microsoft.AspNetCore.Identity"

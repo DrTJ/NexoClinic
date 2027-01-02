@@ -20,6 +20,9 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
 {
     public const string Password = "Test-Pass1!";
     private bool _dropped;
+
+    /// <summary>Answers for the payment and SMS companies. No test calls the real ones.</summary>
+    public FakeCompanies Companies { get; } = new();
     private readonly string _databaseName = Guid.NewGuid().ToString();
     private readonly string _files = Path.Combine(Path.GetTempPath(), "clinic-tests-" + Guid.NewGuid());
 
@@ -68,6 +71,7 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IHostedService>();
+            services.AddHttpClient<RoyaClinic.Website.Services.Gateways.GatewayClient>().ConfigurePrimaryHttpMessageHandler(() => Companies);
             if (Postgres != null)
                 return;
             services.RemoveAll<DbContextOptions<ClinicDataContext>>();
