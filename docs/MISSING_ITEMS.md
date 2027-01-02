@@ -1,6 +1,6 @@
 # Project status and missing items
 
-Last updated 2 January 2027. Pull requests 1 to 10 are merged into main, and the website is live at clinic.nexolyne.com. Items ticked with "pull request 11" are waiting to be merged. Found by opening every page of the
+Last updated 2 January 2027. Pull requests 1 to 12 are merged into main. The website is live at clinic.nexolyne.com, and shows merged work after the next deploy. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 The larger product goals, such as many clinics, subscriptions and file sharing, are in
@@ -22,7 +22,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Clinic sign-up, subscriptions, payment and trials | In main, not yet tried with a real payment or on SQL Server | 9 |
 | Automatic upgrades of the PostgreSQL database | In main | 9 |
 | Reports, medical history, staff editing, menus and log out | In main, not yet tested on SQL Server | 10 |
-| Moving appointments, calendar, completing visits, real emails and reminders | Ready for review, not yet tried with a real mail or SMS account | 11 |
+| Moving appointments, calendar, completing visits, real emails and reminders | In main, not yet tried with a real mail or SMS account | 11 |
+| Each clinic sets what every insurance pays | In main, not yet tested on SQL Server | 12 |
 
 ## How the system fits together
 
@@ -73,7 +74,9 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [x] Send real emails (pull request 11). Needs the mail settings on the server.
 - [x] Appointment reminders, and payment reminders if a clinic wants them (pull request 11).
 - [x] Excel file and printing, also as PDF, for every report (pull request 10).
-- [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent. Suggested: each clinic sets a percentage for each insurance, with exceptions for services. Waiting for the owner.
+- [x] Real insurance rules: each clinic sets a percentage for each insurance, with exceptions for services (pull request 12). Each clinic must enter its percentages, because insurances without one pay nothing.
+- [x] The patient form offers the right list of supplementary insurances (pull request 12).
+- [ ] After the next deploy, check patients whose supplementary insurance was chosen on the old form. It may be a different company.
 - [ ] Limit each user to their own branches.
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.

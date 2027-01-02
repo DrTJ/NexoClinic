@@ -24,6 +24,7 @@ Staff open one website, sign in with their own account, and reach their own clin
 - ☑ **Everything that needs an owner has one,** including rooms, services, bank accounts, documents and the audit log.
 - ☑ **Roles inside a clinic.** An administrator only manages their own clinic's accounts. The super admin chooses which clinic to work in.
 - ☑ **Lists used by every clinic,** such as cities and insurances, are changed by the super admin only.
+- ☑ **Insurance shares per clinic.** Each clinic sets what every insurance pays, with exceptions for single services.
 - ◐ **Add a clinic.** The super admin adds it with a first branch, then adds its administrator. One form for both is still missing.
 - ☑ **Rules that count per clinic.** The same doctor can be registered in two clinics. Each needs a sign-in with its own email.
 - ☑ **Pause a clinic.** The super admin can block it at once. Its records are kept.
