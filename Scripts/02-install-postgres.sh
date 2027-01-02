@@ -14,7 +14,7 @@ ensure_docker_network
 
 [[ -n "$PG_PASSWORD" ]] || die "Set PG_PASSWORD (or DB_PASSWORD) in $DEPLOY_ENV or export it."
 
-if docker inspect "$PG_CONTAINER" >/dev/null 2>&1; then
+if container_exists "$PG_CONTAINER"; then
   log "PostgreSQL container '$PG_CONTAINER' already exists — starting it"
   docker start "$PG_CONTAINER" >/dev/null
   docker network connect "$DOCKER_NETWORK" "$PG_CONTAINER" 2>/dev/null || true

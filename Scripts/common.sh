@@ -348,8 +348,15 @@ run_app_once() {
     -v "${APP_DATA_VOLUME}:/app/App_Data" "$APP_IMAGE" "$@"
 }
 
+# docker inspect matches images as well as containers. The app image is named
+# nexoclinic-web:latest, so inspect nexoclinic-web succeeds even when the
+# container has never been created. Always ask for a container by name.
+container_exists() {
+  docker container inspect "$1" >/dev/null 2>&1
+}
+
 container_running() {
-  [[ "$(docker inspect --format '{{.State.Running}}' "$1" 2>/dev/null)" == true ]]
+  [[ "$(docker container inspect --format '{{.State.Running}}' "$1" 2>/dev/null)" == true ]]
 }
 
 port_listening() {

@@ -61,7 +61,7 @@ start_app() {
 # wanted when somebody reports a problem from that hour. The last 10 are kept.
 LOG_KEEP_DIR="${LOG_KEEP_DIR:-/var/log/nexoclinic}"
 remove_app() {
-  docker inspect "$APP_CONTAINER" >/dev/null 2>&1 || return 0
+  container_exists "$APP_CONTAINER" || return 0
   docker stop "$APP_CONTAINER" >/dev/null 2>&1 || true
   mkdir -p "$LOG_KEEP_DIR"
   chmod 750 "$LOG_KEEP_DIR"
