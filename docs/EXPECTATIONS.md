@@ -2,7 +2,7 @@
 
 The owner's expectations, each checked against the code. Started 1 January 2027. More items will be added as they are defined.
 
-**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 6 included.
+**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 7 included.
 
 | # | Expectation | Status today |
 | --- | --- | --- |
@@ -79,15 +79,19 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 
 ## 2. Subscriptions
 
+**Plans, agreed so far.** Most clinics are a single practitioner with a few services. So plans differ by how many services a clinic can offer and how much file storage it gets. Features are not locked away. Numbers and prices are decided later, once the website and app can be tried.
+
 - ☐ **Plans.** The super admin defines plans: name, price, length, limits and included features.
 - ☐ **A plan for each clinic.** Start date, end date and status, with a history of changes.
-- ☐ **Features follow the plan.** For example, branding or file sharing is on or off.
-- ☐ **Limits follow the plan.** For example, the number of users, branches or storage.
+- ☐ **Features on or off.** The system can switch a feature on or off in a plan, but the first plans do not use it.
+- ☐ **Limits follow the plan.** The number of services and the file storage.
 - ☐ **Renewal and expiry.** A warning before the end, then a clear rule for what an expired clinic can still do. It should always be able to read and export its records.
 - ☐ **Choose at sign-up.** After signing up, the clinic sees every active plan with its features on or off, chooses one, pays and enters.
 - ☐ **Blocked until paid.** A clinic that does not pay keeps its account but cannot use the platform.
 - ☐ **Trial.** The super admin unblocks a clinic for a number of days they choose. It is blocked again when the trial ends.
-- ☐ **Payment.** Online at sign-up, or recorded by the super admin.
+- ◐ **Online payment.** The super admin sets up the payment companies and chooses the active one. Zarinpal and Zibal are built, and not yet tried with a real account. The clinic's payment page is missing.
+- ◐ **Online payment off.** The super admin can switch it off. Clinics then pay by bank transfer outside the platform, and the super admin records it. The instructions can be written today. Recording is missing.
+- ◐ **SMS.** The super admin sets up the SMS companies and chooses the active one, or none. Kavenegar and SMS.ir are built, and not yet tried with a real account.
 
 ## 3. The clinic's brand
 
@@ -153,9 +157,9 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [ ] Does sharing include everything, or can the patient choose, such as files but not notes? Suggested: everything first, choices later.
 - [ ] How long does access last? Suggested: the patient picks one visit, 30 days or until stopped.
 - [ ] Can patients read the doctor's private notes? Suggested: no, only diagnosis, treatment, medications and files.
-- [ ] Which SMS provider? Sign-up depends on it.
+- [x] Which SMS provider? The super admin chooses it. An account at one of them is needed before patients can sign up.
 - [ ] Apple usually asks for another private sign-in, such as Sign in with Apple, when an app offers Google. Add it on iPhone?
-- [ ] Can clinics pay inside the app, or only on the website? App stores have their own rules for selling subscriptions.
+- [ ] Can clinics pay inside the app, or only on the website? Suggested: the website first. App stores have their own rules for selling subscriptions.
 - [ ] Parents and children: can one person manage a child's record?
 - [ ] App name, languages and store accounts.
 
@@ -173,6 +177,6 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [x] Are patients private to each clinic? Basic information is shared by national code. History is private to each clinic (see 1a).
 - [x] Who adds a new clinic? The super admin today. Clinics will also sign up alone.
 - [x] How are subscriptions paid? Online at sign-up. The super admin can also give a trial.
-- [ ] Which payment gateway?
-- [ ] Which plans are there, and what does each include?
+- [x] Which payment gateway? The super admin chooses it, or switches online payment off.
+- [ ] How many services and how much storage does each plan include, and what does it cost? Decided later.
 - [ ] Which health privacy rules apply where the clinics operate?

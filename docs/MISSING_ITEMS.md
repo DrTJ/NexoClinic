@@ -16,6 +16,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
 | Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
 | Separate clinics, with patients shared by national code | Ready for review, upgrade script not yet run on SQL Server | 6 |
+| Payment and SMS companies, chosen or switched off by the super admin | Ready for review, not yet tried with real accounts | 7 |
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
 | Clinic sign-up, subscriptions, payment and trials | Designed for mobile, not built | |
 
@@ -61,7 +62,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 
 ## Features to finish
 
-- [ ] Send real email and SMS notifications and choose an SMS provider. Messages are only logged today.
+- [x] Send real SMS through the company the super admin chooses (pull request 7).
+- [ ] Send real email notifications. They are only logged today, but marked as sent.
 - [ ] Send appointment reminders for upcoming appointments. The job only looks at completed ones.
 - [ ] Excel and PDF export of reports.
 - [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent.
@@ -82,7 +84,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Test everything against a copy of SQL Server.
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
-- [ ] Run upgrade scripts 18 to 21 on a copy of the SQL Server database, after a backup.
+- [ ] Run upgrade scripts 18 to 22 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
 - [ ] Automated builds, health checks, error monitoring and tested backups.
