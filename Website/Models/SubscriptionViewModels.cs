@@ -51,6 +51,9 @@ namespace RoyaClinic.Website.Models
 
     public class ClinicSignupViewModel
     {
+        /// <summary>The plan that was chosen on the home page. It is marked when the clinic comes to pay.</summary>
+        public int? PlanId { get; set; }
+
         [Required(ErrorMessage = "نام کلینیک را وارد کنید")]
         [StringLength(200, ErrorMessage = "نام خیلی طولانی است")]
         public string ClinicTitle { get; set; } = "";

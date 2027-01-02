@@ -39,6 +39,16 @@ public sealed class AppointmentPageTests : IDisposable
     });
 
     [Fact]
+    public async Task The_list_shows_each_appointment_with_its_doctor()
+    {
+        var nurse = await Start();
+        Assert.Contains("Second", await nurse.GetStringAsync("/Appointment"));
+        var cancelled = await nurse.GetStringAsync("/Appointment?statusFilter=Cancelled");
+        Assert.Contains("/Appointment/Details/4", cancelled);
+        Assert.DoesNotContain("/Appointment/Details/1\"", cancelled);
+    }
+
+    [Fact]
     public async Task An_appointment_moves_to_a_free_time_and_gets_a_new_reminder()
     {
         var nurse = await Start();

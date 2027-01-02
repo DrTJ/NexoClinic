@@ -1,306 +1,224 @@
-﻿@{
-    ViewData["Title"] = "خانه";
+@using RoyaClinic.Website.Helpers
+@model List<RoyaClinic.DAL.Models.Plan>
+@{
+    ViewData["Title"] = "پرونده درمانی شما، همیشه همراه شما";
+    ViewData["Description"] = "سوابق خود را از همه کلینیک‌ها یک‌جا ببینید. برای بیماران رایگان است. کلینیک‌ها نوبت، پرونده و صورتحساب را هم همین‌جا دارند.";
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
 }
+@functions {
+    static readonly Microsoft.AspNetCore.Html.HtmlString Check = new("<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\" /></svg>");
+}
+@* Everything on this page is true today. It must not promise requests, sharing or an access log before they are built. *@
+<main class="home">
+    <section class="banner">
+        <div class="wrap">
+            <div class="words">
+                <h1>پرونده درمانی شما،<br />همیشه همراه شما</h1>
+                <p class="under">از هر کلینیکی که رفته‌اید</p>
+                <p class="lead">ویزیت‌ها، داروها، عکس‌ها و آزمایش‌ها کنار هم می‌مانند. شما همه را می‌بینید و هر کلینیک فقط آنچه را خودش ثبت کرده است.</p>
+                <form asp-controller="PatientSignup" asp-action="Start" method="post" asp-antiforgery="false">
+                    <input name="mobile" type="tel" class="form-control" dir="ltr" maxlength="20" autocomplete="tel" placeholder="شماره موبایل شما" aria-label="شماره موبایل شما" />
+                    <button type="submit" class="btn btn-primary">ساخت حساب رایگان</button>
+                </form>
+                <p class="small">برای بیماران رایگان است. شماره را با پیامک تأیید می‌کنیم تا کس دیگری پرونده شما را باز نکند.</p>
+                <a asp-controller="ClinicSignup" asp-action="Index" class="small">کلینیک دارید؟ آن را ثبت کنید</a>
+            </div>
+        </div>
+        <div class="scene">
+            <picture>
+                <source media="(min-width: 600px)" srcset="~/images/patient-at-home-wide.webp" width="1536" height="864" />
+                <img src="~/images/patient-at-home.webp" width="644" height="864" alt="زنی در خانه پرونده درمانی خود را روی موبایل می‌بیند" />
+            </picture>
+            <p class="bubble title-pill"><svg width="54" height="35" viewBox="0 0 150 96" fill="none" stroke-width="14" aria-hidden="true"><rect class="ring-patient" x="71" y="15" width="58" height="66" rx="29" /><rect class="ring-clinic" x="21" y="15" width="58" height="66" rx="29" /></svg> سه کلینیک، یک پرونده</p>
+            <p class="bubble clinic">کلینیک مهتاب، ۸ دی:<br />ویزیت فیزیوتراپی</p>
+            <p class="bubble patient">همه را اینجا دارم.</p>
+            <p class="bubble permission">@Check سی‌تی اسکن زانو، در پرونده</p>
+        </div>
+    </section>
 
-<!-- Hero Section -->
-<section class="hero-section bg-gradient-primary text-white py-5">
-    <div class="container">
-        <div class="row align-items-center min-vh-50">
-            <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">سلامت شما، اولویت ما</h1>
-                <p class="lead mb-4">کلینیک رویا با ارائه خدمات جامع بهداشتی، مراقبت دلسوزانه، فناوری پیشرفته و متخصصان پزشکی مجرب، متعهد به رفاه شماست.</p>
-                <div class="d-flex flex-wrap gap-3 mb-4">
-                    <a href="#appointment" class="btn btn-light btn-lg px-4">
-                        <i class="fas fa-calendar-check me-2"></i>رزرو نوبت
-                    </a>
-                    <a href="#services" class="btn btn-outline-light btn-lg px-4">
-                        <i class="fas fa-stethoscope me-2"></i>خدمات ما
-                    </a>
-                </div>
-                <div class="row text-center">
-                    <div class="col-4">
-                        <h3 class="fw-bold text-warning">500+</h3>
-                        <p class="mb-0">بیمار راضی</p>
-                    </div>
-                    <div class="col-4">
-                        <h3 class="fw-bold text-warning">15+</h3>
-                        <p class="mb-0">پزشک متخصص</p>
-                    </div>
-                    <div class="col-4">
-                        <h3 class="fw-bold text-warning">10+</h3>
-                        <p class="mb-0">سال تجربه</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6 text-center">
-                <div class="hero-image">
-                <i class="fas fa-hospital fa-10x opacity-75"></i>
-            </div>
+    <section class="wrap" id="patients">
+        <header class="split">
+            <h2 class="big">هر جا درمان شوید،<br />پرونده همان یکی است</h2>
+            <p class="lead">آزمایش را دوباره نمی‌دهید و داروها را از حفظ نمی‌گویید. پرونده را روی موبایل خود به پزشک نشان می‌دهید.</p>
+        </header>
+        <div class="places">
+            <article class="wide physiotherapy">
+                <img src="~/images/physiotherapy.webp" width="1280" height="1024" loading="lazy" alt="فیزیوتراپیست به زانوی یک مرد کمک می‌کند" />
+                <header class="permission"><h3>فیزیوتراپی</h3><p>وقتی درمان چند جلسه دارد</p></header>
+                <p class="bubble clinic">جلسه بعد: چهارشنبه، ۱۰:۳۰</p>
+                <p class="bubble permission">@Check ویزیت امروز ثبت شد</p>
+            </article>
+            <article>
+                <img src="~/images/doctor.webp" width="720" height="960" loading="lazy" alt="پزشک پشت میز با بیمار صحبت می‌کند" />
+                <header class="clinic"><h3>مطب پزشک</h3><p>وقتی سابقه مهم است</p></header>
+                <p class="bubble clinic">آزمایش‌های قبلی را دارید؟</p>
+                <p class="bubble patient">بله، در موبایلم هست</p>
+                <p class="bubble permission">@Check آزمایش خون، ۳ مهر</p>
+            </article>
+            <article>
+                <img src="~/images/dentist.webp" width="864" height="1152" loading="lazy" alt="دندان‌پزشک به یک دختربچه مسواک زدن را نشان می‌دهد" />
+                <header class="patient"><h3>دندان‌پزشکی</h3><p>وقتی حساسیت مهم است</p></header>
+                <p class="bubble clinic">به دارویی حساسیت دارد؟</p>
+                <p class="bubble patient">پنی‌سیلین، در پرونده هست</p>
+                <p class="bubble permission">@Check داروی دیگری تجویز شد</p>
+            </article>
+            <article class="wide imaging">
+                <img src="~/images/imaging.webp" width="1280" height="1024" loading="lazy" alt="پزشک عکس زانو را به بیمار نشان می‌دهد" />
+                <header class="permission"><h3>تصویربرداری</h3><p>وقتی عکس باید به پزشک برسد</p></header>
+                <p class="bubble clinic">عکس زانو در پرونده شماست</p>
+                <p class="bubble patient">آن را به دکتر رضایی نشان دادم</p>
+                <p class="bubble permission">@Check بدون سی‌دی و پرینت</p>
+            </article>
         </div>
-    </div>
-</div>
-</section>
+    </section>
 
-<!-- Services Section -->
-<section id="services" class="py-5 bg-light">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mx-auto text-center mb-5">
-                <h2 class="display-5 fw-bold text-primary mb-3">خدمات پزشکی ما</h2>
-                <p class="lead text-muted">راه‌حل‌های جامع بهداشتی که متناسب با نیازهای فردی شما طراحی شده‌اند</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-heartbeat fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">قلب و عروق</h5>
-                        <p class="card-text text-muted">مراقبت پیشرفته از قلب با تجهیزات تشخیصی مدرن و متخصصان قلب مجرب.</p>
-                        <a href="#" class="btn btn-outline-primary">اطلاعات بیشتر</a>
-                    </div>
+    <section class="wrap start-steps">
+        <header>
+            <h2>سه قدم تا پرونده شما</h2>
+            <p class="lead">چند دقیقه طول می‌کشد و برای بیمار رایگان است.</p>
+        </header>
+        <aside>
+            <strong>کلینیک دارید؟ نوبت، پرونده و صورتحساب را هم همین‌جا دارید.</strong>
+            <a asp-controller="ClinicSignup" asp-action="Index" class="btn">ثبت کلینیک</a>
+        </aside>
+        <ol>
+            <li class="permission">
+                <span class="number" aria-hidden="true">۱</span>
+                <h3>حساب بسازید</h3>
+                <p>نام، کد ملی و همان شماره موبایلی که به کلینیک داده‌اید.</p>
+                <div class="example" aria-hidden="true">
+                    <p class="facts"><b>نام</b><b>کد ملی</b><b>شماره موبایل</b></p>
+                    <span class="form-control" dir="ltr">۰۹۱۲ ۰۰۰ ۰۰۰۰</span>
                 </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-brain fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">مغز و اعصاب</h5>
-                        <p class="card-text text-muted">مراقبت تخصصی عصبی برای اختلالات مغز و سیستم عصبی.</p>
-                        <a href="#" class="btn btn-outline-success">اطلاعات بیشتر</a>
-                    </div>
+            </li>
+            <li class="patient">
+                <span class="number" aria-hidden="true">۲</span>
+                <h3>موبایل را تأیید کنید</h3>
+                <p>کد پیامک نشان می‌دهد که پرونده واقعاً مال شماست.</p>
+                <div class="example" aria-hidden="true">
+                    <p class="digits" dir="ltr"><b>۴</b><b>۸</b><b>۲</b><b>۱</b><b>۶</b><b></b></p>
+                    <span class="btn btn-primary">تأیید</span>
                 </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-baby fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">اطفال</h5>
-                        <p class="card-text text-muted">مراقبت جامع بهداشتی برای کودکان از نوزادی تا نوجوانی.</p>
-                        <a href="#" class="btn btn-outline-info">اطلاعات بیشتر</a>
-                    </div>
+            </li>
+            <li class="clinic">
+                <span class="number" aria-hidden="true">۳</span>
+                <h3>سوابق را ببینید</h3>
+                <p>ویزیت‌ها، داروها و فایل‌های همه کلینیک‌ها در یک صفحه است.</p>
+                <div class="example" aria-hidden="true">
+                    <p class="record"><span class="round clinic"><partial name="~/Views/MyHealth/_Icon.cshtml" model='"Visit"' /></span><span><b>ویزیت فیزیوتراپی</b><small>کلینیک مهتاب، ۸ دی</small></span></p>
+                    <p class="record"><span class="round plain"><partial name="~/Views/MyHealth/_Icon.cshtml" model='"File"' /></span><span><b>سی‌تی اسکن زانو</b><small>تصویربرداری نور، ۱۲ آذر</small></span></p>
                 </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-eye fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">چشم پزشکی</h5>
-                        <p class="card-text text-muted">خدمات تخصصی مراقبت از چشم شامل اصلاح بینایی و جراحی چشم.</p>
-                        <a href="#" class="btn btn-outline-warning">اطلاعات بیشتر</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-tooth fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">دندانپزشکی</h5>
-                        <p class="card-text text-muted">مراقبت کامل دندان شامل درمان‌های پیشگیرانه، ترمیمی و زیبایی.</p>
-                        <a href="#" class="btn btn-outline-danger">اطلاعات بیشتر</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 shadow-sm service-card">
-                    <div class="card-body text-center p-4">
-                        <div class="service-icon bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
-                            <i class="fas fa-ambulance fa-2x"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">اورژانس</h5>
-                        <p class="card-text text-muted">خدمات پزشکی اورژانس 24/7 با پاسخ سریع و مراقبت تخصصی.</p>
-                        <a href="#" class="btn btn-outline-secondary">اطلاعات بیشتر</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+            </li>
+        </ol>
+    </section>
 
-<!-- Why Choose Us Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6">
-                <h2 class="display-5 fw-bold text-primary mb-4">چرا کلینیک رویا را انتخاب کنید؟</h2>
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="fas fa-user-md"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5 class="fw-bold">پزشکان متخصص</h5>
-                                <p class="text-muted mb-0">متخصصان دارای گواهینامه با سال‌ها تجربه</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="fas fa-microscope"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5 class="fw-bold">فناوری پیشرفته</h5>
-                                <p class="text-muted mb-0">جدیدترین تجهیزات پزشکی و ابزارهای تشخیصی</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="fas fa-clock"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5 class="fw-bold">ساعات انعطاف‌پذیر</h5>
-                                <p class="text-muted mb-0">ساعات کاری طولانی و نوبت‌دهی آخر هفته</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                    <i class="fas fa-heart"></i>
-                                </div>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <h5 class="fw-bold">مراقبت محور بیمار</h5>
-                                <p class="text-muted mb-0">برنامه‌های درمانی شخصی‌سازی شده برای هر بیمار</p>
-                            </div>
-                        </div>
-                    </div>
+    <section class="band blue" id="clinics">
+        <div class="wrap">
+            <header class="split">
+                <h2>روز کاری کلینیک،<br />در یک صفحه</h2>
+                <p class="lead">نوبت، پرونده، صورتحساب و سهم بیمه کنار هم‌اند. هر همکار با حساب خودش وارد می‌شود و به اندازه نقش خود دسترسی دارد.</p>
+            </header>
+            <div class="day" role="img" aria-label="نمونه‌ای از صفحه کلینیک: نوبت‌های امروز، و پرونده، صورتحساب و جلسه بعد یک بیمار">
+                <div class="today">
+                    <b class="name">نوبت‌های امروز</b>
+                    <p class="now"><i class="clinic"></i><span><b>سارا احمدی</b><small>فیزیوتراپی زانو</small></span><small>۱۰:۳۰</small></p>
+                    <p><i class="permission"></i><span><b>علی مرادی</b><small>ویزیت اول، منتظر تأیید</small></span><small>۱۱:۳۰</small></p>
+                    <p><i class="patient"></i><span><b>نگار صادقی</b><small>حساسیت دارویی دارد</small></span><small>۱۲:۰۰</small></p>
+                    <p><i class="clinic"></i><span><b>رضا کاظمی</b><small>فیزیوتراپی کمر</small></span><small>۱۴:۰۰</small></p>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="text-center">
-                    <img src="images/shaterzadeh1.jpg" alt="Medical Team" class="img-fluid rounded shadow">
+                <div class="one">
+                    <b class="name">سارا احمدی</b>
+                    <p class="lead">فیزیوتراپی زانو، با دکتر کریمی</p>
+                    <div class="known">
+                        <small>در پرونده او</small>
+                        <p><span class="clinic">سی‌تی اسکن زانو</span><span class="patient">حساسیت به پنی‌سیلین</span><span class="permission">ناپروکسن، روزی ۲ بار</span></p>
+                    </div>
+                    <div>
+                        <p class="fact"><span>صورتحساب امروز</span><b>۳۰۰٬۰۰۰ تومان، سهم بیمه ۱۸۱٬۵۰۰</b></p>
+                        <p class="fact"><span>جلسه بعد</span><b>یکشنبه ۲۰ دی، ۱۰:۳۰</b></p>
+                    </div>
+                    <p class="actions"><span class="btn btn-primary">ثبت ویزیت</span><span class="btn">صدور صورتحساب</span></p>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Appointment Section -->
-<section id="appointment" class="py-5 bg-primary text-white">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <h2 class="display-5 fw-bold mb-3">آماده رزرو نوبت خود هستید؟</h2>
-                <p class="lead mb-4">امروز مشاوره خود را با تیم پزشکی متخصص ما رزرو کنید. ما اینجا هستیم تا بهترین تجربه بهداشتی را برای شما فراهم کنیم.</p>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-phone fa-2x me-3"></i>
-                            <div>
-                                <h5 class="mb-0">تماس با ما</h5>
-                                <p class="mb-0">+1 (555) 123-4567</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-envelope fa-2x me-3"></i>
-                            <div>
-                                <h5 class="mb-0">ایمیل ما</h5>
-                                <p class="mb-0">info@royaclinic.com</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4 text-center">
-                <a href="@Url.Action("Dashboard", "Home")" class="btn btn-light btn-lg px-5 py-3">
-                    <i class="fas fa-calendar-check me-2"></i>رزرو کنید
-                </a>
-            </div>
+    <section class="wrap history">
+        <h2>همه چیز به ترتیب زمان</h2>
+        <p class="lead">هر کلینیک سابقه‌ای را که ساخته اضافه می‌کند. شما همه را با هم می‌بینید.</p>
+        <div class="timeline">
+            <input type="radio" name="kind" id="all" checked /><label for="all">همه</label>
+            <input type="radio" name="kind" id="visits" /><label for="visits">ویزیت‌ها</label>
+            <input type="radio" name="kind" id="medicines" /><label for="medicines">داروها</label>
+            <input type="radio" name="kind" id="files" /><label for="files">فایل‌ها</label>
+            <input type="radio" name="kind" id="allergies" /><label for="allergies">حساسیت‌ها</label>
+            <ol>
+                <li class="visits clinic"><small>کلینیک مهتاب، ۸ دی</small><h3>ویزیت فیزیوتراپی، دکتر کریمی</h3></li>
+                <li class="medicines permission"><small>کلینیک مهتاب، ۸ دی</small><h3>ناپروکسن، روزی ۲ بار</h3></li>
+                <li class="files clinic"><small>مرکز تصویربرداری نور، ۱۲ آذر</small><h3>سی‌تی اسکن زانو، ۱۸ تصویر</h3><p class="scans" aria-hidden="true"><i></i><i></i><i></i></p></li>
+                <li class="allergies patient"><small>مطب دکتر رضایی، ۱۲ آذر</small><h3>به پنی‌سیلین حساسیت دارید</h3></li>
+                <li class="files clinic"><small>کلینیک آفتاب، ۳ مهر</small><h3>نتیجه آزمایش خون</h3></li>
+            </ol>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Testimonials Section -->
-<section class="py-5 bg-light">
-<div class="container">
-    <div class="row">
-            <div class="col-lg-8 mx-auto text-center mb-5">
-                <h2 class="display-5 fw-bold text-primary mb-3">نظر بیماران ما</h2>
-                <p class="lead text-muted">نظرات بیماران راضی ما درباره تجربه‌شان در کلینیک رویا</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-lg-4">
-            <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-quote-left fa-2x text-primary"></i>
-                        </div>
-                        <p class="card-text">"مراقبت و توجه عالی. پزشکان بسیار حرفه‌ای هستند و کارکنان دوستانه‌اند. به شدت توصیه می‌کنم!"</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                    </div>
-                        <h6 class="fw-bold mb-0">سارا جانسون</h6>
-                        <small class="text-muted">بیمار</small>
+    <section class="wrap promises">
+        <h2>پرونده شما<br />خصوصی می‌ماند</h2>
+        <h3 class="blue">هیچ کلینیکی سوابق کلینیک دیگر را نمی‌بیند</h3>
+        <h3 class="pink">کد ملی به‌تنهایی پرونده هیچ‌کس را باز نمی‌کند</h3>
+    </section>
+
+    <section class="band" id="prices">
+        <div class="wrap">
+            <h2>اشتراک ساده برای کلینیک‌ها</h2>
+            @if (Model.Count == 0)
+            {
+                <p class="lead">برای بیماران همیشه رایگان است. قیمت اشتراک کلینیک‌ها به‌زودی اینجا می‌آید.</p>
+            }
+            else
+            {
+                <p class="lead">برای بیماران همیشه رایگان است. اشتراک‌ها فقط در تعداد خدمات و فضای فایل فرق دارند.</p>
+                <div class="plans" style="--count: @Math.Min(Model.Count, 3)">
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        var plan = Model[i];
+                        var main = i == 1 && Model.Count > 2;
+                        var price = Money.Format(plan.Price).Split(' ', 2);
+                        <article class="@(main ? "main" : null)">
+                            <header><h3>@plan.Name</h3><p class="muted">@plan.Description</p></header>
+                            <p class="price"><strong>@price[0]</strong> <span>@price[1] برای @SubscriptionDisplay.Length(plan.Days)</span></p>
+                            <a asp-controller="ClinicSignup" asp-action="Index" asp-route-planId="@plan.PlanId" class="btn @(main ? "btn-primary" : null)">انتخاب اشتراک @plan.Name</a>
+                            <ul>
+                                <li>@SubscriptionDisplay.Services(plan.MaxServices)</li>
+                                <li>@SubscriptionDisplay.Storage(plan.StorageMb)</li>
+                                <li>نوبت، پرونده و صورتحساب</li>
+                                <li>پیامک، ایمیل و گزارش‌ها</li>
+                            </ul>
+                        </article>
+                    }
                 </div>
-            </div>
+                <p class="muted">بعد از پایان اشتراک، اطلاعات شما می‌ماند. می‌توانید آن‌ها را ببینید و خروجی بگیرید.</p>
+            }
         </div>
-            <div class="col-lg-4">
-            <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-quote-left fa-2x text-primary"></i>
-                        </div>
-                        <p class="card-text">"تسهیلات مدرن و تمیز است. تیم پزشکی دانشمند و دلسوز است. من به مراقبت آن‌ها اعتماد دارم."</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                    </div>
-                        <h6 class="fw-bold mb-0">مایکل چن</h6>
-                        <small class="text-muted">بیمار</small>
-                </div>
-            </div>
+    </section>
+
+    <section class="wrap questions" id="questions">
+        <h2>پرسش‌هایی که<br />اول می‌شنویم</h2>
+        <div>
+            <details open><summary>چه کسی پرونده من را می‌بیند؟</summary><p>هر کلینیک فقط سوابقی را می‌بیند که خودش ثبت کرده است. شما سوابق همه کلینیک‌ها را با هم می‌بینید.</p></details>
+            <details><summary>شماره موبایلم عوض شده است. چه کنم؟</summary><p>شماره تازه را در «حساب من» بنویسید و با پیامک تأیید کنید. از کلینیک هم بخواهید شماره شما را عوض کند، چون پرونده فقط با شماره‌ای باز می‌شود که کلینیک دارد.</p></details>
+            <details><summary>برای بیماران هزینه‌ای دارد؟</summary><p>نه. ساختن حساب و دیدن سوابق رایگان است.</p></details>
+            <details><summary>کلینیک من در نکسو نیست. چه کنم؟</summary><p>سوابق از کلینیک‌هایی می‌آید که با نکسو کار می‌کنند. نشانی این سایت را به کلینیک خود بدهید.</p></details>
+            <details><summary>اگر اشتراک کلینیک تمام شود، اطلاعات پاک می‌شود؟</summary><p>نه. اطلاعات می‌ماند و کلینیک می‌تواند آن را ببیند و خروجی بگیرد، اما تا تمدید چیزی ثبت نمی‌کند. بیمار هم سوابق خود را مثل قبل می‌بیند.</p></details>
         </div>
-            <div class="col-lg-4">
-            <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-quote-left fa-2x text-primary"></i>
-                        </div>
-                        <p class="card-text">"خدمات و مراقبت فوق‌العاده. پزشکان وقت گذاشتند تا همه چیز را به وضوح توضیح دهند. از درمانم بسیار راضی هستم."</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                            <i class="fas fa-star text-warning"></i>
-                    </div>
-                        <h6 class="fw-bold mb-0">امیلی رودریگز</h6>
-                        <small class="text-muted">بیمار</small>
-                </div>
-            </div>
+    </section>
+
+    <section class="start">
+        <div class="wrap">
+            <h2>پرونده شما منتظر شماست</h2>
+            <p class="lead">همین حالا حساب بسازید، یا کلینیک خود را ثبت کنید.</p>
+            <p class="actions"><a asp-controller="PatientSignup" asp-action="Index" class="btn btn-primary">ثبت‌نام رایگان بیمار</a><a asp-controller="ClinicSignup" asp-action="Index" class="btn">ثبت کلینیک</a></p>
         </div>
-    </div>
-</div>
-</section>
+        <svg viewBox="0 0 150 96" fill="none" stroke-width="14" aria-hidden="true"><rect class="ring-patient" x="71" y="15" width="58" height="66" rx="29" /><rect class="ring-clinic" x="21" y="15" width="58" height="66" rx="29" /></svg>
+    </section>
+</main>

@@ -8,16 +8,17 @@
   --nx-color-action: #3f6593; --nx-color-on-action: #fff; --nx-color-danger: #a32f3d;
   --nx-color-patient: #fadcdd; --nx-color-clinic: #d6e7fa; --nx-color-permission: #fbe7a8;
   --nx-color-soft-patient: #fdf1f0; --nx-color-soft-clinic: #eef5fd; --nx-color-soft-permission: #fef7e0;
-  --nx-color-ring-patient: #ec8f98; --nx-color-ring-clinic: #7dafe6;
+  --nx-color-ring-patient: #ec8f98; --nx-color-ring-clinic: #7dafe6; --nx-color-ring-permission: #f2c14b;
   --nx-radius-control: 12px; --nx-radius-card: 20px; --nx-radius-panel: 28px; --nx-radius-pill: 999px;
 }
+.light { color-scheme: light; } /* the pages for visitors are drawn in light colors only */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --nx-color-bg: #1c1e22; --nx-color-field: #23262b; --nx-color-deep: #2b2f36; --nx-color-line: #383d46; --nx-color-ink: #e6e8ec; --nx-color-muted: #a6adb8;
     --nx-color-action: #a3bfe0; --nx-color-on-action: #152232; --nx-color-danger: #f2a7ae;
     --nx-color-patient: #5a383e; --nx-color-clinic: #2f4a69; --nx-color-permission: #5c4b1e;
     --nx-color-soft-patient: #2b2124; --nx-color-soft-clinic: #20272f; --nx-color-soft-permission: #2a261b;
-    --nx-color-ring-patient: #e08a93;
+    --nx-color-ring-patient: #e08a93; --nx-color-ring-permission: #e3b54a;
   }
 }
 
@@ -97,6 +98,7 @@ strong { font-weight: 600; }
 .card, .panel { border-radius: 24px; background: var(--nx-color-field); }
 .panel { padding: 20px 22px 22px; display: grid; gap: 14px; }
 .page > .panel { max-width: 720px; }
+.panel:target { outline: 2px solid var(--nx-color-action); } /* the plan that was chosen on the home page */
 .panel.blue { background: var(--nx-color-soft-clinic); border-radius: var(--nx-radius-panel); }
 .panel.yellow { background: var(--nx-color-soft-permission); border-radius: var(--nx-radius-panel); }
 .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; }

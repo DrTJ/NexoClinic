@@ -38,6 +38,11 @@ namespace RoyaClinic.Website.Controllers
         // GET: PatientSignup
         public async Task<IActionResult> Index() => await Refuse() ?? View(new PatientSignupViewModel());
 
+        // POST: PatientSignup/Start, from the home page. It only fills in the form: a phone number does not belong in an address.
+        [HttpPost]
+        public async Task<IActionResult> Start(string? mobile) =>
+            await Refuse() ?? View(nameof(Index), new PatientSignupViewModel { Mobile = mobile ?? "" });
+
         // POST: PatientSignup
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -24,7 +24,7 @@ public sealed class AccessTests : IDisposable
             .Select(a => a!.ControllerName == "Account" ? "Account" : $"{a.ControllerName}.{a.ActionName}")
             .Distinct().Order();
 
-        Assert.Equal(new[] { "Account", "Auth.Login", "ClinicSignup.Index", "Home.Error", "Home.Privacy", "OnlinePayment.Return", "PatientSignup.Index" }, open);
+        Assert.Equal(new[] { "Account", "Auth.Login", "ClinicSignup.Index", "Home.Error", "Home.Index", "Home.Privacy", "OnlinePayment.Return", "PatientSignup.Index", "PatientSignup.Start" }, open);
     }
 
     /// <summary>Anybody can sign up as a patient, so this list matters as much as the public one.</summary>
@@ -45,7 +45,7 @@ public sealed class AccessTests : IDisposable
                 open.Add(action.ControllerName == "MyHealth" ? "MyHealth" : $"{action.ControllerName}.{action.ActionName}");
         }
 
-        Assert.Equal(new[] { "Auth.ValidateToken", "Home.Index", "MyHealth", "Password.Index" }, open);
+        Assert.Equal(new[] { "Auth.ValidateToken", "MyHealth", "Password.Index" }, open);
     }
 
     [Theory]

@@ -128,20 +128,18 @@
                                                 <small class="text-muted">@appointment.Patient.Phone</small>
                                             </td>
                                             <td>
-                                                @appointment.EmployeeId
-                                                <br>
-                                                <small class="text-muted">@appointment.EmployeeId</small>
+                                                @appointment.Employee.FirstName @appointment.Employee.LastName
                                             </td>
                                             <td>@appointment.Service.Name</td>
                                             <td>
                                                 @{
-                                                    var statusClass = appointment.AppointmentStatus.AppointmentStatusTitle switch
+                                                    var status = appointment.AppointmentStatus.AppointmentStatusTitle_En;
+                                                    var statusClass = status switch
                                                     {
                                                         "Completed" => "badge-success",
                                                         "Confirmed" => "badge-info",
-                                                        "Pending" => "badge-warning",
+                                                        "Scheduled" => "badge-warning",
                                                         "Cancelled" => "badge-danger",
-                                                        "No-Show" => "badge-secondary",
                                                         _ => "badge-secondary"
                                                     };
                                                 }
@@ -168,7 +166,7 @@
                                                         <i class="fas fa-edit"></i>
                                                     </a>
 
-                                                    @if (appointment.AppointmentStatus.AppointmentStatusTitle != "Completed" && appointment.AppointmentStatus.AppointmentStatusTitle != "Cancelled")
+                                                    @if (status != "Completed" && status != "Cancelled")
                                                     {
                                                         <form asp-action="Complete" method="post" style="display: inline;">
                                                             <input type="hidden" name="id" value="@appointment.AppointmentId" />
@@ -179,7 +177,7 @@
                                                         </form>
                                                     }
 
-                                                    @if (appointment.AppointmentStatus.AppointmentStatusTitle != "Cancelled")
+                                                    @if (status != "Cancelled")
                                                     {
                                                         <form asp-action="Cancel" method="post" style="display: inline;">
                                                             <input type="hidden" name="id" value="@appointment.AppointmentId" />
