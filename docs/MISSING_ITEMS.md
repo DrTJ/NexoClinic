@@ -1,7 +1,7 @@
 # Project status and missing items
 
 Last updated 1 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
-running app with sample data and by checking the code. SQL Server itself was not used.
+running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 ## Status of current work
 
@@ -10,7 +10,7 @@ running app with sample data and by checking the code. SQL Server itself was not
 | Access control and core repairs | Ready for review | 1 |
 | Billing and payment pages | Ready for review | 2 |
 | Adjustable currency, set by the super admin | Ready for review | 3 |
-| Choose SQL Server or PostgreSQL from the settings, by the super admin | In progress | |
+| Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
 | Different prices per platform and per customer | Needs a decision: what counts as a platform and a customer | |
 
 ## How the system fits together
@@ -62,7 +62,8 @@ running app with sample data and by checking the code. SQL Server itself was not
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.
 - [ ] Different prices per platform and per customer.
-- [ ] Let the super admin choose SQL Server or PostgreSQL for this server.
+- [x] Let the super admin choose SQL Server or PostgreSQL for this server (pull request 4).
+- [ ] Test the copy from SQL Server to PostgreSQL on a test database.
 - [ ] Clinic address and phone in messages are placeholders.
 - [ ] Decide on tables that no page uses: salary payments, recurring availability, no-show reasons, cancellation reasons and notification preferences.
 - [ ] Decide whether patients get their own login. The role exists, but there are no pages for it.
@@ -70,6 +71,7 @@ running app with sample data and by checking the code. SQL Server itself was not
 ## Before launch
 
 - [ ] Test everything against a copy of SQL Server.
+- [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
