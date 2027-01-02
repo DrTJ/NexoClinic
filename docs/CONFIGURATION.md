@@ -29,6 +29,7 @@ Set the two environment variables in the hosting control panel, and make sure
 | `FileStorage:LocalPath` | `App_Data/documents` | Patient files. Must be outside `wwwroot`, and must be backed up |
 | `Email:SmtpHost`, `SmtpPort`, `SmtpUser`, `SmtpPassword`, `FromEmail` | none | Without these, password reset emails are only logged |
 
+| `ReverseProxy:Enabled` | `false` | Set to `true` behind nginx, when nothing else can reach the app. See [DEPLOYMENT.md](DEPLOYMENT.md) |
 | `Database:Provider` | `SqlServer` | Type of the database above: `SqlServer` or `PostgreSql` |
 | `Database:SettingsPath` | `App_Data/database` | Where the super admin's database choice and its keys are kept |
 

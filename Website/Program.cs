@@ -11,6 +11,7 @@ using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Services.Databases;
 using Microsoft.AspNetCore.DataProtection;
 using RoyaClinic.Website.Services.Gateways;
+using Microsoft.AspNetCore.HttpOverrides;
 using RoyaClinic.Website.Middleware;
 using RoyaClinic.DAL;
 
@@ -227,10 +228,34 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnValidatePrincipal = DatabaseSignIn.ValidateCookie;
 });
 
+// nginx receives the https requests and passes them on as http. Without this, the site would
+// build http addresses, for example for the return from a payment. Only for servers where
+// nothing but that proxy can reach this port.
+var behindProxy = builder.Configuration.GetValue("ReverseProxy:Enabled", false);
+if (behindProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
+
 var app = builder.Build();
 
 // Stop here, with a clear message, if there is no database to use.
 _ = app.Services.GetRequiredService<DatabaseConnectionStore>().Active;
+
+if (args.Contains(PrepareDatabaseCommand.Name))
+{
+    return await PrepareDatabaseCommand.Run(app.Services);
+}
+
+if (behindProxy)
+{
+    app.UseForwardedHeaders();
+}
 
 // Configure the HTTP request pipeline.
 // Add global exception handler middleware (should be early in pipeline)
@@ -267,6 +292,10 @@ app.UseAuthorization();
 // CSS, scripts and images must stay reachable from the login page.
 app.MapStaticAssets().AllowAnonymous();
 
+// For the deploy scripts and monitoring. It tells nothing about the clinic.
+app.MapGet("/health", async (ClinicDataContext db) =>
+    await db.Database.CanConnectAsync() ? Results.Text("ok") : Results.StatusCode(StatusCodes.Status503ServiceUnavailable)).AllowAnonymous();
+
 // Map API controllers
 app.MapControllers();
 
@@ -278,6 +307,7 @@ app.MapControllerRoute(
 
 
 app.Run();
+return 0;
 
 // Lets the regression tests start the real application.
 public partial class Program;

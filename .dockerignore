@@ -1,0 +1,10 @@
+# Only what the build needs. Scripts/config holds passwords, which must never reach an image.
+*
+!DAL
+!Website
+**/bin
+**/obj
+**/.DS_Store
+**/*.user
+DAL/Scripts
+Website/App_Data

@@ -103,6 +103,32 @@ namespace RoyaClinic.Website.Services.Databases
             await using var target = Open(connection);
             target.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
 
+            await CreateDatabase(target);
+            await using var transaction = await target.Database.BeginTransactionAsync();
+            await CreateTables(target);
+            var rows = await Copy(source, target, copyEverything, userId);
+            await transaction.CommitAsync();
+
+            _logger.LogInformation("Prepared database {Name} with {Rows} rows", connection.Name, rows);
+            return rows;
+        }
+
+        /// <summary>
+        /// For a new server: creates the tables in an empty database, and the lists that every
+        /// clinic needs. The first visitor of /Account/Register then becomes the super admin.
+        /// </summary>
+        public async Task CreateNew(DatabaseConnection connection)
+        {
+            await using var target = Open(connection);
+            await CreateDatabase(target);
+            await using var transaction = await target.Database.BeginTransactionAsync();
+            await CreateTables(target);
+            await StartingLists.AddTo(target);
+            await transaction.CommitAsync();
+        }
+
+        private static async Task CreateDatabase(ClinicDataContext target)
+        {
             if (!await Creator(target).ExistsAsync())
                 await Creator(target).CreateAsync();
 
@@ -113,18 +139,15 @@ namespace RoyaClinic.Website.Services.Databases
                 await Execute(target, "CREATE EXTENSION IF NOT EXISTS citext SCHEMA public");
                 await npgsql.ReloadTypesAsync();
             }
+        }
 
-            await using var transaction = await target.Database.BeginTransactionAsync();
+        private static async Task CreateTables(ClinicDataContext target)
+        {
             foreach (var batch in Regex.Split(target.Database.GenerateCreateScript(), @"^GO\s*$", RegexOptions.Multiline))
             {
                 if (!string.IsNullOrWhiteSpace(batch))
                     await Execute(target, batch);
             }
-            var rows = await Copy(source, target, copyEverything, userId);
-            await transaction.CommitAsync();
-
-            _logger.LogInformation("Prepared database {Name} with {Rows} rows", connection.Name, rows);
-            return rows;
         }
 
         private async Task<int> Copy(ClinicDataContext source, ClinicDataContext target, bool everything, int userId)
