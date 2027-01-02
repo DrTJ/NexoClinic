@@ -36,7 +36,9 @@ systemctl reload nginx
 # If Let's Encrypt certs already exist, re-apply them after rewriting the HTTP
 # template — otherwise a redeploy without --tls would drop the :443 blocks.
 certbot_has_cert() {
-  [[ -e "/etc/letsencrypt/live/$1/fullchain.pem" ]]
+  local host="${1//./\\.}" certificates
+  certificates="$(certbot certificates 2>/dev/null || true)"
+  grep -Eq "^[[:space:]]*Domains:.*[[:space:]]${host}([[:space:]]|\$)" <<< "$certificates"
 }
 
 if [[ "$ENABLE_TLS" -eq 1 ]]; then
