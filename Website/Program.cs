@@ -13,6 +13,21 @@ using RoyaClinic.DAL;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Required secrets. These are never stored in the repository (see docs/CONFIGURATION.md).
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection is not configured. See docs/CONFIGURATION.md.");
+}
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key must be configured and at least 32 bytes long. See docs/CONFIGURATION.md.");
+}
+
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
 {
@@ -76,27 +91,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Configure JWT Authentication
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "RoyaClinic",
-        ValidAudience = builder.Configuration["Jwt:Audience"] ?? "RoyaClinicAPI",
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
-            builder.Configuration["Jwt:Key"] ?? "YourSuperSecretKeyHere12345678901234567890"))
-    };
-});
-
 // Add HttpContext accessor for audit logging
 builder.Services.AddHttpContextAccessor();
 
@@ -107,8 +101,7 @@ builder.Services.AddSingleton<AuditLogInterceptor>();
 builder.Services.AddDbContext<ClinicDataContext>((serviceProvider, options) =>
 {
     var interceptor = serviceProvider.GetRequiredService<AuditLogInterceptor>();
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-        // ?? "Server=ipv4.royapajoohesh.ir;Database=royapajo_ClinicData;User Id=royapajo_ClinicUser;Password=666666;TrustServerCertificate=true;Persist Security Info=False;MultipleActiveResultSets=True;Encrypt=True;App=EntityFramework")
+    options.UseSqlServer(connectionString)
         .AddInterceptors(interceptor);
 });
 
@@ -138,6 +131,24 @@ builder.Services.AddIdentity<AspNetUser, AspNetRole>(options =>
 .AddEntityFrameworkStores<ClinicDataContext>()
 .AddDefaultTokenProviders();
 
+// Configure JWT authentication for the API.
+// The Identity cookie stays the default scheme for pages; API controllers request the
+// JWT scheme explicitly, so a browser cookie can never authorize an API call.
+builder.Services.AddAuthentication()
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "RoyaClinic",
+        ValidAudience = builder.Configuration["Jwt:Audience"] ?? "RoyaClinicAPI",
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+    };
+});
+
 // Configure authorization policies
 builder.Services.AddAuthorization(options =>
 {
@@ -151,6 +162,15 @@ builder.Services.AddScoped<ExportService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<ApiAuthService>();
 builder.Services.AddScoped<ClinicBranchService>();
+builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<BillingService>();
+builder.Services.AddScoped<VisitService>();
+builder.Services.AddScoped<WorkflowService>();
+builder.Services.AddScoped<MedicalHistoryService>();
+builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<SearchService>();
+builder.Services.AddScoped<FileStorageService>();
+builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();
 
@@ -188,20 +208,21 @@ app.UseSession();
 app.UseRouting();
 
 // Enable Swagger in development
-// if (app.Environment.IsDevelopment())
-// {
+if (app.Environment.IsDevelopment())
+{
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "Roya Clinic API v1");
         options.RoutePrefix = "api-docs";
     });
-// }
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// CSS, scripts and images must stay reachable from the login page.
+app.MapStaticAssets().AllowAnonymous();
 
 // Map API controllers
 app.MapControllers();
@@ -214,3 +235,6 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+// Lets the regression tests start the real application.
+public partial class Program;

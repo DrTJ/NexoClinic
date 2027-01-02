@@ -56,6 +56,7 @@ namespace RoyaClinic.Website.Services
                 PatientId = appointment.PatientId,
                 MainPractitionerId = appointment.EmployeeId,
                 AppointmentId = appointmentId,
+                ClinicBranchId = appointment.ClinicBranchId,
                 VisitTypeId = (int)VisitTypeEnum.InitialConsultation, // Default to initial consultation
                 VisitDateTime = appointment.StartTime,
                 Description = $"Visit created from appointment {appointmentId}",

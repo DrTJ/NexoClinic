@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
@@ -6,6 +8,7 @@ using System.Text;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public class ComplementaryInsuranceController : Controller
     {
         private readonly ClinicDataContext _context;

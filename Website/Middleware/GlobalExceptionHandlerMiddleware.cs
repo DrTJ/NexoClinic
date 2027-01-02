@@ -50,7 +50,7 @@ namespace RoyaClinic.Website.Middleware
                 {
                     success = false,
                     message = "An error occurred while processing your request.",
-                    error = exception.Message,
+                    error = _environment.IsDevelopment() ? exception.Message : null,
                     stackTrace = _environment.IsDevelopment() ? exception.StackTrace : null,
                     innerException = _environment.IsDevelopment() && exception.InnerException != null
                         ? exception.InnerException

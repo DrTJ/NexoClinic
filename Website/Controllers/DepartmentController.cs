@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.AdminOnlyPolicy)]
     public class DepartmentController : Controller
     {
         private readonly ClinicDataContext _context;
@@ -23,7 +26,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Department/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(long? id)
         {
             if (id == null)
             {
@@ -66,7 +69,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Department/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(long? id)
         {
             if (id == null)
             {
@@ -85,7 +88,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Department/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,ClinicBranchId,DepartmentTitle,CreatedBy")] Department department)
+        public async Task<IActionResult> Edit(long id, [Bind("Id,ClinicBranchId,DepartmentTitle,CreatedBy")] Department department)
         {
             if (id != department.DepartmentId)
             {
@@ -120,7 +123,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Department/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(long id)
         {
             try
             {

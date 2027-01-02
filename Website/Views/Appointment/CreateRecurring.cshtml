@@ -45,8 +45,9 @@
                             <div class="form-group mb-3">
                                 <label asp-for="RoomId" class="form-label"></label>
                                 <select asp-for="RoomId" class="form-control" asp-items="@ViewData["Rooms"] as IEnumerable<SelectListItem>">
-                                    <option value="">No specific room</option>
+                                    <option value="">Select a room</option>
                                 </select>
+                                <span asp-validation-for="RoomId" class="text-danger"></span>
                             </div>
                         </div>
                     </div>

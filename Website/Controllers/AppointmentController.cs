@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
 using RoyaClinic.Website.Helpers;
@@ -8,6 +11,7 @@ using System.Security.Claims;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public class AppointmentController : Controller
     {
         private readonly ClinicDataContext _context;
@@ -163,7 +167,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(long? id)
         {
             if (id == null)
             {
@@ -174,6 +178,7 @@ namespace RoyaClinic.Website.Controllers
                 .Include(a => a.Patient)
                 .Include(a => a.Employee)
                 .Include(a => a.Service)
+                .Include(a => a.AppointmentStatus)
                 .Include(a => a.Visit)
                 .Include(a => a.Bills)
                 .FirstOrDefaultAsync(m => m.AppointmentId == id);
@@ -191,169 +196,104 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewBag.Patients = _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ThenBy(p => p.LastName)
-                .Select(p => new { Value = p.PatientId, Text = $"{p.FirstName} {p.LastName}" })
-                .ToList();
-
-            ViewBag.Employees = _context.Employees
-                .Where(e => e.IsActive)
-                .OrderBy(e => e.FirstName)
-                .ThenBy(e => e.LastName)
-                .Select(e => new { Value = e.EmployeeId, Text = $"{e.FirstName} {e.LastName} - {e.Specialization}" })
-                .ToList();
-
-            ViewBag.Services = _context.Services
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new { Value = s.ServiceId, Text = s.Name })
-                .ToList();
-
-            ViewBag.StatusOptions = new List<string> { "Pending", "Confirmed", "Completed", "Cancelled", "No-Show" };
-
+            await LoadFormLists();
             return View();
         }
 
         // POST: Appointment/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PatientId,EmployeeId,ServiceId,AppointmentDate,AppointmentTime,Status,Notes,CreatedBy")] Appointment appointment)
+        public async Task<IActionResult> Create([Bind("PatientId,EmployeeId,ServiceId,RoomId,AppointmentStatusId,StartTime,TreatmentNotes")] Appointment appointment)
         {
+            await ValidateBooking(appointment);
+
             if (ModelState.IsValid)
             {
                 appointment.CreatedAt = DateTime.UtcNow;
+                appointment.CreatedBy = GetCurrentUserId();
                 _context.Add(appointment);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "نوبت با موفقیت ثبت شد.";
                 return RedirectToAction(nameof(Index));
             }
 
-            // Reload dropdown data if model is invalid
-            ViewBag.Patients = _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ThenBy(p => p.LastName)
-                .Select(p => new { Value = p.PatientId, Text = $"{p.FirstName} {p.LastName}" })
-                .ToList();
-
-            ViewBag.Employees = _context.Employees
-                .Where(e => e.IsActive)
-                .OrderBy(e => e.FirstName)
-                .ThenBy(e => e.LastName)
-                .Select(e => new { Value = e.EmployeeId, Text = $"{e.FirstName} {e.LastName} - {e.Specialization}" })
-                .ToList();
-
-            ViewBag.Services = _context.Services
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new { Value = s.ServiceId, Text = s.Name })
-                .ToList();
-
-            ViewBag.StatusOptions = new List<string> { "Pending", "Confirmed", "Completed", "Cancelled", "No-Show" };
-
+            await LoadFormLists();
             return View(appointment);
         }
 
         // GET: Appointment/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(long? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            var appointment = await _context.Appointments.FindAsync(id);
+            var appointment = await _context.Appointments.FindAsync(id.Value);
             if (appointment == null)
             {
                 return NotFound();
             }
 
-            ViewBag.Patients = _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ThenBy(p => p.LastName)
-                .Select(p => new { Value = p.PatientId, Text = $"{p.FirstName} {p.LastName}" })
-                .ToList();
-
-            ViewBag.Employees = _context.Employees
-                .Where(e => e.IsActive)
-                .OrderBy(e => e.FirstName)
-                .ThenBy(e => e.LastName)
-                .Select(e => new { Value = e.EmployeeId, Text = $"{e.FirstName} {e.LastName} - {e.Specialization}" })
-                .ToList();
-
-            ViewBag.Services = _context.Services
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new { Value = s.ServiceId, Text = s.Name })
-                .ToList();
-
-            ViewBag.StatusOptions = new List<string> { "Pending", "Confirmed", "Completed", "Cancelled", "No-Show" };
-
+            await LoadFormLists();
             return View(appointment);
         }
 
         // POST: Appointment/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,PatientId,EmployeeId,ServiceId,AppointmentDate,AppointmentTime,Status,Notes,CreatedAt,CreatedBy,UpdatedBy")] Appointment appointment)
+        public async Task<IActionResult> Edit(long id, [Bind("AppointmentId,PatientId,EmployeeId,ServiceId,RoomId,AppointmentStatusId,StartTime,TreatmentNotes")] Appointment appointment)
         {
             if (id != appointment.AppointmentId)
             {
                 return NotFound();
             }
 
+            var existing = await _context.Appointments.FindAsync(id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+
+            // Only re-check availability when the slot itself changes, so that the status or
+            // notes of an older appointment can always be edited.
+            var slotChanged = existing.StartTime != appointment.StartTime
+                || existing.EmployeeId != appointment.EmployeeId
+                || existing.RoomId != appointment.RoomId
+                || existing.ServiceId != appointment.ServiceId;
+            await ValidateBooking(appointment, checkConflicts: slotChanged);
+
             if (ModelState.IsValid)
             {
-                try
+                // Copy only what the form edits; everything else on the record is kept.
+                existing.PatientId = appointment.PatientId;
+                existing.EmployeeId = appointment.EmployeeId;
+                existing.ServiceId = appointment.ServiceId;
+                existing.RoomId = appointment.RoomId;
+                existing.AppointmentStatusId = appointment.AppointmentStatusId;
+                existing.TreatmentNotes = appointment.TreatmentNotes;
+                if (slotChanged)
                 {
-                    appointment.UpdatedAt = DateTime.UtcNow;
-                    _context.Update(appointment);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "نوبت با موفقیت به‌روزرسانی شد.";
+                    existing.StartTime = appointment.StartTime;
+                    existing.EndTime = appointment.EndTime;
+                    existing.ClinicBranchId = appointment.ClinicBranchId;
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!AppointmentExists(appointment.AppointmentId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                existing.UpdatedAt = DateTime.UtcNow;
+                existing.UpdatedBy = GetCurrentUserId();
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "نوبت با موفقیت به‌روزرسانی شد.";
                 return RedirectToAction(nameof(Index));
             }
 
-            // Reload dropdown data if model is invalid
-            ViewBag.Patients = _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ThenBy(p => p.LastName)
-                .Select(p => new { Value = p.PatientId, Text = $"{p.FirstName} {p.LastName}" })
-                .ToList();
-
-            ViewBag.Employees = _context.Employees
-                .Where(e => e.IsActive)
-                .OrderBy(e => e.FirstName)
-                .ThenBy(e => e.LastName)
-                .Select(e => new { Value = e.EmployeeId, Text = $"{e.FirstName} {e.LastName} - {e.Specialization}" })
-                .ToList();
-
-            ViewBag.Services = _context.Services
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new { Value = s.ServiceId, Text = s.Name })
-                .ToList();
-
-            ViewBag.StatusOptions = new List<string> { "Pending", "Confirmed", "Completed", "Cancelled", "No-Show" };
-
+            await LoadFormLists();
             return View(appointment);
         }
 
         // GET: Appointment/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        public async Task<IActionResult> Delete(long? id)
         {
             if (id == null)
             {
@@ -377,7 +317,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Appointment/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(long id)
         {
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment != null)
@@ -393,13 +333,14 @@ namespace RoyaClinic.Website.Controllers
         // POST: Appointment/Cancel/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancel(int id)
+        public async Task<IActionResult> Cancel(long id)
         {
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment != null)
             {
                 appointment.AppointmentStatusId = AppointmentStatus.Cancelled_4;
                 appointment.UpdatedAt = DateTime.UtcNow;
+                appointment.UpdatedBy = GetCurrentUserId();
                 _context.Update(appointment);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "نوبت با موفقیت لغو شد.";
@@ -411,13 +352,14 @@ namespace RoyaClinic.Website.Controllers
         // POST: Appointment/Complete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Complete(int id)
+        public async Task<IActionResult> Complete(long id)
         {
             var appointment = await _context.Appointments.FindAsync(id);
             if (appointment != null)
             {
                 appointment.AppointmentStatusId = AppointmentStatus.Completed_2;
                 appointment.UpdatedAt = DateTime.UtcNow;
+                appointment.UpdatedBy = GetCurrentUserId();
                 _context.Update(appointment);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "نوبت با موفقیت تکمیل شد.";
@@ -431,7 +373,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateVisit(long id)
         {
-            var currentUserId = (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"));
+            var currentUserId = GetCurrentUserId();
 
             var result = await _workflowService.ConvertAppointmentToVisit(id, currentUserId);
 
@@ -452,7 +394,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerateBill(long id)
         {
-            var currentUserId = (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"));
+            var currentUserId = GetCurrentUserId();
 
             var result = await _workflowService.GenerateBillFromAppointment(id, currentUserId);
 
@@ -501,12 +443,9 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Appointment/CreateRecurring
-        public IActionResult CreateRecurring()
+        public async Task<IActionResult> CreateRecurring()
         {
-            ViewData["Patients"] = _context.Patients.Where(p => !p.IsDeleted).ToList();
-            ViewData["Employees"] = _context.Employees.Where(e => e.IsActive).ToList();
-            ViewData["Services"] = _context.Services.Where(s => s.IsActive).ToList();
-            ViewData["Rooms"] = _context.Rooms.Where(r => r.IsActive).ToList();
+            await LoadRecurringLists();
 
             return View();
         }
@@ -516,16 +455,18 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateRecurring(AppointmentRecurrenceViewModel model)
         {
+            if (!model.EndDate.HasValue && !model.Occurrences.HasValue)
+            {
+                ModelState.AddModelError(nameof(model.Occurrences), "Enter an end date or a number of occurrences.");
+            }
+
             if (!ModelState.IsValid)
             {
-                ViewData["Patients"] = _context.Patients.Where(p => !p.IsDeleted).ToList();
-                ViewData["Employees"] = _context.Employees.Where(e => e.IsActive).ToList();
-                ViewData["Services"] = _context.Services.Where(s => s.IsActive).ToList();
-                ViewData["Rooms"] = _context.Rooms.Where(r => r.IsActive).ToList();
+                await LoadRecurringLists();
                 return View(model);
             }
 
-            var currentUserId = (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"));
+            var currentUserId = GetCurrentUserId();
 
             try
             {
@@ -535,7 +476,7 @@ namespace RoyaClinic.Website.Controllers
                     PatientId = model.PatientId,
                     EmployeeId = model.EmployeeId,
                     ServiceId = model.ServiceId,
-                    RoomId = model.RoomId ?? -1,
+                    RoomId = model.RoomId!.Value,
                     StartTime = model.StartDate.ToDateTime(model.StartTime),
                     AppointmentStatusId = AppointmentStatus.Scheduled_3,
                     PatientNotes = model.Notes,
@@ -545,15 +486,14 @@ namespace RoyaClinic.Website.Controllers
                     CreatedBy = currentUserId
                 };
 
+                await _appointmentService.ApplyBookingDetails(baseAppointment);
+
                 // Check for conflicts
                 var conflicts = await _appointmentService.DetectConflicts(baseAppointment);
                 if (conflicts.Any())
                 {
                     ModelState.AddModelError("", "Cannot create recurring appointments due to conflicts: " + string.Join(", ", conflicts));
-                    ViewData["Patients"] = _context.Patients.Where(p => !p.IsDeleted).ToList();
-                    ViewData["Employees"] = _context.Employees.Where(e => e.IsActive).ToList();
-                    ViewData["Services"] = _context.Services.Where(s => s.IsActive).ToList();
-                    ViewData["Rooms"] = _context.Rooms.Where(r => r.IsActive).ToList();
+                    await LoadRecurringLists();
                     return View(model);
                 }
 
@@ -582,16 +522,13 @@ namespace RoyaClinic.Website.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", "Error creating recurring appointments: " + ex.Message);
-                ViewData["Patients"] = _context.Patients.Where(p => !p.IsDeleted).ToList();
-                ViewData["Employees"] = _context.Employees.Where(e => e.IsActive).ToList();
-                ViewData["Services"] = _context.Services.Where(s => s.IsActive).ToList();
-                ViewData["Rooms"] = _context.Rooms.Where(r => r.IsActive).ToList();
+                await LoadRecurringLists();
                 return View(model);
             }
         }
 
         // GET: Appointment/Reschedule/5
-        public async Task<IActionResult> Reschedule(int id)
+        public async Task<IActionResult> Reschedule(long id)
         {
             var appointment = await _context.Appointments
                 .Include(a => a.Patient)
@@ -627,7 +564,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Appointment/Reschedule/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reschedule(int id, RescheduleViewModel model)
+        public async Task<IActionResult> Reschedule(long id, RescheduleViewModel model)
         {
             if (id != model.AppointmentId)
             {
@@ -660,7 +597,7 @@ namespace RoyaClinic.Website.Controllers
 
             try
             {
-                var success = await _appointmentService.RescheduleAppointment(id, model.NewDate, model.NewTime, (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0")));
+                var success = await _appointmentService.RescheduleAppointment(id, model.NewDate, model.NewTime, GetCurrentUserId(), model.RoomId);
 
                 if (success)
                 {
@@ -700,9 +637,9 @@ namespace RoyaClinic.Website.Controllers
         // POST: Appointment/MarkNoShow/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkNoShow(int id, int noShowReasonId)
+        public async Task<IActionResult> MarkNoShow(long id, int noShowReasonId)
         {
-            var currentUserId = (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"));
+            var currentUserId = GetCurrentUserId();
 
             try
             {
@@ -740,7 +677,7 @@ namespace RoyaClinic.Website.Controllers
                 return View(model);
             }
 
-            var currentUserId = (long)(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"));
+            var currentUserId = GetCurrentUserId();
 
             var waitlist = new Waitlist
             {
@@ -781,9 +718,101 @@ namespace RoyaClinic.Website.Controllers
             return date.AddDays(-1 * diff).Date;
         }
 
-        private bool AppointmentExists(long id)
+        private long GetCurrentUserId() =>
+            long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("The signed-in user has no ID."));
+
+        /// <summary>
+        /// Checks the submitted booking, fills in its end time and branch, and looks for double bookings.
+        /// </summary>
+        private async Task ValidateBooking(Appointment appointment, bool checkConflicts = true)
         {
-            return _context.Appointments.Any(e => e.AppointmentId == id);
+            // These are set by the server, not by the form.
+            ModelState.Remove(nameof(Appointment.EndTime));
+
+            if (appointment.StartTime == default)
+            {
+                ModelState.AddModelError(nameof(Appointment.StartTime), "تاریخ و زمان نوبت الزامی است.");
+            }
+            if (!await _context.Patients.AnyAsync(p => p.PatientId == appointment.PatientId && !p.IsDeleted))
+            {
+                ModelState.AddModelError(nameof(Appointment.PatientId), "بیمار را انتخاب کنید.");
+            }
+            if (!await _context.Employees.AnyAsync(e => e.EmployeeId == appointment.EmployeeId))
+            {
+                ModelState.AddModelError(nameof(Appointment.EmployeeId), "پزشک را انتخاب کنید.");
+            }
+            if (!await _context.Services.AnyAsync(v => v.ServiceId == appointment.ServiceId))
+            {
+                ModelState.AddModelError(nameof(Appointment.ServiceId), "خدمت را انتخاب کنید.");
+            }
+            if (!await _context.Rooms.AnyAsync(r => r.RoomId == appointment.RoomId))
+            {
+                ModelState.AddModelError(nameof(Appointment.RoomId), "اتاق را انتخاب کنید.");
+            }
+            if (!await _context.AppointmentStatuses.AnyAsync(t => t.AppointmentStatusId == appointment.AppointmentStatusId))
+            {
+                ModelState.AddModelError(nameof(Appointment.AppointmentStatusId), "وضعیت را انتخاب کنید.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return;
+            }
+
+            await _appointmentService.ApplyBookingDetails(appointment);
+
+            var takesUpSlot = appointment.AppointmentStatusId != AppointmentStatus.Cancelled_4
+                && appointment.AppointmentStatusId != AppointmentStatus.NoShow_5;
+            if (checkConflicts && takesUpSlot)
+            {
+                foreach (var conflict in await _appointmentService.DetectConflicts(appointment))
+                {
+                    ModelState.AddModelError("", conflict);
+                }
+            }
+        }
+
+        private async Task LoadFormLists()
+        {
+            ViewBag.Patients = await _context.Patients
+                .Where(p => !p.IsDeleted)
+                .OrderBy(p => p.FirstName)
+                .ThenBy(p => p.LastName)
+                .Select(p => new { Value = p.PatientId, Text = $"{p.FirstName} {p.LastName}" })
+                .ToListAsync();
+
+            ViewBag.Employees = await _context.Employees
+                .Where(e => e.IsActive)
+                .OrderBy(e => e.FirstName)
+                .ThenBy(e => e.LastName)
+                .Select(e => new { Value = e.EmployeeId, Text = $"{e.FirstName} {e.LastName} - {e.Specialization}" })
+                .ToListAsync();
+
+            ViewBag.Services = await _context.Services
+                .Where(v => v.IsActive)
+                .OrderBy(v => v.Name)
+                .Select(v => new { Value = v.ServiceId, Text = v.Name })
+                .ToListAsync();
+
+            ViewBag.Rooms = await _context.Rooms
+                .Where(r => r.IsActive)
+                .OrderBy(r => r.RoomTitle)
+                .Select(r => new { Value = r.RoomId, Text = r.RoomTitle })
+                .ToListAsync();
+
+            ViewBag.AppointmentStatuses = await _context.AppointmentStatuses
+                .OrderBy(t => t.AppointmentStatusId)
+                .ToListAsync();
+        }
+
+        private async Task LoadRecurringLists()
+        {
+            await LoadFormLists();
+            foreach (var list in new[] { "Patients", "Employees", "Services", "Rooms" })
+            {
+                ViewData[list] = new SelectList((System.Collections.IEnumerable)ViewData[list]!, "Value", "Text");
+            }
         }
     }
 }

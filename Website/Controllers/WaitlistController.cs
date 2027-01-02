@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
@@ -6,6 +8,7 @@ using System.Security.Claims;
 
 namespace RoyaClinic.Website.Controllers
 {
+    [Authorize(Policy = AuthorizationConstants.ClinicStaffPolicy)]
     public class WaitlistController : Controller
     {
         private readonly ClinicDataContext _context;
@@ -119,6 +122,16 @@ namespace RoyaClinic.Website.Controllers
                 CreatedAt = DateTime.UtcNow,
                 CreatedBy = currentUserId
             };
+
+            try
+            {
+                await _appointmentService.ApplyBookingDetails(appointment);
+            }
+            catch (ArgumentException ex)
+            {
+                TempData["ErrorMessage"] = "Cannot book appointment: " + ex.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
 
             // Check for conflicts
             var conflicts = await _appointmentService.DetectConflicts(appointment);

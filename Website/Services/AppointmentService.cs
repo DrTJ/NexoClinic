@@ -94,6 +94,27 @@ namespace RoyaClinic.Website.Services
         }
 
         /// <summary>
+        /// Fills in the values every booking needs: the end time, from the service duration,
+        /// and the clinic branch, from the room.
+        /// </summary>
+        public async Task ApplyBookingDetails(Appointment appointment)
+        {
+            var service = await _context.Services.FindAsync(appointment.ServiceId)
+                ?? throw new ArgumentException("Service not found.");
+
+            appointment.EndTime = appointment.StartTime.AddMinutes(
+                service.Duration > 0 ? service.Duration : DefaultDurationMinutes);
+
+            appointment.ClinicBranchId = await _context.Rooms
+                .Where(r => r.RoomId == appointment.RoomId)
+                .Select(r => (int?)r.Department.ClinicBranchId)
+                .FirstOrDefaultAsync()
+                ?? throw new ArgumentException("Room not found.");
+        }
+
+        private const int DefaultDurationMinutes = 60;
+
+        /// <summary>
         /// Detects scheduling conflicts for an appointment
         /// </summary>
         /// <param name="appointment">The appointment to check for conflicts</param>
@@ -135,9 +156,15 @@ namespace RoyaClinic.Website.Services
         /// <returns>List of created appointment IDs</returns>
         public async Task<List<long>> CreateRecurringAppointments(Appointment baseAppointment, AppointmentRecurrence recurrence, long createdBy)
         {
+            if (!recurrence.EndDate.HasValue && !recurrence.Occurrences.HasValue)
+                throw new ArgumentException("A recurring appointment needs an end date or a number of occurrences.");
+            if (recurrence.Interval < 1)
+                throw new ArgumentException("The recurrence interval must be at least 1.");
+
             var createdAppointmentIds = new List<long>();
             var currentDate = baseAppointment.StartTime;
-            var endDate = (recurrence.EndDate ?? DateOnly.MaxValue).ToDateTime(new TimeOnly(23, 59));
+            // Without an end date, stop after five years even if conflicts keep skipping dates.
+            var endDate = (recurrence.EndDate ?? DateOnly.FromDateTime(currentDate).AddYears(5)).ToDateTime(new TimeOnly(23, 59));
             var occurrencesCreated = 0;
 
             // Create the recurrence record
@@ -173,6 +200,8 @@ namespace RoyaClinic.Website.Services
                     CreatedBy = createdBy,
                     RecurrenceParentId = baseAppointment.AppointmentId
                 };
+
+                await ApplyBookingDetails(newAppointment);
 
                 // Check for conflicts before creating
                 var conflicts = await DetectConflicts(newAppointment);
@@ -258,6 +287,7 @@ namespace RoyaClinic.Website.Services
                 if (appointment != null)
                 {
                     appointment.WaitlistId = waitlistEntry.WaitlistId;
+                    await ApplyBookingDetails(appointment);
                     _context.Appointments.Add(appointment);
                     await _context.SaveChangesAsync();
 
@@ -354,14 +384,17 @@ namespace RoyaClinic.Website.Services
         /// <param name="appointmentId">The appointment ID</param>
         /// <param name="noShowReasonId">The reason for no-show</param>
         /// <param name="updatedBy">User marking as no-show</param>
-        public async Task MarkAsNoShow(int appointmentId, int noShowReasonId, long updatedBy)
+        public async Task MarkAsNoShow(long appointmentId, int noShowReasonId, long updatedBy)
         {
-            var appointment = await _context.Appointments.FindAsync(appointmentId);
+            var appointment = await _context.Appointments
+                .Include(a => a.AppointmentStatus)
+                .FirstOrDefaultAsync(a => a.AppointmentId == appointmentId);
             if (appointment == null)
             {
                 throw new ArgumentException("Appointment not found.");
             }
 
+            var oldStatus = appointment.AppointmentStatus?.AppointmentStatusTitle_En;
             appointment.AppointmentStatusId = Controllers.AppointmentStatus.NoShow_5;
             appointment.NoShowReasonId = noShowReasonId;
             appointment.UpdatedAt = DateTime.UtcNow;
@@ -371,7 +404,7 @@ namespace RoyaClinic.Website.Services
 
             // Audit log: Appointment marked as no-show
             await _auditService.LogEntityChange("Appointment", appointment.AppointmentId.ToString(), "Update",
-                $"Status: {appointment.AppointmentStatus.AppointmentStatusTitle_En}", $"Status: NoShow, ReasonId: {noShowReasonId}", "Appointments");
+                $"Status: {oldStatus}", $"Status: NoShow, ReasonId: {noShowReasonId}", "Appointments");
         }
 
         /// <summary>
@@ -382,7 +415,7 @@ namespace RoyaClinic.Website.Services
         /// <param name="newTime">The new appointment time</param>
         /// <param name="updatedBy">User performing the reschedule</param>
         /// <returns>True if rescheduled successfully, false if conflicts exist</returns>
-        public async Task<bool> RescheduleAppointment(int appointmentId, DateOnly newDate, TimeOnly newTime, long updatedBy)
+        public async Task<bool> RescheduleAppointment(long appointmentId, DateOnly newDate, TimeOnly newTime, long updatedBy, long? newRoomId = null)
         {
             var appointment = await _context.Appointments.FindAsync(appointmentId);
             if (appointment == null)
@@ -394,7 +427,8 @@ namespace RoyaClinic.Website.Services
             var tempAppointment = new Appointment
             {
                 EmployeeId = appointment.EmployeeId,
-                RoomId = appointment.RoomId,
+                ServiceId = appointment.ServiceId,
+                RoomId = newRoomId ?? appointment.RoomId,
                 StartTime = newDate.ToDateTime(newTime),
                 AppointmentId = appointmentId // Exclude self from conflict check
             };
@@ -409,6 +443,8 @@ namespace RoyaClinic.Website.Services
             var oldDate = appointment.StartTime;
             var oldTime = appointment.StartTime;
             appointment.StartTime = newDate.ToDateTime(newTime);
+            appointment.RoomId = tempAppointment.RoomId;
+            await ApplyBookingDetails(appointment);
             appointment.UpdatedAt = DateTime.UtcNow;
             appointment.UpdatedBy = updatedBy;
 

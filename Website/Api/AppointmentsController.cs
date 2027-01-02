@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +13,7 @@ namespace RoyaClinic.Website.Api
 {
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Policy = AuthorizationConstants.ClinicStaffPolicy)]
     [ApiVersion("1.0")]
     public class AppointmentsController : ControllerBase
     {
@@ -155,29 +158,35 @@ namespace RoyaClinic.Website.Api
 
             try
             {
-                var service = await _context.Services.FindAsync(dto.ServiceId);
-            var duration = service?.Duration ?? 30;
+                var appointment = new Appointment
+                {
+                    PatientId = dto.PatientId,
+                    ServiceId = dto.ServiceId,
+                    StartTime = dto.StartTime,
+                    EmployeeId = dto.EmployeeId,
+                    RoomId = dto.RoomId,
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = GetCurrentUserId(),
+                    AppointmentStatusId = Controllers.AppointmentStatus.Scheduled_3,
+                    PatientNotes = dto.Notes,
+                    ClinicalNotes = dto.Notes,
+                    TreatmentNotes = dto.Notes
+                };
 
-            var appointment = new Appointment
-            {
-                PatientId = dto.PatientId,
-                ServiceId = dto.ServiceId,
-                StartTime = dto.StartTime,
-                EndTime = dto.StartTime.AddMinutes(duration),
-                EmployeeId = dto.EmployeeId,
-                RoomId = dto.RoomId,
-                CreatedAt = DateTime.Now,
-                AppointmentStatusId = 1, // Scheduled
-                PatientNotes = dto.Notes,
-                ClinicalNotes = dto.Notes,
-                TreatmentNotes = dto.Notes
-            };
+                await _appointmentService.ApplyBookingDetails(appointment);
+                var conflicts = await _appointmentService.DetectConflicts(appointment);
+                if (conflicts.Any())
+                    return Conflict(new ApiResponse<AppointmentDto> { Success = false, Message = "The time slot is not available", Errors = conflicts });
 
             _context.Appointments.Add(appointment);
             await _context.SaveChangesAsync();
 
                 return CreatedAtAction(nameof(GetAppointment), new { id = appointment.AppointmentId },
                     new ApiResponse<AppointmentDto> { Success = true, Message = "Appointment created" });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ApiResponse<AppointmentDto> { Success = false, Message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -208,21 +217,28 @@ namespace RoyaClinic.Website.Api
             if (appointment == null)
                 return NotFound(new ApiResponse<AppointmentDto> { Success = false, Message = "Appointment not found" });
 
-            if (dto.StartTime != default)
-            {
-                appointment.StartTime = dto.StartTime;
-                appointment.EndTime = dto.StartTime.AddMinutes(
-                    (await _context.Services.FindAsync(appointment.ServiceId))?.Duration ?? 30);
-            }
+                if (dto.StartTime != default)
+                    appointment.StartTime = dto.StartTime;
+                appointment.EmployeeId = dto.EmployeeId ?? appointment.EmployeeId;
+                appointment.RoomId = dto.RoomId ?? appointment.RoomId;
+                appointment.UpdatedAt = DateTime.UtcNow;
+                appointment.UpdatedBy = GetCurrentUserId();
 
-            appointment.EmployeeId = dto.EmployeeId ?? appointment.EmployeeId;
-            appointment.RoomId = dto.RoomId ?? appointment.RoomId;
+                await _appointmentService.ApplyBookingDetails(appointment);
+                var conflicts = await _appointmentService.DetectConflicts(appointment);
+                if (conflicts.Any())
+                    return Conflict(new ApiResponse<AppointmentDto> { Success = false, Message = "The time slot is not available", Errors = conflicts });
+
             appointment.PatientNotes = dto.Notes ?? appointment.PatientNotes;
             appointment.ClinicalNotes = dto.Notes ?? appointment.ClinicalNotes;
 
             await _context.SaveChangesAsync();
 
                 return Ok(new ApiResponse<bool> { Success = true, Message = "Appointment updated" });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ApiResponse<bool> { Success = false, Message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -273,5 +289,9 @@ namespace RoyaClinic.Website.Api
                 });
             }
         }
+
+        private long GetCurrentUserId() =>
+            long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("The token has no user ID."));
     }
 }

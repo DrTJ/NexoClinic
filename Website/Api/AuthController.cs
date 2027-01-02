@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Hosting;
 using RoyaClinic.Website.Models.Api;
@@ -22,6 +24,7 @@ namespace RoyaClinic.Website.Api
         /// <summary>
         /// Authenticate user and return JWT token
         /// </summary>
+        [AllowAnonymous]
         [HttpPost("login")]
         [ProducesResponseType(typeof(AuthResponseDto), 200)]
         [ProducesResponseType(typeof(AuthResponseDto), 400)]
@@ -58,7 +61,7 @@ namespace RoyaClinic.Website.Api
                 return StatusCode(500, new AuthResponseDto
                 {
                     Success = false,
-                    Message = $"Error during authentication: {ex.Message}"
+                    Message = "Error during authentication."
                 });
             }
         }
@@ -66,6 +69,7 @@ namespace RoyaClinic.Website.Api
         /// <summary>
         /// Validate JWT token
         /// </summary>
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpPost("validate")]
         [ProducesResponseType(typeof(ApiResponse<bool>), 200)]
         public async Task<IActionResult> ValidateToken([FromBody] string token)

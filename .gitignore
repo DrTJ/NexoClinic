@@ -4,3 +4,6 @@ Website/bin
 Website/obj
 publish
 .vs
+Website/App_Data
+RoyaClinic.Website.RegressionTests/bin
+RoyaClinic.Website.RegressionTests/obj

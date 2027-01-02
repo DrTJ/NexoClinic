@@ -208,9 +208,6 @@ namespace RoyaClinic.Website.Controllers
             document.LastAccessedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
-            // Generate secure download URL
-            var downloadUrl = _fileStorageService.GenerateSecureDownloadUrl(document.FileName);
-
             // Return file
             var filePath = _fileStorageService.GetFileInfo(document.FileName)?.FullName;
             if (string.IsNullOrEmpty(filePath) || !System.IO.File.Exists(filePath))
@@ -258,7 +255,7 @@ namespace RoyaClinic.Website.Controllers
                 Description = document.Description,
                 DocumentTypeName = document.DocumentType.TypeName,
                 UploadedAt = document.UploadedAt,
-                FileUrl = _fileStorageService.GenerateSecureDownloadUrl(document.FileName)
+                FileUrl = Url.Action(nameof(Download), new { id = document.PatientDocumentId }) ?? ""
             };
 
             return View(viewModel);

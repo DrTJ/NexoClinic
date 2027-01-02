@@ -270,7 +270,7 @@ namespace RoyaClinic.Website.Services
         /// </summary>
         /// <param name="patientId">The patient ID</param>
         /// <returns>Medical history summary</returns>
-        public async Task<MedicalHistorySummary> GetMedicalHistorySummary(int patientId)
+        public async Task<MedicalHistorySummary> GetMedicalHistorySummary(long patientId)
         {
             var patient = await _context.Patients.FindAsync(patientId);
             if (patient == null)
@@ -300,7 +300,7 @@ namespace RoyaClinic.Website.Services
 
             return new MedicalHistorySummary
             {
-                PatientId = patientId,
+                PatientId = (int)patientId,
                 PatientName = $"{patient.FirstName} {patient.LastName}",
                 Allergies = allergies.Select(a => new AllergySummary
                 {
