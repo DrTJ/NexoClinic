@@ -86,7 +86,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
 - [ ] Automatic upgrades for PostgreSQL. Until then, a deploy stops when a new version needs new tables or columns.
-- [ ] Try the server scripts on a real Fedora server (pull request 8).
+- [ ] Add the DNS record for `clinic.nexolyne.com`, then try the server scripts on the real server (pull request 8).
 - [ ] Run upgrade scripts 18 to 22 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
