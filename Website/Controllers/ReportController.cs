@@ -98,6 +98,7 @@ namespace RoyaClinic.Website.Controllers
 
         // POST: Report/ExportToExcel
         [HttpPost]
+        [RoyaClinic.Website.Filters.ReadsOnly]
         public async Task<IActionResult> ExportToExcel(string reportType, DateTime startDate, DateTime endDate,
             long? practitionerId = null, long? serviceId = null, long? employeeId = null, int minVisits = 1)
         {
@@ -110,6 +111,7 @@ namespace RoyaClinic.Website.Controllers
 
         // POST: Report/ExportToPdf
         [HttpPost]
+        [RoyaClinic.Website.Filters.ReadsOnly]
         public async Task<IActionResult> ExportToPdf(string reportType, DateTime startDate, DateTime endDate,
             long? practitionerId = null, long? serviceId = null, long? employeeId = null, int minVisits = 1)
         {

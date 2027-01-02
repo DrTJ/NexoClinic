@@ -157,6 +157,8 @@ public sealed class DatabaseTests : IDisposable
         {
             var copied = await Counts(copy);
             copied["AuditLogs"] = counts["AuditLogs"]; // the source keeps logging
+            Assert.Equal(1, copied["SchemaVersions"]); // says how this database was made, so it is not copied
+            copied["SchemaVersions"] = counts["SchemaVersions"];
             Assert.Equal(counts, copied);
             var first = await copy.Appointments.SingleAsync(a => a.AppointmentId == 1);
             Assert.Equal((when.AddDays(1), 2L), (first.StartTime, first.RecurrenceParentId));
@@ -186,9 +188,41 @@ public sealed class DatabaseTests : IDisposable
         await using var copy = Second();
         Assert.Equal((0, 0, 1), (await copy.Patients.CountAsync(), await copy.Bills.CountAsync(), await copy.Users.CountAsync()));
         Assert.True(await copy.AppointmentStatuses.CountAsync() > 3);
+        // The clinics that come along keep what they paid for.
+        Assert.Equal(await copy.Clinics.CountAsync(), await copy.ClinicSubscriptions.Select(s => s.ClinicId).Distinct().CountAsync());
         await Activate(browser, id);
         Assert.Equal(id, Store.Active.Id);
         Assert.Equal(HttpStatusCode.Redirect, (await ClinicApp.SignIn(browser, "owner", ClinicApp.Password)).StatusCode);
+    }
+
+    [Fact]
+    public void Each_new_sql_server_script_has_a_postgresql_upgrade()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!Directory.Exists(Path.Combine(folder!.FullName, "DAL", "Scripts"))) folder = folder.Parent;
+        var newest = Directory.GetFiles(Path.Combine(folder.FullName, "DAL", "Scripts", "Implementation"), "*.sql")
+            .Select(f => Path.GetFileName(f).Split('_')[0]).Where(n => n.All(char.IsDigit)).Max(int.Parse);
+        Assert.Equal(newest, PostgreSqlUpgrades.Latest);
+    }
+
+    [PostgresFact]
+    public async Task An_older_database_is_upgraded_once_and_its_clinics_stay_open()
+    {
+        var setup = ActivatorUtilities.CreateInstance<DatabaseSetupService>(_app.Services.CreateScope().ServiceProvider);
+        var database = new DatabaseConnection("x", "Second", DatabaseProvider.PostgreSql, ClinicApp.PostgresDatabase(_second));
+        await setup.CreateNew(database);
+        await using var db = Second();
+        // Back to how version 22 looked.
+        await db.Database.ExecuteSqlRawAsync("""
+            DROP TABLE dbo."ClinicSubscriptions"; DROP TABLE dbo."Plans"; DROP TABLE dbo."SchemaVersions"; ALTER TABLE dbo."Clinics" DROP COLUMN "Phone";
+            INSERT INTO dbo."Clinics" ("ClinicTitle", "CreatedAt", "CreatedBy", "IsDeleted") VALUES ('Old', now(), 1, false)
+            """);
+        Assert.Equal(DatabaseState.Incomplete, (await setup.Check(database)).State);
+        Assert.Contains(23, await setup.Upgrade(database));
+        Assert.Empty(await setup.Upgrade(database));
+        Assert.NotEqual(DatabaseState.Incomplete, (await setup.Check(database)).State);
+        Assert.True((await db.ClinicSubscriptions.SingleAsync()).EndsAt > DateTime.UtcNow.AddYears(50));
+        Assert.Equal(3, await db.Plans.CountAsync());
     }
 
     [PostgresFact]

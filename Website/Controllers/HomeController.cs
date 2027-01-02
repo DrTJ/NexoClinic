@@ -30,6 +30,7 @@ public class HomeController : Controller
         return View();
     }
 
+    [RoyaClinic.Website.Filters.AllowWithoutSubscription]
     [AllowAnonymous]
     public IActionResult Privacy()
     {
@@ -224,6 +225,7 @@ public class HomeController : Controller
         return View();
     }
 
+    [RoyaClinic.Website.Filters.AllowWithoutSubscription]
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

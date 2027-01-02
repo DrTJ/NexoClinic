@@ -1,0 +1,12 @@
+@using RoyaClinic.Website.Authorization
+@inject RoyaClinic.Website.Services.SubscriptionService Subscriptions
+@if (User.Identity?.IsAuthenticated == true && !User.IsInRole(AuthorizationConstants.SuperAdminRole) && await Subscriptions.HasEnded())
+{
+    <div class="alert alert-warning mt-2" role="status">
+        اشتراک کلینیک تمام شده است. اطلاعات را می‌توانید ببینید و خروجی بگیرید، اما نه تغییر دهید.
+        @if (User.IsInRole(AuthorizationConstants.AdminRole))
+        {
+            <a class="alert-link" href="@Url.Action("Index", "Subscription")">تمدید اشتراک</a>
+        }
+    </div>
+}

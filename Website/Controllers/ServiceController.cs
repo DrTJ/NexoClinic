@@ -15,8 +15,11 @@ namespace RoyaClinic.Website.Controllers
 
         private readonly MoneyService _money;
 
-        public ServiceController(ClinicDataContext context, MoneyService money)
+        private readonly SubscriptionService _subscriptions;
+
+        public ServiceController(ClinicDataContext context, MoneyService money, SubscriptionService subscriptions)
         {
+            _subscriptions = subscriptions;
             _money = money;
             _context = context;
         }
@@ -62,6 +65,10 @@ namespace RoyaClinic.Website.Controllers
         public async Task<IActionResult> Create([Bind("DepartmentId,Name,Description,Price,Duration,Category,IsActive")] Service service, int? currencyId)
         {
             service.Price = _money.ToStored(service.Price, currencyId: currencyId);
+            if (service.IsActive && await _subscriptions.RefuseService() is string full)
+            {
+                ModelState.AddModelError("", full);
+            }
             if (ModelState.IsValid)
             {
                 service.CreatedAt = DateTime.UtcNow;
@@ -100,6 +107,11 @@ namespace RoyaClinic.Website.Controllers
             if (id != form.ServiceId || service == null)
             {
                 return NotFound();
+            }
+
+            if (form.IsActive && !service.IsActive && await _subscriptions.RefuseService() is string full)
+            {
+                ModelState.AddModelError("", full);
             }
 
             // Copy only what the form edits; everything else on the record is kept.

@@ -18,6 +18,12 @@ internal static class TestData
         Notes = "", EmergencyContact = "", EmergencyPhone = ""
     };
 
+    public static ClinicSubscription Unlimited(int clinicId) => new()
+    {
+        ClinicId = clinicId, PlanName = "Test", Kind = SubscriptionKind.Trial, Status = SubscriptionStatus.Active,
+        StartsAt = DateTime.UtcNow.AddDays(-1), EndsAt = DateTime.UtcNow.AddYears(1)
+    };
+
     public static Bill Bill(long id, decimal amount) => new()
     {
         Id = id, PatientId = 1, TotalCost = amount, PatientPayAmount = amount, BillStatusId = 1,

@@ -74,3 +74,18 @@ that script shows how to make an existing user the super admin.
   without those files, enter the keys again.
 - To add a company, implement `IPaymentGateway` or `ISmsGateway` and register it in `Program.cs`.
 - Behind a proxy, the site must know its public https address, because payers return to it.
+
+## Subscriptions
+
+- The super admin defines the plans under "طرح‌های اشتراک": price, length, number of active services and file storage. The
+  three plans that come with the app are examples. Changing a plan never changes what a clinic has already bought.
+- Anybody can sign up a clinic at `/ClinicSignup`, at most 10 tries an hour from one address. It is blocked until it pays or the
+  super admin gives it a trial. The first account of a new installation must be the super admin, so sign-up opens after that.
+- If a payment company is in use, clinics pay online. If not, they enter the details of their bank transfer, and the super
+  admin confirms it under "اشتراک کلینیک‌ها".
+- A clinic that never had a subscription only reaches the subscription page. After a subscription ends, or the super admin
+  blocks it, the clinic can still read and export its records, but not change them. The API answers 402 to refused calls.
+- This means that a GET action must not change records. Mark a POST action that only reads with `[ReadsOnly]`, and a page that
+  must work without any subscription with `[AllowWithoutSubscription]`.
+- Clinics that exist before the upgrade get a subscription without an end, so nobody is blocked by it.
+- Existing SQL Server databases need script 23.

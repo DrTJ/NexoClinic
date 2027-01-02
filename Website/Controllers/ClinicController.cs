@@ -104,6 +104,7 @@ namespace RoyaClinic.Website.Controllers
                 clinic.ClinicBranches.Add(new ClinicBranch { BranchTitle = "شعبه اصلی", CreatedAt = clinic.CreatedAt, CreatedBy = clinic.CreatedBy });
                 _context.Add(clinic);
                 await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "کلینیک اضافه شد. کاربران آن تا دادن اشتراک یا دوره آزمایشی نمی‌توانند کار کنند";
                 if (_scope.ClinicId == null)
                 {
                     await WorkIn(clinic.ClinicId);

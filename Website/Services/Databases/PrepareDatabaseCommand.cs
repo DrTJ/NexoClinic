@@ -22,6 +22,15 @@ namespace RoyaClinic.Website.Services.Databases
                 Console.WriteLine("The database was empty. Its tables and lists were created.");
                 check = await setup.Check(database);
             }
+            else if (check.State != DatabaseState.Unreachable)
+            {
+                var upgrades = await setup.Upgrade(database);
+                if (upgrades.Count > 0)
+                {
+                    Console.WriteLine($"Upgraded the database: {string.Join(", ", upgrades)}");
+                }
+                check = await setup.Check(database);
+            }
             switch (check.State)
             {
                 case DatabaseState.Ready:

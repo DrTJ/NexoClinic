@@ -14,6 +14,7 @@ using System.Security.Claims;
 namespace RoyaClinic.Website.Controllers
 {
     [AllowAnonymous]
+    [RoyaClinic.Website.Filters.AllowWithoutSubscription]
     public class AccountController : Controller
     {
         private readonly UserManager<AspNetUser> _userManager;

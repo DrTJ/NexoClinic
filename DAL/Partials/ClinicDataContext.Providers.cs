@@ -18,6 +18,7 @@ public partial class ClinicDataContext
         modelBuilder.Entity<Position>().Property(e => e.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<BankAccount>().Property(e => e.Id).ValueGeneratedOnAdd();
 
+        ConfigureSubscriptions(modelBuilder);
         ConfigureClinics(modelBuilder);
 
         modelBuilder.Entity<ServicePrice>(entity =>

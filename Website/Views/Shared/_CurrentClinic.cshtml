@@ -3,7 +3,10 @@
 @using Microsoft.EntityFrameworkCore
 @inject ClinicScope Scope
 @inject ClinicDataContext Db
+@inject RoyaClinic.Website.Services.SubscriptionService Subscriptions
 @{
+    var ends = Scope.ClinicId is int own && User.IsInRole(AuthorizationConstants.AdminRole) ? await Subscriptions.PaidUntil(own) : null;
+    var daysLeft = RoyaClinic.Website.Helpers.SubscriptionDisplay.DaysLeft(ends);
     var title = Scope.ClinicId is int id
         ? await Db.Clinics.Where(c => c.ClinicId == id).Select(c => c.ClinicTitle).FirstOrDefaultAsync()
         : null;
@@ -13,6 +16,15 @@
     {
         <a class="nav-link @(title == null ? "text-danger" : "")" href="@Url.Action("Index", "Clinic")">
             <i class="fas fa-hospital"></i> @(title ?? "یک کلینیک انتخاب کنید")
+        </a>
+    }
+    else if (User.IsInRole(AuthorizationConstants.AdminRole) && title != null)
+    {
+        <a class="nav-link" href="@Url.Action("Index", "Subscription")"><i class="fas fa-hospital"></i> @title
+            @if (ends != null && daysLeft <= 10)
+            {
+                <span class="badge badge-warning">@daysLeft روز تا پایان اشتراک</span>
+            }
         </a>
     }
     else
