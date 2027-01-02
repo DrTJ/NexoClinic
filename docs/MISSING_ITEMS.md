@@ -1,6 +1,6 @@
 # Project status and missing items
 
-Last updated 1 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
+Last updated 2 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 The larger product goals, such as many clinics, subscriptions and file sharing, are in
@@ -19,7 +19,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Payment and SMS companies, chosen or switched off by the super admin | Ready for review, not yet tried with real accounts | 7 |
 | Server scripts from TuTurno: deploy, backup and checks | Ready for review, not yet run on a real server | 8 |
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
-| Clinic sign-up, subscriptions, payment and trials | Designed for mobile, not built | |
+| Clinic sign-up, subscriptions, payment and trials | Ready for review, not yet tried with a real payment or on SQL Server | 9 |
+| Automatic upgrades of the PostgreSQL database | Ready for review | 9 |
 
 ## How the system fits together
 

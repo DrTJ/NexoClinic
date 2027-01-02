@@ -2,14 +2,14 @@
 
 The owner's expectations, each checked against the code. Started 1 January 2027. More items will be added as they are defined.
 
-**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 7 included.
+**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 9 included.
 
 | # | Expectation | Status today |
 | --- | --- | --- |
 | 1 | One website serves any number of clinics, each with its own login | Built, in review |
 | 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built, in review |
-| 1b | Patients and clinics sign up; clinic members are added by their clinic | Designed |
-| 2 | Clinics choose a subscription, pay, or get a trial | Missing, sign-up screens designed |
+| 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built, in review. Patients designed |
+| 2 | Clinics choose a subscription, pay, or get a trial | Built, in review |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
@@ -26,7 +26,7 @@ Staff open one website, sign in with their own account, and reach their own clin
 - ☑ **Lists used by every clinic,** such as cities and insurances, are changed by the super admin only.
 - ◐ **Add a clinic.** The super admin adds it with a first branch, then adds its administrator. One form for both is still missing.
 - ☑ **Rules that count per clinic.** The same doctor can be registered in two clinics. Each needs a sign-in with its own email.
-- ☐ **Pause or close a clinic.** Comes with subscriptions.
+- ☑ **Pause a clinic.** The super admin can block it at once. Its records are kept.
 - ☑ **Proof.** Automated tests try to open and change another clinic's records through pages, forms and the API.
 
 ## 1a. Patients shared by the platform, history private to each clinic
@@ -74,23 +74,23 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 - ☐ **Sign in with Google or with email and password,** for every account.
 - ☐ **Patient sign-up.** First name, last name, address, phone number and ID card number. A code is sent to the phone.
 - ☐ **Protect the history.** An ID card number alone must not open anybody's history. The phone must match the one a clinic has on file. If not, the history stays locked until a clinic corrects it.
-- ☐ **Clinic sign-up.** Clinic details and its first administrator, then the plans, then payment.
+- ◐ **Clinic sign-up.** Clinic details and its first administrator, then the plans, then payment. Built on the website. Its email address and phone number are not verified yet.
 - ◐ **Clinic members.** An administrator can already add members and other administrators on the website. Invitations by email are missing.
 
 ## 2. Subscriptions
 
 **Plans, agreed so far.** Most clinics are a single practitioner with a few services. So plans differ by how many services a clinic can offer and how much file storage it gets. Features are not locked away. Numbers and prices are decided later, once the website and app can be tried.
 
-- ☐ **Plans.** The super admin defines plans: name, price, length, limits and included features.
-- ☐ **A plan for each clinic.** Start date, end date and status, with a history of changes.
+- ☑ **Plans.** The super admin defines plans: name, price, length and limits. Three examples are included, with made-up prices.
+- ☑ **A plan for each clinic.** Start date, end date and status, with a history. Changing a plan does not change what was already bought.
 - ☐ **Features on or off.** The system can switch a feature on or off in a plan, but the first plans do not use it.
-- ☐ **Limits follow the plan.** The number of services and the file storage.
-- ☐ **Renewal and expiry.** A warning before the end, then a clear rule for what an expired clinic can still do. It should always be able to read and export its records.
-- ☐ **Choose at sign-up.** After signing up, the clinic sees every active plan with its features on or off, chooses one, pays and enters.
-- ☐ **Blocked until paid.** A clinic that does not pay keeps its account but cannot use the platform.
-- ☐ **Trial.** The super admin unblocks a clinic for a number of days they choose. It is blocked again when the trial ends.
-- ◐ **Online payment.** The super admin sets up the payment companies and chooses the active one. Zarinpal and Zibal are built, and not yet tried with a real account. The clinic's payment page is missing.
-- ◐ **Online payment off.** The super admin can switch it off. Clinics then pay by bank transfer outside the platform, and the super admin records it. The instructions can be written today. Recording is missing.
+- ☑ **Limits follow the plan.** The number of active services and the file storage.
+- ◐ **Renewal and expiry.** The administrator sees a warning in the last 10 days. An early renewal starts after the current period. An expired clinic is fully blocked, and its records are kept. It cannot read or export them yet.
+- ☑ **Choose at sign-up.** After signing up, the clinic sees every active plan, chooses one, pays and enters.
+- ☑ **Blocked until paid.** A clinic that does not pay keeps its account but cannot use the platform.
+- ☑ **Trial.** The super admin unblocks a clinic for a number of days they choose. It is blocked again when the trial ends.
+- ◐ **Online payment.** The super admin sets up the payment companies and chooses the active one. Zarinpal and Zibal are built, and not yet tried with a real account.
+- ☑ **Online payment off.** The super admin can switch it off. Clinics then pay by bank transfer outside the platform, enter its tracking number, and the super admin confirms it.
 - ◐ **SMS.** The super admin sets up the SMS companies and chooses the active one, or none. Kavenegar and SMS.ir are built, and not yet tried with a real account.
 
 ## 3. The clinic's brand
@@ -166,7 +166,7 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 ## Suggested order
 
 1. Separate the clinics (items 1 and 1a). Built, pull request 6.
-2. Clinic sign-up, subscriptions, payment and trials (items 1b and 2).
+2. Clinic sign-up, subscriptions, payment and trials (items 1b and 2). Built on the website, pull request 9.
 3. Brand and print header (items 3 and 4), including repairing the reports.
 4. History requests and patient accounts in the API and website (item 6).
 5. The Android and iPhone apps (item 6).
@@ -178,5 +178,6 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 - [x] Who adds a new clinic? The super admin today. Clinics will also sign up alone.
 - [x] How are subscriptions paid? Online at sign-up. The super admin can also give a trial.
 - [x] Which payment gateway? The super admin chooses it, or switches online payment off.
-- [ ] How many services and how much storage does each plan include, and what does it cost? Decided later.
+- [ ] How many services and how much storage does each plan include, and what does it cost? Decided later. The super admin can change it at any time.
+- [ ] Should an expired clinic still be able to read and export its records? Suggested: yes, without changing anything.
 - [ ] Which health privacy rules apply where the clinics operate?
