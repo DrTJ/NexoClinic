@@ -12,6 +12,7 @@ The owner's expectations, each checked against the code. Started 1 January 2027.
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
+| 6 | Patients have a mobile app: their history from all clinics, and control over who sees it | Planned |
 
 ## 1. Many clinics on one website
 
@@ -53,8 +54,8 @@ Decided by the owner. A patient has one registration on the platform. Each clini
 Still to decide:
 
 - [ ] Insurance, date of birth, gender, father's name and emergency contact: shared or private? Suggested: date of birth, gender and father's name are shared, the rest is private.
-- [ ] If clinic B corrects the address, does it change for clinic A too? Suggested: yes, with a log of who changed it.
-- [ ] Patients without a national code, such as foreigners and newborns. Suggested: a passport number, or a registration in one clinic only.
+- [x] If clinic B corrects the address, it changes for clinic A too, with a log of who changed it.
+- [x] Patients without a national code use a passport number, or are registered in one clinic only.
 - [ ] Is the national code enough, or should the patient also confirm with a code sent to their phone? Suggested: the national code first, and the phone code once SMS works.
 
 ## 2. Subscriptions
@@ -98,17 +99,54 @@ A single practitioner or small office joins the same website, finds other clinic
 - ◐ **Medical images.** CT files (DICOM) can be uploaded today, but each file is limited to 10 MB. A CT scan is often hundreds of megabytes, so this needs large uploads that can resume, and more storage.
 - ☐ **Privacy.** Only the sender and the receiver can open the files. Record the patient's consent, and keep a log of who opened what.
 
+## 6. Mobile app for patients
+
+A patient signs in on their phone, sees the clinics they have been to and their history from all of them, and decides which clinic may see what.
+
+**Technology, decided by the owner.** Two native apps: Android in Kotlin with Jetpack Compose, and iPhone in SwiftUI. Both use the same REST API.
+
+### First version
+
+- ☐ **Sign in.** The patient proves who they are with the national code and a code sent to the phone number the clinic has on file.
+- ☐ **My clinics.** Every clinic the patient has been to.
+- ☐ **My history.** Visits, files, medications and allergies from all clinics, in one timeline. Each entry shows its clinic.
+- ☐ **Requests.** A clinic asks to see the history. The patient sees who asks and why, and approves or rejects.
+- ☐ **Share without a request.** The patient picks a clinic and shares with it.
+- ☐ **Stop sharing** at any time, and see who has access and who opened what.
+
+### In the clinic's website
+
+- ☐ **Ask for history.** A button on the patient's page sends the request, and shows its state.
+- ☐ **Shared history.** After approval, the clinic can read the other clinics' history but not change it. Until then it sees nothing, not even that there is any.
+
+### In the API
+
+- ☐ **Patient accounts,** separate from staff accounts, linked to the one platform registration (1a).
+- ☐ **Endpoints** for sign in, clinics, history, files, requests and shares. Each only ever returns the patient's own data.
+- ☐ **Notifications** to the phone when a request arrives.
+
+### Decisions needed for the app
+
+- [ ] Does sharing include everything, or can the patient choose, such as files but not notes? Suggested: everything first, choices later.
+- [ ] How long does access last? Suggested: the patient picks one visit, 30 days or until stopped.
+- [ ] Can patients read the doctor's private notes? Suggested: no, only diagnosis, treatment, medications and files.
+- [ ] Which SMS provider? Sign in depends on it.
+- [ ] Parents and children: can one person manage a child's record?
+- [ ] App name, languages and store accounts.
+
 ## Suggested order
 
 1. Separate the clinics (item 1). Everything else depends on it.
 2. Subscriptions (item 2).
 3. Brand and print header (items 3 and 4), including repairing the reports.
-4. Offices and file sending (item 5).
+4. History requests and patient accounts in the API and website (item 6).
+5. The Android and iPhone apps (item 6).
+6. Offices and file sending (item 5).
 
 ## Decisions needed
 
 - [x] Are patients private to each clinic? Basic information is shared by national code. History is private to each clinic (see 1a).
-- [ ] Who adds a new clinic: the super admin, or the clinic itself by signing up? Suggested: the super admin first, sign-up later.
-- [ ] How are subscriptions paid? Suggested: recorded by the super admin first, online payment later.
+- [x] Who adds a new clinic? The super admin for now. Sign-up comes later.
+- [x] How are subscriptions paid? Recorded by the super admin for now. Online payment comes later.
 - [ ] Which plans are there, and what does each include?
 - [ ] Which health privacy rules apply where the clinics operate?
