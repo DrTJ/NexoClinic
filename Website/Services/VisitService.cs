@@ -12,9 +12,11 @@ namespace RoyaClinic.Website.Services
         private readonly ClinicDataContext _context;
 
         private readonly MoneyService _money;
+        private readonly PriceService _prices;
 
-        public VisitService(ClinicDataContext context, MoneyService money)
+        public VisitService(ClinicDataContext context, MoneyService money, PriceService prices)
         {
+            _prices = prices;
             _money = money;
             _context = context;
         }
@@ -66,7 +68,13 @@ namespace RoyaClinic.Website.Services
                 PrescriptionCode = null,
                 PrescriptionDetails = "",
                 AdditionalNotes = "",
-                ServicesReceivedSummary = appointment.Service?.Name ?? "Service not specified"
+                ServicesReceivedSummary = appointment.Service?.Name ?? "Service not specified",
+                Diagnosis = "",
+                Treatment = "",
+                // The appointment is completed, so the visit has taken place and can be billed.
+                VisitStatus = "Completed",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = createdBy
             };
 
             _context.Visits.Add(visit);
@@ -197,9 +205,7 @@ namespace RoyaClinic.Website.Services
                 .ToList();
 
             var summary = string.Join(", ", serviceNames);
-            var totalCost = visit.PatientVisitServices
-                .Where(pvs => pvs.Service != null)
-                .Sum(pvs => pvs.Service!.Price);
+            var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);
 
             // Update the visit's ServicesReceivedSummary field
             visit.ServicesReceivedSummary = $"{summary} (Total: {_money.Format(totalCost)})";
@@ -271,23 +277,29 @@ namespace RoyaClinic.Website.Services
                     .ThenInclude(pvs => pvs.Service)
                 .ToListAsync();
 
+            var prices = await _prices.Load(patientId);
+            var durations = new List<int>();
+            foreach (var visit in visits)
+                durations.Add(await CalculateVisitDuration(visit.VisitId));
+
             return new PatientVisitStatistics
             {
                 TotalVisits = visits.Count,
-                TotalSpent = visits.Sum(v => v.PatientVisitServices.Sum(pvs => pvs.Service.Price)),
+                TotalSpent = visits.Sum(prices.Total),
                 LastVisitDate = visits.Max(v => (DateTime?)v.VisitDateTime),
-                AverageVisitDuration = visits.Any() ? visits.Average(v => CalculateVisitDuration(v.VisitId).Result) : 0
+                AverageVisitDuration = durations.Count == 0 ? 0 : durations.Average()
             };
         }
     }
 
     public enum VisitTypeEnum
     {
-        InitialConsultation = 0,
-        FollowUp = 1,
-        Emergency = 2,
-        CheckUp = 3,
-        Other = 4
+        // IDs in the VisitTypes table
+        InitialConsultation = 1,
+        FollowUp = 2,
+        Emergency = 3,
+        Other = 4,
+        CheckUp = 5
     }
 
     public class PatientVisitStatistics

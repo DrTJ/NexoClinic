@@ -7,6 +7,7 @@ namespace RoyaClinic.Website.Models.Api
         public long VisitId { get; set; }
         public long? AppointmentId { get; set; }
         public long PatientId { get; set; }
+        public int ClinicBranchId { get; set; }
         public string PatientName { get; set; } = string.Empty;
         public long? EmployeeId { get; set; }
         public string? EmployeeName { get; set; }

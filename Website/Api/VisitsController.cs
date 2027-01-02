@@ -20,9 +20,11 @@ namespace RoyaClinic.Website.Api
         private readonly ILogger<VisitsController> _logger;
 
         private readonly MoneyService _money;
+        private readonly PriceService _prices;
 
-        public VisitsController(ClinicDataContext context, ILogger<VisitsController> logger, MoneyService money)
+        public VisitsController(ClinicDataContext context, ILogger<VisitsController> logger, MoneyService money, PriceService prices)
         {
+            _prices = prices;
             _money = money;
             _context = context;
             _logger = logger;
@@ -46,6 +48,7 @@ namespace RoyaClinic.Website.Api
 
             var visits = await query.Select(v => new VisitDto
             {
+                ClinicBranchId = v.ClinicBranchId,
                 VisitId = v.VisitId,
                 AppointmentId = v.AppointmentId,
                 PatientId = v.PatientId,
@@ -70,8 +73,11 @@ namespace RoyaClinic.Website.Api
                     Notes = pvs.Description
                 }).ToList()
             }).ToListAsync();
-                foreach (var service in visits.SelectMany(v => v.Services))
-                    service.ServicePrice = _money.FromStored(service.ServicePrice);
+                var prices = await _prices.Load(visits.Select(v => v.PatientId).ToArray());
+                foreach (var visit in visits)
+                    foreach (var service in visit.Services)
+                        service.ServicePrice = _money.FromStored(
+                            prices.Get(service.ServiceId, service.ServicePrice, visit.PatientId, visit.ClinicBranchId));
 
                 return Ok(new ApiResponse<IEnumerable<VisitDto>> { Success = true, Data = visits });
             }
@@ -109,8 +115,10 @@ namespace RoyaClinic.Website.Api
             if (visit == null)
                 return NotFound(new ApiResponse<VisitDto> { Success = false, Message = "Visit not found" });
 
+            var prices = await _prices.Load(visit.PatientId);
             var dto = new VisitDto
             {
+                ClinicBranchId = visit.ClinicBranchId,
                 VisitId = visit.VisitId,
                 AppointmentId = visit.AppointmentId,
                 PatientId = visit.PatientId,
@@ -131,7 +139,7 @@ namespace RoyaClinic.Website.Api
                     EmployeeId = pvs.EmployeeId,
                     ServiceId = pvs.ServiceId,
                     ServiceName = pvs.Service.Name,
-                    ServicePrice = _money.FromStored(pvs.Service.Price),
+                    ServicePrice = _money.FromStored(prices.Get(pvs.Service, visit.PatientId, visit.ClinicBranchId)),
                     Notes = pvs.Description
                 }).ToList()
             };
@@ -171,11 +179,19 @@ namespace RoyaClinic.Website.Api
                 MainPractitionerId = dto.EmployeeId,
                 VisitTypeId = dto.VisitTypeId,
                 VisitDateTime = dto.VisitDate,
-                Diagnosis = dto.Diagnosis,
-                Treatment = dto.Treatment,
-                AdditionalNotes = dto.Notes,
+                Diagnosis = dto.Diagnosis ?? "",
+                Treatment = dto.Treatment ?? "",
+                AdditionalNotes = dto.Notes ?? "",
+                Description = "",
+                PrescriptionDetails = "",
+                ServicesReceivedSummary = "",
+                VisitStatus = dto.VisitDate <= DateTime.Now ? "Completed" : "Scheduled",
+                ClinicBranchId = await _context.Employees
+                    .Where(e => e.EmployeeId == dto.EmployeeId)
+                    .Select(e => e.ClinicBranchId)
+                    .FirstOrDefaultAsync(),
                 VisitDuration = dto.DurationMinutes,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.Visits.Add(visit);

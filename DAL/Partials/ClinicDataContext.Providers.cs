@@ -11,6 +11,23 @@ public partial class ClinicDataContext
     {
         RemoveDuplicateIdentityTables(modelBuilder);
 
+        // The scaffolded model expects the app to number these, but nothing ever did, so only the
+        // first new record could be saved. The database numbers them now (script 20).
+        modelBuilder.Entity<Visit>().Property(e => e.VisitId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Department>().Property(e => e.DepartmentId).ValueGeneratedOnAdd();
+        modelBuilder.Entity<Position>().Property(e => e.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<BankAccount>().Property(e => e.Id).ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<ServicePrice>(entity =>
+        {
+            // One price for each combination, counting "any clinic" and "any patient" as values.
+            entity.HasIndex(e => new { e.ServiceId, e.ClinicId, e.PatientId }, "UQ_ServicePrices_Target")
+                .IsUnique().HasFilter(null).AreNullsDistinct(false);
+            entity.HasOne(e => e.Service).WithMany().OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Clinic).WithMany().OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Patient).WithMany().OnDelete(DeleteBehavior.Restrict);
+        });
+
         if (Database.IsNpgsql())
         {
             ConfigurePostgreSql(modelBuilder);

@@ -10,9 +10,11 @@ namespace RoyaClinic.Website.Services
     public class DashboardService
     {
         private readonly ClinicDataContext _context;
+        private readonly PriceService _prices;
 
-        public DashboardService(ClinicDataContext context)
+        public DashboardService(ClinicDataContext context, PriceService prices)
         {
+            _prices = prices;
             _context = context;
         }
 
@@ -69,7 +71,7 @@ namespace RoyaClinic.Website.Services
                 .ToList()
                 .Select(x => new {
                     Employee = x,
-                    Appointments =_context.Appointments.Include(x => x.AppointmentStatus)
+                    Appointments =_context.Appointments.Include(x => x.AppointmentStatus).Include(x => x.Service)
                                                        .Where(w => w.EmployeeId == x.EmployeeId &&
                                                                    w.StartTime.Year == currentYear &&
                                                                    w.StartTime.Month == currentMonth &&
@@ -83,6 +85,7 @@ namespace RoyaClinic.Website.Services
                 })
                 .ToList();
 
+            var prices = await _prices.Load(employees.SelectMany(e => e.Appointments).Select(a => a.PatientId).ToArray());
             return employees.Select(e => new EmployeePerformanceData
             {
                 EmployeeId = e.Employee.EmployeeId,
@@ -92,7 +95,7 @@ namespace RoyaClinic.Website.Services
                 TotalVisits = e.Visits.Count,
                 RevenueGenerated = e.Appointments
                     .Where(a => a.AppointmentStatus.AppointmentStatusTitle_En == "Completed")
-                    .Sum(a => a.Service?.Price ?? 0)
+                    .Sum(a => prices.Get(a.Service, a.PatientId, a.ClinicBranchId))
             }).ToList();
         }
 

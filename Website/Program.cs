@@ -193,6 +193,7 @@ builder.Services.AddScoped<SearchService>();
 builder.Services.AddScoped<FileStorageService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<MoneyService>();
+builder.Services.AddScoped<PriceService>();
 builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();

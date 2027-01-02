@@ -77,12 +77,18 @@
 
 @section Scripts {
     <script>
-        // Choosing a service fills in its price; it can still be changed.
-        const servicePrices = @Json.Serialize(ViewBag.ServicePrices);
-        document.getElementById('ServiceId').addEventListener('change', function () {
-            if (servicePrices[this.value]) {
-                document.getElementById('TotalCost').value = servicePrices[this.value];
+        // Choosing a service fills in its price for this patient; it can still be changed.
+        const service = document.getElementById('ServiceId');
+        const patient = document.getElementById('PatientId');
+        async function fillPrice() {
+            if (!service.value) return;
+            const asked = service.value + '/' + patient.value;
+            const response = await fetch('@Url.Action("ServicePrice")?serviceId=' + service.value + '&patientId=' + (patient.value || 0));
+            if (response.ok && asked === service.value + '/' + patient.value) {
+                document.getElementById('TotalCost').value = (await response.json()).price;
             }
-        });
+        }
+        service.addEventListener('change', fillPrice);
+        patient.addEventListener('change', fillPrice);
     </script>
 }

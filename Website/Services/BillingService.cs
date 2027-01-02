@@ -10,9 +10,11 @@ namespace RoyaClinic.Website.Services
         private readonly ClinicDataContext _context;
         private readonly ILogger<BillingService> _logger;
         private readonly AuditService _auditService;
+        private readonly PriceService _prices;
 
-        public BillingService(ClinicDataContext context, ILogger<BillingService> logger, AuditService auditService)
+        public BillingService(ClinicDataContext context, ILogger<BillingService> logger, AuditService auditService, PriceService prices)
         {
+            _prices = prices;
             _context = context;
             _logger = logger;
             _auditService = auditService;
@@ -86,7 +88,8 @@ namespace RoyaClinic.Website.Services
                 if (existingBill != null)
                     throw new InvalidOperationException("Bill already exists for this appointment");
 
-                var serviceCost = appointment.Service?.Price ?? 0;
+                var serviceCost = (await _prices.Load(appointment.PatientId))
+                    .Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId);
 
                 // Calculate insurance coverage
                 var insuranceCoverage = await CalculateInsuranceCoverage(
@@ -117,6 +120,8 @@ namespace RoyaClinic.Website.Services
                     CreatedAt = DateTime.UtcNow
                 };
 
+                // A free service needs no payment.
+                ApplyPaymentStatus(bill);
                 _context.Bills.Add(bill);
                 await _context.SaveChangesAsync();
 
@@ -169,7 +174,7 @@ namespace RoyaClinic.Website.Services
                     throw new InvalidOperationException("Bill already exists for this visit");
 
                 // Calculate total cost from all services in the visit
-                var totalCost = visit.PatientVisitServices.Sum(pvs => pvs.Service?.Price ?? 0);
+                var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);
 
                 // Calculate insurance coverage (simplified - you might want to calculate per service)
                 var insuranceCoverage = await CalculateInsuranceCoverage(
@@ -199,6 +204,8 @@ namespace RoyaClinic.Website.Services
                     CreatedAt = DateTime.UtcNow
                 };
 
+                // A free service needs no payment.
+                ApplyPaymentStatus(bill);
                 _context.Bills.Add(bill);
                 await _context.SaveChangesAsync();
 

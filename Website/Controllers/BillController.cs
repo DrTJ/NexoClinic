@@ -20,9 +20,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly ILogger<BillController> _logger;
 
         private readonly MoneyService _money;
+        private readonly PriceService _prices;
 
-        public BillController(ClinicDataContext context, BillingService billingService, ExportService exportService, ClinicBranchService clinicBranchService, ILogger<BillController> logger, MoneyService money)
+        public BillController(ClinicDataContext context, BillingService billingService, ExportService exportService, ClinicBranchService clinicBranchService, ILogger<BillController> logger, MoneyService money, PriceService prices)
         {
+            _prices = prices;
             _money = money;
             _context = context;
             _billingService = billingService;
@@ -369,8 +371,10 @@ namespace RoyaClinic.Website.Controllers
                 return RedirectToAction("Details", "Appointment", new { id = appointmentId });
             }
 
+            var totalCost = (await _prices.Load(appointment.PatientId)).Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId);
+            ViewBag.TotalCost = totalCost;
             ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
-                appointment.PatientId, appointment.ServiceId, appointment.Service.Price);
+                appointment.PatientId, appointment.ServiceId, totalCost);
 
             return View("CreateFromAppointment", appointment);
         }
@@ -402,8 +406,10 @@ namespace RoyaClinic.Website.Controllers
                 return RedirectToAction("Details", "Visit", new { id = visitId });
             }
 
+            var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);
+            ViewBag.TotalCost = totalCost;
             ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
-                visit.PatientId, null, visit.PatientVisitServices.Sum(pvs => pvs.Service?.Price ?? 0));
+                visit.PatientId, null, totalCost);
 
             return View("CreateFromVisit", visit);
         }
@@ -433,7 +439,6 @@ namespace RoyaClinic.Website.Controllers
                     Text = $"{s.Name} - {_money.Format(s.Price)}"
                 })
                 .ToList();
-            ViewBag.ServicePrices = services.ToDictionary(s => s.ServiceId.ToString(), s => _money.FromStored(s.Price));
 
             ViewBag.PaymentMethods = (await _context.PaymentMethods
                     .Where(pm => pm.IsActive)
@@ -443,15 +448,30 @@ namespace RoyaClinic.Website.Controllers
                 .ToList();
         }
 
+        // GET: Bill/ServicePrice - the price for this patient, in the current currency
+        public async Task<IActionResult> ServicePrice(long serviceId, long patientId)
+        {
+            var price = await FindPrice(serviceId, patientId);
+            return price == null ? NotFound() : Json(new { price = _money.Input(price.Value) });
+        }
+
+        private async Task<decimal?> FindPrice(long? serviceId, long patientId)
+        {
+            var service = await _context.Services.FirstOrDefaultAsync(s => s.ServiceId == serviceId);
+            if (service == null)
+            {
+                return null;
+            }
+            var branchId = await GetBranchForManualBill(serviceId);
+            return (await _prices.Load(patientId)).Get(service, patientId, branchId ?? 0);
+        }
+
         // POST: Bill/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("PatientId,ServiceId,TotalCost,Notes,DueDate,PaymentMethodId")] Bill bill, int? currencyId)
         {
-            var servicePrice = await _context.Services
-                .Where(s => s.ServiceId == bill.ServiceId)
-                .Select(s => (decimal?)s.Price)
-                .FirstOrDefaultAsync();
+            var servicePrice = await FindPrice(bill.ServiceId, bill.PatientId);
             bill.TotalCost = _money.ToStored(bill.TotalCost, servicePrice, currencyId);
 
             // Notes are optional on the form but required in the database.
