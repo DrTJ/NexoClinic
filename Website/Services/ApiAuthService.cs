@@ -93,9 +93,9 @@ namespace RoyaClinic.Website.Services
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(DatabaseSignIn.ClaimType, _databases.Stamp)
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
             };
+            claims.AddRange(DatabaseSignIn.ClaimsFor(user, _databases.Stamp));
 
             foreach (var role in roles)
             {

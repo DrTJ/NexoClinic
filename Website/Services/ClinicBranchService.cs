@@ -11,9 +11,12 @@ namespace RoyaClinic.Website.Services
         private readonly ClinicDataContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string _branchKey;
+        private readonly ClinicScope _scope;
+        private (int Id, bool Valid)? _checked;
 
-        public ClinicBranchService(ClinicDataContext context, IHttpContextAccessor httpContextAccessor, DatabaseConnectionStore databases)
+        public ClinicBranchService(ClinicDataContext context, IHttpContextAccessor httpContextAccessor, DatabaseConnectionStore databases, ClinicScope scope)
         {
+            _scope = scope;
             // Branch numbers differ between databases, so each remembers its own selection.
             _branchKey = $"CurrentClinicBranchId_{databases.Stamp}";
             _context = context;
@@ -24,6 +27,16 @@ namespace RoyaClinic.Website.Services
         /// Gets the current user's selected clinic branch ID from session/cookies
         /// </summary>
         public int? GetCurrentClinicBranchId()
+        {
+            // The cookie outlives the sign-in, so it can name a branch of another clinic.
+            if (ReadSelection() is not int id)
+                return null;
+            if (_checked?.Id != id)
+                _checked = (id, _context.ClinicBranches.Any(b => b.ClinicBranchId == id && b.ClinicId == _scope.ClinicId && !b.IsDeleted));
+            return _checked.Value.Valid ? id : null;
+        }
+
+        private int? ReadSelection()
         {
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext == null)
@@ -59,7 +72,7 @@ namespace RoyaClinic.Website.Services
 
             // Validate that the clinic branch exists and user has access
             var branch = await _context.ClinicBranches
-                .FirstOrDefaultAsync(cb => cb.ClinicBranchId == clinicBranchId && !cb.IsDeleted);
+                .FirstOrDefaultAsync(cb => cb.ClinicBranchId == clinicBranchId && cb.ClinicId == _scope.ClinicId && !cb.IsDeleted);
 
             if (branch == null)
                 return false;
@@ -83,10 +96,8 @@ namespace RoyaClinic.Website.Services
         /// </summary>
         public async Task<List<ClinicBranch>> GetUserAccessibleClinicBranches()
         {
-            // For now, return all active clinic branches
-            // In the future, this could be filtered based on user roles/permissions
             return await _context.ClinicBranches
-                .Where(cb => !cb.IsDeleted)
+                .Where(cb => !cb.IsDeleted && cb.ClinicId == _scope.ClinicId)
                 .Include(cb => cb.Clinic)
                 .OrderBy(cb => cb.BranchTitle)
                 .ToListAsync();

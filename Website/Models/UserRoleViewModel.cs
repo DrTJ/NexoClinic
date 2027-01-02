@@ -134,6 +134,9 @@ namespace RoyaClinic.Website.Models
 
     public class UserEditViewModel
     {
+        [Display(Name = "کلینیک")]
+        public int? ClinicId { get; set; }
+
         public string UserId { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "نام کاربری الزامی است.")]

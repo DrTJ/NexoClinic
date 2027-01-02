@@ -3,6 +3,9 @@ using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace RoyaClinic.Website.Controllers
 {
@@ -10,10 +13,51 @@ namespace RoyaClinic.Website.Controllers
     public class ClinicController : Controller
     {
         private readonly ClinicDataContext _context;
+        private readonly ClinicScope _scope;
+        private readonly ClinicBranchService _branches;
+        private readonly UserManager<AspNetUser> _users;
+        private readonly SignInManager<AspNetUser> _signIn;
 
-        public ClinicController(ClinicDataContext context)
+        public ClinicController(ClinicDataContext context, ClinicScope scope, ClinicBranchService branches,
+            UserManager<AspNetUser> users, SignInManager<AspNetUser> signIn)
         {
             _context = context;
+            _scope = scope;
+            _branches = branches;
+            _users = users;
+            _signIn = signIn;
+        }
+
+        // An administrator only sees and renames their own clinic.
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (User.IsInRole(AuthorizationConstants.SuperAdminRole))
+            {
+                _scope.UseAllClinics();
+            }
+        }
+
+        // POST: Clinic/Choose/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
+        public async Task<IActionResult> Choose(int id)
+        {
+            if (!await _context.Clinics.AnyAsync(c => c.ClinicId == id && !c.IsDeleted))
+            {
+                return NotFound();
+            }
+            await WorkIn(id);
+            return RedirectToAction("Dashboard", "Home");
+        }
+
+        private async Task WorkIn(int clinicId)
+        {
+            var user = (await _users.GetUserAsync(User))!;
+            user.ClinicId = clinicId;
+            await _users.UpdateAsync(user);
+            _branches.ClearClinicBranchSelection();
+            await _signIn.RefreshSignInAsync(user);
         }
 
         // GET: Clinic
@@ -41,12 +85,14 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Clinic/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
         }
 
         // POST: Clinic/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("ClinicId,ClinicTitle,CreatedBy")] Clinic clinic)
@@ -54,8 +100,14 @@ namespace RoyaClinic.Website.Controllers
             if (ModelState.IsValid)
             {
                 clinic.CreatedAt = DateTime.UtcNow;
+                // Appointments, visits and bills all need a branch.
+                clinic.ClinicBranches.Add(new ClinicBranch { BranchTitle = "شعبه اصلی", CreatedAt = clinic.CreatedAt, CreatedBy = clinic.CreatedBy });
                 _context.Add(clinic);
                 await _context.SaveChangesAsync();
+                if (_scope.ClinicId == null)
+                {
+                    await WorkIn(clinic.ClinicId);
+                }
                 return RedirectToAction(nameof(Index));
             }
             return View(clinic);
@@ -112,6 +164,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // POST: Clinic/Delete/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

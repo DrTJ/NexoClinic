@@ -51,8 +51,18 @@ namespace RoyaClinic.Website.Services
             {
                 _logger.LogInformation("Reminder background service is checking for reminders to send.");
 
+                List<int> clinics;
                 using (var scope = _serviceProvider.CreateScope())
                 {
+                    scope.ServiceProvider.GetRequiredService<ClinicScope>().UseAllClinics();
+                    clinics = await scope.ServiceProvider.GetRequiredService<ClinicDataContext>().Clinics
+                        .Where(c => !c.IsDeleted).Select(c => c.ClinicId).ToListAsync();
+                }
+
+                foreach (var clinicId in clinics)
+                {
+                    using var scope = _serviceProvider.CreateScope();
+                    scope.ServiceProvider.GetRequiredService<ClinicScope>().UseClinic(clinicId);
                     var context = scope.ServiceProvider.GetRequiredService<ClinicDataContext>();
                     var notificationService = scope.ServiceProvider.GetRequiredService<NotificationService>();
 

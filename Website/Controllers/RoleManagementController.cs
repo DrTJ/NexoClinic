@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services.Databases;
 using RoyaClinic.Website.Authorization;
 using RoyaClinic.Website.Models;
 using System.Linq;
@@ -17,12 +18,14 @@ namespace RoyaClinic.Website.Controllers
         private readonly UserManager<AspNetUser> _userManager;
         private readonly RoleManager<AspNetRole> _roleManager;
         private readonly ClinicDataContext _context;
+        private readonly ClinicScope _scope;
 
         public RoleManagementController(
             UserManager<AspNetUser> userManager,
             RoleManager<AspNetRole> roleManager,
-            ClinicDataContext context)
+            ClinicDataContext context, ClinicScope scope)
         {
+            _scope = scope;
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
@@ -31,7 +34,9 @@ namespace RoyaClinic.Website.Controllers
         // GET: RoleManagement
         public async Task<IActionResult> Index()
         {
-            var users = await _userManager.Users.ToListAsync();
+            var isSuperAdmin = User.IsInRole(AuthorizationConstants.SuperAdminRole);
+            var users = await _userManager.Users
+                .Where(u => isSuperAdmin || (u.ClinicId != null && u.ClinicId == _scope.ClinicId)).ToListAsync();
 
             // Get employee data by email
             var emails = users.Where(u => !string.IsNullOrEmpty(u.Email)).Select(u => u.Email!).ToList();
@@ -74,7 +79,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -134,7 +139,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -151,10 +156,12 @@ namespace RoyaClinic.Website.Controllers
                 Email = user.Email ?? "",
                 PhoneNumber = user.PhoneNumber ?? "",
                 EmployeeName = employee != null ? $"{employee.FirstName} {employee.LastName}" : "N/A",
-                SelectedRoles = currentRoles.ToList()
+                SelectedRoles = currentRoles.ToList(),
+                ClinicId = user.ClinicId
             };
 
             ViewBag.AvailableRoles = GetAssignableRoles();
+            await LoadClinics();
 
             return View(model);
         }
@@ -169,7 +176,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -188,6 +195,10 @@ namespace RoyaClinic.Website.Controllers
                     user.UserName = model.UserName;
                     user.Email = model.Email;
                     user.PhoneNumber = model.PhoneNumber;
+                    if (User.IsInRole(AuthorizationConstants.SuperAdminRole))
+                    {
+                        user.ClinicId = model.ClinicId;
+                    }
 
                     var result = await _userManager.UpdateAsync(user);
                     if (!result.Succeeded)
@@ -225,6 +236,7 @@ namespace RoyaClinic.Website.Controllers
             }
 
             ViewBag.AvailableRoles = GetAssignableRoles();
+            await LoadClinics();
 
             return View(model);
         }
@@ -237,7 +249,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -262,7 +274,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id.ToString());
+            var user = await FindUser(id.ToString());
             if (user == null)
             {
                 return NotFound();
@@ -300,7 +312,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleLockout(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -349,7 +361,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -368,7 +380,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddClaim(string userId, string claimType, string claimValue)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await FindUser(userId);
             if (user == null)
             {
                 return NotFound();
@@ -379,7 +391,12 @@ namespace RoyaClinic.Website.Controllers
                 return Forbid();
             }
 
-            if (!string.IsNullOrWhiteSpace(claimType) && !string.IsNullOrWhiteSpace(claimValue))
+            if (DatabaseSignIn.IsReserved(claimType?.Trim() ?? ""))
+            {
+                // Roles and clinics given as a claim would bypass the checks on those pages.
+                TempData["ErrorMessage"] = "This claim is set by the system.";
+            }
+            else if (!string.IsNullOrWhiteSpace(claimType) && !string.IsNullOrWhiteSpace(claimValue))
             {
                 var result = await _userManager.AddClaimAsync(user, new System.Security.Claims.Claim(claimType, claimValue));
                 if (result.Succeeded)
@@ -400,7 +417,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveClaim(string userId, string claimType, string claimValue)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await FindUser(userId);
             if (user == null)
             {
                 return NotFound();
@@ -429,8 +446,18 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveToken(string userId, string loginProvider, string name)
         {
+            var user = await FindUser(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            if (!await MayManage(user))
+            {
+                return Forbid();
+            }
+
             var token = await _context.UserTokens
-                .FirstOrDefaultAsync(t => t.UserId == int.Parse(userId) && t.LoginProvider == loginProvider && t.Name == name);
+                .FirstOrDefaultAsync(t => t.UserId == user.Id && t.LoginProvider == loginProvider && t.Name == name);
 
             if (token != null)
             {
@@ -451,10 +478,15 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveLogin(string userId, string loginProvider, string providerKey)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await FindUser(userId);
             if (user == null)
             {
                 return NotFound();
+            }
+
+            if (!await MayManage(user))
+            {
+                return Forbid();
             }
 
             var result = await _userManager.RemoveLoginAsync(user, loginProvider, providerKey);
@@ -478,7 +510,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -514,7 +546,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -586,6 +618,11 @@ namespace RoyaClinic.Website.Controllers
                 return Forbid();
             }
 
+            if (_scope.ClinicId == null && !(model.SelectedRoles?.Contains(AuthorizationConstants.SuperAdminRole) ?? false))
+            {
+                ModelState.AddModelError("", "ابتدا یک کلینیک انتخاب کنید");
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -603,6 +640,7 @@ namespace RoyaClinic.Website.Controllers
                     {
                         UserName = model.UserName,
                         Email = model.Email,
+                        ClinicId = _scope.ClinicId,
                         EmailConfirmed = true // Auto-confirm for admin-created users
                     };
 
@@ -642,7 +680,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await FindUser(id);
             if (user == null)
             {
                 return NotFound();
@@ -671,6 +709,23 @@ namespace RoyaClinic.Website.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>An administrator only reaches the accounts of their own clinic.</summary>
+        private async Task<AspNetUser?> FindUser(string? id)
+        {
+            var user = id == null ? null : await _userManager.FindByIdAsync(id);
+            return user != null && (User.IsInRole(AuthorizationConstants.SuperAdminRole)
+                || (user.ClinicId != null && user.ClinicId == _scope.ClinicId)) ? user : null;
+        }
+
+        private async Task LoadClinics()
+        {
+            if (User.IsInRole(AuthorizationConstants.SuperAdminRole))
+            {
+                ViewBag.Clinics = await _context.Clinics.IgnoreQueryFilters().Where(c => !c.IsDeleted)
+                    .OrderBy(c => c.ClinicTitle).ToListAsync();
+            }
         }
 
         private string[] GetAssignableRoles()

@@ -45,6 +45,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: City/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create()
         {
             ViewData["StateId"] = await _context.States.ToListAsync();
@@ -54,6 +55,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: City/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("CityId,CityName,StateId,PostalCode,CreatedBy")] City city)
         {
             if (ModelState.IsValid)
@@ -68,6 +70,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: City/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -87,6 +90,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: City/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("CityId,CityName,StateId,PostalCode,CreatedBy")] City city)
         {
             if (id != city.CityId)
@@ -122,6 +126,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: City/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try

@@ -79,6 +79,17 @@
                         </div>
                     </div>
 
+                    @if (ViewBag.Clinics != null)
+                    {
+                        <div class="form-group">
+                            <label asp-for="ClinicId" class="control-label"></label>
+                            <select asp-for="ClinicId" class="form-control" asp-items="@(new SelectList(ViewBag.Clinics, "ClinicId", "ClinicTitle"))">
+                                <option value="">بدون کلینیک</option>
+                            </select>
+                            <small class="form-text text-muted">کاربر فقط اطلاعات این کلینیک را می‌بیند. با تغییر آن، کاربر باید دوباره وارد شود.</small>
+                        </div>
+                    }
+
                     <div class="form-group">
                         <input type="submit" value="ذخیره تغییرات" class="btn btn-primary" />
                         <a asp-action="Details" asp-route-id="@Model.UserId" class="btn btn-secondary">بازگشت</a>

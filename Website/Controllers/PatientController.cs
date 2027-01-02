@@ -14,9 +14,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly MedicalHistoryService _medicalHistoryService;
         private readonly ExportService _exportService;
         private readonly ClinicBranchService _clinicBranchService;
+        private readonly PatientRegistry _registry;
 
-        public PatientController(ClinicDataContext context, MedicalHistoryService medicalHistoryService, ExportService exportService, ClinicBranchService clinicBranchService)
+        public PatientController(ClinicDataContext context, MedicalHistoryService medicalHistoryService, ExportService exportService, ClinicBranchService clinicBranchService, PatientRegistry registry)
         {
+            _registry = registry;
             _context = context;
             _medicalHistoryService = medicalHistoryService;
             _exportService = exportService;
@@ -145,19 +147,66 @@ namespace RoyaClinic.Website.Controllers
         // GET: Patient/Create
         public IActionResult Create()
         {
-            ViewBag.Cities = _context.Cities.OrderBy(c => c.CityName).ToList();
+            LoadLists();
+            return View();
+        }
+
+        // POST: Patient/Lookup
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Lookup(Patient patient, IdentityType identityType)
+        {
+            var result = await _registry.Lookup(identityType, patient.NationalCode);
+            if (result.Status == RegistryStatus.AlreadyHere)
+            {
+                TempData["ErrorMessage"] = result.Message;
+                return RedirectToAction(nameof(Edit), new { id = result.Patient!.PatientId });
+            }
+            // Only the number was asked about, so the empty fields are not mistakes yet.
+            ModelState.Clear();
+            return ShowResult(nameof(Create), patient, identityType, result);
+        }
+
+        private IActionResult ShowResult(string view, Patient patient, IdentityType identityType, RegistryResult result)
+        {
+            if (result.Status == RegistryStatus.Review)
+            {
+                PatientRegistry.Fill(patient, result.Person!);
+                // The form would otherwise show what was typed.
+                ModelState.Clear();
+                ViewBag.Reviewed = true;
+            }
+            else if (result.Status is RegistryStatus.InvalidNumber or RegistryStatus.AlreadyHere)
+            {
+                ModelState.AddModelError(nameof(Patient.NationalCode), result.Message);
+            }
+            if (patient.FirstVisitDate == default)
+            {
+                patient.FirstVisitDate = DateTime.Now;
+                ModelState.Remove(nameof(Patient.FirstVisitDate));
+            }
+            ViewBag.RegistryMessage = result.Message;
+            ViewBag.IdentityType = identityType;
+            LoadLists(view == nameof(Edit) ? patient.StateId : null);
+            return View(view, patient);
+        }
+
+        private void LoadLists(int? stateId = null)
+        {
+            ViewBag.Cities = _context.Cities.Where(c => stateId == null || stateId == 0 || c.StateId == stateId).OrderBy(c => c.CityName).ToList();
             ViewBag.States = _context.States.OrderBy(s => s.StateName).ToList();
             ViewBag.Genders = _context.Genders.ToList();
             ViewBag.Insurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 1).OrderBy(i => i.InsuranceName).ToList();
             ViewBag.ComplementaryInsurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 2).OrderBy(i => i.InsuranceName).ToList();
-            return View();
         }
 
         // POST: Patient/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PatientCode,NationalCode,FirstName,LastName,Email,Phone,DateOfBirth,DateOfBirthShamsi,Address,Address2,CityId,StateId,PostalCode,Notes,MedicalHistory,EmergencyContact,EmergencyPhone,FatherName,InsuranceNumber,GenderId,InsuranceId,ComplementaryInsuranceId,FirstVisitDate,CreatedBy")] Patient patient)
+        public async Task<IActionResult> Create([Bind("PatientCode,NationalCode,FirstName,LastName,Email,Phone,DateOfBirth,DateOfBirthShamsi,Address,Address2,CityId,StateId,PostalCode,Notes,MedicalHistory,EmergencyContact,EmergencyPhone,FatherName,InsuranceNumber,GenderId,InsuranceId,ComplementaryInsuranceId,FirstVisitDate,CreatedBy")] Patient patient, IdentityType identityType = IdentityType.NationalCode, bool reviewed = false)
         {
+            // A patient without a number is registered in this clinic only.
+            ModelState.Remove(nameof(Patient.NationalCode));
             if (ModelState.IsValid)
             {
                 patient.CreatedAt = DateTime.UtcNow;
@@ -165,17 +214,16 @@ namespace RoyaClinic.Website.Controllers
                 {
                     patient.FirstVisitDate = DateTime.UtcNow;
                 }
-                _context.Add(patient);
-                await _context.SaveChangesAsync();
+                var result = await _registry.Save(patient, identityType, reviewed);
+                if (result.Status != RegistryStatus.Ok)
+                {
+                    return ShowResult(nameof(Create), patient, identityType, result);
+                }
                 TempData["SuccessMessage"] = $"بیمار {patient.FirstName} {patient.LastName} با موفقیت ایجاد شد.";
                 return RedirectToAction(nameof(Index));
             }
             
-            ViewBag.Cities = _context.Cities.OrderBy(c => c.CityName).ToList();
-            ViewBag.States = _context.States.OrderBy(s => s.StateName).ToList();
-            ViewBag.Genders = _context.Genders.ToList();
-            ViewBag.Insurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 1).OrderBy(i => i.InsuranceName).ToList();
-            ViewBag.ComplementaryInsurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 2).OrderBy(i => i.InsuranceName).ToList();
+            LoadLists();
             return View(patient);
         }
 
@@ -194,31 +242,20 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
             
-            // Filter cities based on patient's state if state is selected
-            if (patient.StateId.HasValue && patient.StateId.Value > 0)
-            {
-                ViewBag.Cities = _context.Cities
-                    .Where(c => c.StateId == patient.StateId.Value)
-                    .OrderBy(c => c.CityName)
-                    .ToList();
-            }
-            else
-            {
-                ViewBag.Cities = _context.Cities.OrderBy(c => c.CityName).ToList();
-            }
-            
-            ViewBag.States = _context.States.OrderBy(s => s.StateName).ToList();
-            ViewBag.Genders = _context.Genders.ToList();
-            ViewBag.Insurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 1).OrderBy(i => i.InsuranceName).ToList();
-            ViewBag.ComplementaryInsurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 2).OrderBy(i => i.InsuranceName).ToList();
+            LoadLists(patient.StateId);
+            ViewBag.IdentityType = (await _context.People.FindAsync(patient.PersonId))?.IdentityType;
             return View(patient);
         }
 
         // POST: Patient/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, Patient patient)
+        public async Task<IActionResult> Edit(long id, Patient patient, IdentityType identityType = IdentityType.NationalCode, bool reviewed = false)
         {
+            ModelState.Remove(nameof(Patient.NationalCode));
+            // The registration is found by its number. The form does not choose it.
+            patient.PersonId = null;
+            ViewBag.IdentityType = identityType;
             if (id != patient.PatientId)
             {
                 return NotFound();
@@ -226,11 +263,7 @@ namespace RoyaClinic.Website.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Cities = _context.Cities.OrderBy(c => c.CityName).ToList();
-                ViewBag.States = _context.States.OrderBy(s => s.StateName).ToList();
-                ViewBag.Genders = _context.Genders.ToList();
-                ViewBag.Insurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 1).OrderBy(i => i.InsuranceName).ToList();
-                ViewBag.ComplementaryInsurances = _context.Insurances.Where(i => i.IsActive && !i.IsDeleted && i.InsuranceTypeId == 2).OrderBy(i => i.InsuranceName).ToList();
+                LoadLists();
                 return View(patient);
             }
 
@@ -268,11 +301,15 @@ namespace RoyaClinic.Website.Controllers
                 item.UpdatedBy = patient.UpdatedBy;
                 item.UpdatedAt = DateTime.UtcNow;
 
-                _context.Update(item);
-                await _context.SaveChangesAsync();
+                var result = await _registry.Save(item, identityType, reviewed);
+                if (result.Status != RegistryStatus.Ok)
+                {
+                    _context.ChangeTracker.Clear();
+                    return ShowResult(nameof(Edit), patient, identityType, result);
+                }
                 TempData["SuccessMessage"] = $"بیمار {patient.FirstName} {patient.LastName} با موفقیت ویرایش شد.";
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is not ClinicBoundaryException)
             {
                 if (!PatientExists(patient.PatientId))
                 {

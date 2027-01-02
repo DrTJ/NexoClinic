@@ -46,6 +46,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: AppointmentStatus/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
@@ -54,6 +55,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: AppointmentStatus/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("AppointmentStatusId,AppointmentStatusTitle")] DAL.Models.AppointmentStatus appointmentStatus)
         {
             if (ModelState.IsValid)
@@ -67,6 +69,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: AppointmentStatus/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -85,6 +88,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: AppointmentStatus/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("AppointmentStatusId,AppointmentStatusTitle")] DAL.Models.AppointmentStatus appointmentStatus)
         {
             if (id != appointmentStatus.AppointmentStatusId)
@@ -119,6 +123,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: AppointmentStatus/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try

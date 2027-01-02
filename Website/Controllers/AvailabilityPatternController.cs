@@ -57,6 +57,15 @@ namespace RoyaClinic.Website.Controllers
 		{
 			if (ModelState.IsValid)
 			{
+				var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+				var author = await _context.Employees.Where(e => !e.IsDeleted)
+					.OrderByDescending(e => e.Email == email).ThenBy(e => e.EmployeeId).FirstOrDefaultAsync();
+				if (author == null)
+				{
+					ModelState.AddModelError("", "ابتدا یک کارمند ثبت کنید");
+					return View(availabilityPattern);
+				}
+				availabilityPattern.CreatedBy = author.EmployeeId;
 				availabilityPattern.CreatedAt = DateTime.UtcNow;
 				_context.Add(availabilityPattern);
 				await _context.SaveChangesAsync();

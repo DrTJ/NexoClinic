@@ -43,6 +43,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: InsuranceType/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
@@ -51,6 +52,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: InsuranceType/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("InsuranceTypeId,InsuranceTypeTitle,CreatedBy")] InsuranceType insuranceType)
         {
             if (ModelState.IsValid)
@@ -65,6 +67,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: InsuranceType/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -83,6 +86,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: InsuranceType/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("InsuranceTypeId,InsuranceTypeTitle,UpdatedBy")] InsuranceType insuranceType)
         {
             if (id != insuranceType.InsuranceTypeId)
@@ -127,6 +131,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: InsuranceType/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try

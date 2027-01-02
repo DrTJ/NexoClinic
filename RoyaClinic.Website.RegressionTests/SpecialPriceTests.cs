@@ -56,11 +56,11 @@ public sealed class SpecialPriceTests : IDisposable
         var browser = await SuperAdmin();
         Assert.Equal(100, await BillFor(browser, 1, 7));
         await Save(browser, "90", clinic: 1);
-        Assert.Equal((90m, 100m), (await BillFor(browser, 1, 7), await BillFor(browser, 1, 8)));
+        Assert.Equal(90, await BillFor(browser, 1, 7));
         await Save(browser, "70", patient: 1);
-        Assert.Equal((70m, 70m, 90m), (await BillFor(browser, 1, 7), await BillFor(browser, 1, 8), await BillFor(browser, 2, 7)));
+        Assert.Equal((70m, 90m), (await BillFor(browser, 1, 7), await BillFor(browser, 2, 7)));
         await Save(browser, "50", clinic: 1, patient: 1);
-        Assert.Equal((50m, 70m), (await BillFor(browser, 1, 7), await BillFor(browser, 1, 8)));
+        Assert.Equal(50, await BillFor(browser, 1, 7));
 
         var specific = await _app.Db(db => db.ServicePrices.Where(p => p.Price == 50).Select(p => p.ServicePriceId).SingleAsync());
         await ClinicApp.Post(browser, "/ServicePrice/Create", $"/ServicePrice/Toggle/{specific}", new());

@@ -45,6 +45,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Gender/Create
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public IActionResult Create()
         {
             return View();
@@ -53,6 +54,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Gender/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Create([Bind("GenderId,GenderName")] Gender gender)
         {
             if (ModelState.IsValid)
@@ -66,6 +68,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Gender/Edit/5
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -84,6 +87,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Gender/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Edit(int id, [Bind("GenderId,GenderName")] Gender gender)
         {
             if (id != gender.GenderId)
@@ -118,6 +122,7 @@ namespace RoyaClinic.Website.Controllers
         // POST: Gender/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = AuthorizationConstants.SuperAdminOnlyPolicy)]
         public async Task<IActionResult> Delete(int id)
         {
             try

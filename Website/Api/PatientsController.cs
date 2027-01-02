@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using RoyaClinic.DAL.Models;
+using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Models.Api;
 
 namespace RoyaClinic.Website.Api
@@ -18,8 +19,11 @@ namespace RoyaClinic.Website.Api
         private readonly ClinicDataContext _context;
         private readonly ILogger<PatientsController> _logger;
 
-        public PatientsController(ClinicDataContext context, ILogger<PatientsController> logger)
+        private readonly PatientRegistry _registry;
+
+        public PatientsController(ClinicDataContext context, ILogger<PatientsController> logger, PatientRegistry registry)
         {
+            _registry = registry;
             _context = context;
             _logger = logger;
         }
@@ -219,6 +223,7 @@ namespace RoyaClinic.Website.Api
                     FirstName = createDto.FirstName,
                     LastName = createDto.LastName,
                     Phone = createDto.PhoneNumber,
+                    NationalCode = createDto.NationalCode ?? "",
                     Email = createDto.Email,
                     DateOfBirth = createDto.DateOfBirth,
                     GenderId = createDto.GenderId,
@@ -232,8 +237,16 @@ namespace RoyaClinic.Website.Api
                     PatientCode = await GeneratePatientCode()
                 };
 
-                _context.Patients.Add(patient);
-                await _context.SaveChangesAsync();
+                var saved = await _registry.Save(patient, createDto.IdentityType, createDto.Reviewed);
+                if (saved.Status != RegistryStatus.Ok)
+                {
+                    return StatusCode(saved.Status switch
+                    {
+                        RegistryStatus.TooMany => 429,
+                        RegistryStatus.InvalidNumber => 400,
+                        _ => 409
+                    }, new ApiResponse<PatientDto> { Success = false, Message = saved.Message });
+                }
 
                 // Load the created patient with navigation properties
                 var createdPatient = await _context.Patients
@@ -347,7 +360,16 @@ namespace RoyaClinic.Website.Api
                 patient.InsuranceId = updateDto.InsuranceId;
                 patient.ComplementaryInsuranceId = updateDto.ComplementaryInsuranceId;
 
-                await _context.SaveChangesAsync();
+                var saved = await _registry.Save(patient, null, false);
+                if (saved.Status != RegistryStatus.Ok)
+                {
+                    return StatusCode(saved.Status switch
+                    {
+                        RegistryStatus.TooMany => 429,
+                        RegistryStatus.InvalidNumber => 400,
+                        _ => 409
+                    }, new ApiResponse<PatientDto> { Success = false, Message = saved.Message });
+                }
 
                 // Load updated patient with navigation properties
                 var updatedPatient = await _context.Patients
@@ -454,6 +476,24 @@ namespace RoyaClinic.Website.Api
         /// <summary>
         /// Generate a unique patient code
         /// </summary>
+        /// <summary>
+        /// Finds a patient of the platform by a complete national code or passport number. Only
+        /// basic information is returned. Lookups are logged and limited.
+        /// </summary>
+        [HttpPost("lookup")]
+        public async Task<IActionResult> LookupPatient([FromBody] PatientLookupDto lookup)
+        {
+            var result = await _registry.Lookup(lookup.IdentityType, lookup.IdentityNumber);
+            return result.Status switch
+            {
+                RegistryStatus.Review => Ok(new ApiResponse<PersonDto> { Success = true, Data = PersonDto.From(result.Person!) }),
+                RegistryStatus.AlreadyHere => Conflict(new ApiResponse<PersonDto> { Success = false, Message = result.Message }),
+                RegistryStatus.NotFound => NotFound(new ApiResponse<PersonDto> { Success = false, Message = result.Message }),
+                RegistryStatus.TooMany => StatusCode(429, new ApiResponse<PersonDto> { Success = false, Message = result.Message }),
+                _ => BadRequest(new ApiResponse<PersonDto> { Success = false, Message = result.Message })
+            };
+        }
+
         private async Task<string> GeneratePatientCode()
         {
             var year = DateTime.Now.Year;

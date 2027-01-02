@@ -18,6 +18,8 @@ public partial class ClinicDataContext
         modelBuilder.Entity<Position>().Property(e => e.Id).ValueGeneratedOnAdd();
         modelBuilder.Entity<BankAccount>().Property(e => e.Id).ValueGeneratedOnAdd();
 
+        ConfigureClinics(modelBuilder);
+
         modelBuilder.Entity<ServicePrice>(entity =>
         {
             // One price for each combination, counting "any clinic" and "any patient" as values.

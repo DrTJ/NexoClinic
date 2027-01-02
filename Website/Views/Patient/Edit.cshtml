@@ -34,6 +34,10 @@
                     <form asp-action="Edit">
                         <div class="card-body">
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            @if (ViewBag.RegistryMessage != null)
+                            {
+                                <div class="alert alert-info">@ViewBag.RegistryMessage</div>
+                            }
                             <input type="hidden" asp-for="PatientId" />
                             
                             <h5 class="text-primary border-bottom pb-2 mb-3">اطلاعات اولیه</h5>
@@ -47,11 +51,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="NationalCode" class="control-label">کد ملی <span class="text-danger">*</span></label>
-                                        <input asp-for="NationalCode" class="form-control" maxlength="20" />
-                                        <span asp-validation-for="NationalCode" class="text-danger"></span>
-                                    </div>
+                                    <partial name="_Identity" />
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
