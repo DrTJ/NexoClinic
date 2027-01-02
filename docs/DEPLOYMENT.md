@@ -8,11 +8,12 @@ copy the data from the old site's "پایگاه داده" page.
 
 ## The first time
 
-1. On your computer: `cp Scripts/config/deploy.env.example Scripts/config/deploy.env`, and fill in the domain, the server's
+1. On your computer: `cp Scripts/config/deploy.env.example Scripts/config/deploy.env`, and fill in the server's
    address and a database password (`openssl rand -hex 24`). This file is never committed.
-2. Point the domain to the server.
+2. In the DNS settings of `nexolyne.com`, add an `A` record named `clinic` with the server's IP address. The other records,
+   and the main website, stay as they are.
 3. `bash Scripts/deploy-from-local.sh --setup --tls`
-4. **Open `https://<your domain>/Account/Register` at once.** The first person to register becomes the super admin.
+4. **Open `https://clinic.nexolyne.com/Account/Register` at once.** The first person to register becomes the super admin.
 5. On the server: `sudo bash /opt/nexoclinic/Scripts/backup.sh --schedule`, and copy the password from
    `/etc/nexoclinic/backup.password` to your password manager. Without it, no backup can be opened.
 
