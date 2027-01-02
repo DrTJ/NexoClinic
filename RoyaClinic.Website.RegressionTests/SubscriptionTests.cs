@@ -74,7 +74,8 @@ public sealed class SubscriptionTests : IDisposable
         Assert.Equal(9, Math.Round((trial.EndsAt!.Value - trial.StartsAt!.Value).TotalDays));
 
         await Expire(clinic);
-        Assert.True(await Blocked(mina));
+        Assert.False(await Blocked(mina));
+        Assert.Contains("تمدید اشتراک", await mina.GetStringAsync("/Patient"));
     }
 
     [Fact]
@@ -90,8 +91,40 @@ public sealed class SubscriptionTests : IDisposable
         await Owner(owner, "Record", new() { ["clinicId"] = $"{clinic}", ["planId"] = $"{plan}", ["note"] = "cash" });
         Assert.False(await Blocked(nurse));
         Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/v1/Patients")).StatusCode);
-        await Owner(owner, "Block/" + clinic, new());
-        Assert.True(await Blocked(nurse));
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/v1/Patients")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task After_a_subscription_ends_records_can_be_read_and_exported_but_not_changed(bool blockedByOwner)
+    {
+        var (owner, plan) = await Platform();
+        var (mina, clinic) = await SignUp();
+        var fields = new Dictionary<string, string> { ["clinicId"] = $"{clinic}", ["planId"] = $"{plan}", ["days"] = "9" };
+        await Owner(owner, "Trial", fields);
+        await _app.Db(async db =>
+        {
+            db.Departments.Add(new Department { DepartmentId = 50, ClinicId = clinic, ClinicBranchId = await db.ClinicBranches.Where(b => b.ClinicId == clinic).Select(b => b.ClinicBranchId).SingleAsync(), DepartmentTitle = "D" });
+            return await db.SaveChangesAsync();
+        });
+        var api = await _app.ApiClientIn(clinic, "app", "Admin");
+        if (blockedByOwner) await Owner(owner, "Block/" + clinic, new()); else await Expire(clinic);
+
+        foreach (var page in new[] { "/Patient", "/Bill", "/Appointment", "/Service", "/Patient/Export", "/Bill/Export", "/Appointment/Export" })
+            Assert.Equal((page, HttpStatusCode.OK), (page, (await mina.GetAsync(page)).StatusCode));
+        Assert.Contains("\"success\":true", await (await ClinicApp.Post(mina, "/Service/Create", "/Search/GlobalSearch", new() { ["query"] = "abc" })).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await api.GetAsync("/api/v1/Patients")).StatusCode);
+
+        var service = new Dictionary<string, string> { ["DepartmentId"] = "50", ["Name"] = "new", ["Description"] = "d", ["Category"] = "c", ["Price"] = "10", ["Duration"] = "30", ["IsActive"] = "true" };
+        var refused = await ClinicApp.Post(mina, "/Service/Create", "/Service/Create", service);
+        Assert.Equal("/Subscription", refused.Headers.Location?.ToString());
+        Assert.Equal(HttpStatusCode.PaymentRequired, (await api.PostAsync("/api/v1/Patients", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode);
+        Assert.Equal(0, await _app.Db(db => db.Services.CountAsync()));
+
+        await Owner(owner, "Record", fields);
+        await ClinicApp.Post(mina, "/Service/Create", "/Service/Create", service);
+        Assert.Equal(1, await _app.Db(db => db.Services.CountAsync()));
     }
 
     [Fact]

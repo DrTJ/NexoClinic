@@ -12,9 +12,16 @@ namespace RoyaClinic.Website.Filters
     {
     }
 
+    /// <summary>For an action that is sent as a form but only reads, such as a search or an export.</summary>
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class ReadsOnlyAttribute : Attribute
+    {
+    }
+
     /// <summary>
     /// Blocks a clinic without a running subscription, in the pages and in the API. Its records are
-    /// kept. The super admin is never blocked.
+    /// kept, and after a subscription has ended they can still be read and exported. This relies on GET
+    /// actions not changing records. The super admin is never blocked.
     /// </summary>
     public class SubscriptionFilter : IAsyncActionFilter
     {
@@ -37,8 +44,23 @@ namespace RoyaClinic.Website.Filters
                 await next();
                 return;
             }
-            context.Result = context.HttpContext.Request.Path.StartsWithSegments("/api")
-                ? new ObjectResult(new { success = false, message = "The clinic has no active subscription" }) { StatusCode = StatusCodes.Status402PaymentRequired }
+            var request = context.HttpContext.Request;
+            var ended = await _subscriptions.HasEnded();
+            if (ended && (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)
+                || context.ActionDescriptor.EndpointMetadata.OfType<ReadsOnlyAttribute>().Any()))
+            {
+                await next();
+                return;
+            }
+            const string message = "اشتراک کلینیک تمام شده است. اطلاعات را می‌توانید ببینید و خروجی بگیرید، اما نه تغییر دهید";
+            if (ended && context.Controller is Controller page)
+            {
+                page.TempData["ErrorMessage"] = message;
+            }
+            // Scripts would take the page after a redirect for a success.
+            var script = request.Headers.XRequestedWith == "XMLHttpRequest" || request.HasJsonContentType();
+            context.Result = script || request.Path.StartsWithSegments("/api")
+                ? new ObjectResult(new { success = false, message = script ? message : "The clinic has no active subscription" }) { StatusCode = StatusCodes.Status402PaymentRequired }
                 : new RedirectToActionResult("Index", "Subscription", null);
         }
     }

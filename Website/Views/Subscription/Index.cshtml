@@ -3,8 +3,8 @@
 @model SubscriptionPageViewModel
 @{
     ViewData["Title"] = "اشتراک کلینیک";
-    var blocked = Model.Current == null;
-    // A blocked clinic cannot use the menus, so it does not see them.
+    // A clinic that never had a subscription cannot use the menus, so it does not see them.
+    var blocked = Model.Current == null && !Model.HasEnded;
     Layout = blocked ? "~/Views/Shared/_AuthLayout.cshtml" : "~/Views/Shared/_DashboardLayout.cshtml";
 }
 
@@ -20,13 +20,13 @@
                 <div class="alert alert-@kind">@message</div>
             }
         }
-        <p>@(Model.History.Count > 0 ? "اشتراک کلینیک تمام شده است. اطلاعات شما حفظ می‌شود و با خرید اشتراک دوباره در دسترس است." : "ثبت‌نام کامل است. با خرید اشتراک، کلینیک فعال می‌شود.")</p>
+        <p>ثبت‌نام کامل است. با خرید اشتراک، کلینیک فعال می‌شود.</p>
     }
-    else
+    else if (Model.Current != null)
     {
         <div class="card">
             <div class="card-body">
-                <h2 class="h5">@Model.Current!.PlanName @(Model.Current.Kind == SubscriptionKind.Trial && Model.Current.EndsAt?.Year < 2100 ? "(آزمایشی)" : "")</h2>
+                <h2 class="h5">@Model.Current.PlanName @(Model.Current.Kind == SubscriptionKind.Trial && Model.Current.EndsAt?.Year < 2100 ? "(آزمایشی)" : "")</h2>
                 <p class="mb-1">پایان: @SubscriptionDisplay.Until(Model.PaidUntil)</p>
                 <p class="mb-1">خدمات فعال: @Model.Usage.Services از @(Model.Current.MaxServices?.ToString() ?? "نامحدود")</p>
                 <p class="mb-0">فضای فایل: @((Model.Usage.StorageBytes / 1048576m).ToString("0.#")) مگابایت از @(Model.Current.StorageMb == null ? "نامحدود" : $"{Model.Current.StorageMb} مگابایت")</p>
@@ -50,7 +50,7 @@
     else
     {
         <h2 class="h5 mt-4">@(blocked ? "اشتراک خود را انتخاب کنید" : "تمدید یا تغییر")</h2>
-        @if (!blocked && Model.Current!.Kind == SubscriptionKind.Paid)
+        @if (Model.Current?.Kind == SubscriptionKind.Paid)
         {
             <p class="text-muted">دوره جدید بعد از پایان دوره فعلی شروع می‌شود.</p>
         }

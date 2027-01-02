@@ -83,7 +83,9 @@ that script shows how to make an existing user the super admin.
   super admin gives it a trial. The first account of a new installation must be the super admin, so sign-up opens after that.
 - If a payment company is in use, clinics pay online. If not, they enter the details of their bank transfer, and the super
   admin confirms it under "اشتراک کلینیک‌ها".
-- A blocked clinic keeps its records. Its pages lead to the subscription page, and the API answers 402. Pages that must stay
-  open have `[AllowWithoutSubscription]`.
+- A clinic that never had a subscription only reaches the subscription page. After a subscription ends, or the super admin
+  blocks it, the clinic can still read and export its records, but not change them. The API answers 402 to refused calls.
+- This means that a GET action must not change records. Mark a POST action that only reads with `[ReadsOnly]`, and a page that
+  must work without any subscription with `[AllowWithoutSubscription]`.
 - Clinics that exist before the upgrade get a subscription without an end, so nobody is blocked by it.
 - Existing SQL Server databases need script 23.

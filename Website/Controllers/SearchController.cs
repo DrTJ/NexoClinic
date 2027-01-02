@@ -24,6 +24,7 @@ namespace RoyaClinic.Website.Controllers
 
         // POST: Search/GlobalSearch
         [HttpPost]
+        [RoyaClinic.Website.Filters.ReadsOnly]
         public async Task<IActionResult> GlobalSearch(string query, string? entityTypes = null)
         {
             if (string.IsNullOrWhiteSpace(query))
@@ -72,6 +73,7 @@ namespace RoyaClinic.Website.Controllers
 
         // POST: Search/AdvancedFilter
         [HttpPost]
+        [RoyaClinic.Website.Filters.ReadsOnly]
         public async Task<IActionResult> AdvancedFilter(
             string entityType,
             string filters,

@@ -35,6 +35,8 @@ namespace RoyaClinic.Website.Models
     {
         public string ClinicTitle { get; set; } = "";
         public ClinicSubscription? Current { get; set; }
+        /// <summary>It had a subscription before, so its records can be read.</summary>
+        public bool HasEnded { get; set; }
         public DateTime? PaidUntil { get; set; }
         public ClinicSubscription? WaitingTransfer { get; set; }
         public SubscriptionUsage Usage { get; set; } = new(0, 0);

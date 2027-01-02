@@ -88,7 +88,7 @@
                     }
                     @if (row.Current != null)
                     {
-                        <form asp-action="Block" asp-route-id="@row.Clinic.ClinicId" method="post" onsubmit="return confirm('کاربران این کلینیک همین حالا قفل می‌شوند و دوره‌های پرداخت‌شده آن هم پایان می‌یابد. ادامه می‌دهید؟');">
+                        <form asp-action="Block" asp-route-id="@row.Clinic.ClinicId" method="post" onsubmit="return confirm('کاربران این کلینیک از همین حالا فقط می‌توانند اطلاعات را ببینند و خروجی بگیرند، و دوره‌های پرداخت‌شده آن هم پایان می‌یابد. ادامه می‌دهید؟');">
                             <button type="submit" class="btn btn-link text-danger btn-sm p-0">قفل کردن</button>
                         </form>
                     }

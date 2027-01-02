@@ -40,6 +40,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 ClinicTitle = await _context.Clinics.Where(c => c.ClinicId == clinicId).Select(c => c.ClinicTitle).SingleAsync(),
                 Current = await _subscriptions.Current(),
+                HasEnded = await _subscriptions.HasEnded(),
                 PaidUntil = await _subscriptions.PaidUntil(clinicId),
                 WaitingTransfer = await _context.ClinicSubscriptions.AsNoTracking()
                     .FirstOrDefaultAsync(s => s.Status == SubscriptionStatus.Pending && s.OnlinePaymentId == null),

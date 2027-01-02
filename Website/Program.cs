@@ -54,7 +54,8 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<ExcludeNavigationPropertiesAttribute>();
     options.Filters.Add<ClinicBoundaryFilter>();
-    options.Filters.Add<SubscriptionFilter>();
+    // Before the API checks the form (-2000), so that a blocked clinic gets the real reason.
+    options.Filters.Add<SubscriptionFilter>(-3000);
 });
 
 // Add session support

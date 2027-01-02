@@ -31,6 +31,14 @@ namespace RoyaClinic.Website.Services
             return _current.Value.Subscription;
         }
 
+        /// <summary>
+        /// True if the clinic once had a subscription and now has none. It may still read and export its
+        /// records, but not change them. A clinic that never had one has nothing to read.
+        /// </summary>
+        public async Task<bool> HasEnded() => _scope.ClinicId is int id && await Current() == null
+            && await _context.ClinicSubscriptions.IgnoreQueryFilters()
+                .AnyAsync(s => s.ClinicId == id && s.Status == SubscriptionStatus.Active && s.StartsAt <= DateTime.UtcNow);
+
         /// <summary>When the clinic will be blocked, counting periods that are already paid for.</summary>
         public async Task<DateTime?> PaidUntil(int clinicId) => await _context.ClinicSubscriptions.IgnoreQueryFilters()
             .Where(s => s.ClinicId == clinicId && s.Status == SubscriptionStatus.Active && s.EndsAt > DateTime.UtcNow)

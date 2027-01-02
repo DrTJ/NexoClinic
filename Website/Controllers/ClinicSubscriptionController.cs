@@ -104,7 +104,7 @@ namespace RoyaClinic.Website.Controllers
         public async Task<IActionResult> Block(int id)
         {
             await _subscriptions.Block(id, UserId);
-            return Done("کلینیک قفل شد. اطلاعات آن حفظ می‌شود");
+            return Done("کلینیک قفل شد. فقط می‌تواند اطلاعات خود را ببیند و خروجی بگیرد");
         }
 
         private async Task<Plan?> Find(int clinicId, int planId) =>
