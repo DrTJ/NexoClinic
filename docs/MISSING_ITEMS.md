@@ -17,6 +17,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
 | Separate clinics, with patients shared by national code | Ready for review, upgrade script not yet run on SQL Server | 6 |
 | Payment and SMS companies, chosen or switched off by the super admin | Ready for review, not yet tried with real accounts | 7 |
+| Server scripts from TuTurno: deploy, backup and checks | Ready for review, not yet run on a real server | 8 |
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
 | Clinic sign-up, subscriptions, payment and trials | Designed for mobile, not built | |
 
@@ -84,6 +85,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Test everything against a copy of SQL Server.
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
+- [ ] Automatic upgrades for PostgreSQL. Until then, a deploy stops when a new version needs new tables or columns.
+- [ ] Try the server scripts on a real Fedora server (pull request 8).
 - [ ] Run upgrade scripts 18 to 22 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
