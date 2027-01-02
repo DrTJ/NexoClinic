@@ -15,6 +15,8 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Adjustable currency, set by the super admin | Ready for review | 3 |
 | Choose SQL Server or PostgreSQL from the settings, by the super admin | Ready for review, not yet tested on SQL Server | 4 |
 | Different prices per clinic and per patient, set by the super admin | Ready for review | 5 |
+| Separate clinics, with patients shared by national code | Ready for review, upgrade script not yet run on SQL Server | 6 |
+| Mobile apps for patients (Android and iPhone) | Planned, see EXPECTATIONS item 6 | |
 
 ## How the system fits together
 
@@ -47,7 +49,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 ## Forms that do not save properly
 
 - [ ] Employees and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
-- [ ] Editing a city, state, clinic, position, bank account, insurance type or complementary insurance clears its creation date. SQL Server is likely to refuse the save.
+- [x] Editing a city, state, clinic, position and other lists no longer clears the creation date (pull request 6).
 - [ ] Editing an appointment status clears its English name.
 - [x] New visits, and more than one new department, position or bank account (pull request 5).
 
@@ -79,6 +81,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Test everything against a copy of SQL Server.
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
+- [ ] Run upgrade scripts 18 to 21 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
 - [ ] Automated builds, health checks, error monitoring and tested backups.

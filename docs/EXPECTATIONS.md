@@ -2,12 +2,12 @@
 
 The owner's expectations, each checked against the code. Started 1 January 2027. More items will be added as they are defined.
 
-**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 5 included.
+**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 6 included.
 
 | # | Expectation | Status today |
 | --- | --- | --- |
-| 1 | One website serves any number of clinics, each with its own login | Partly there |
-| 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Missing |
+| 1 | One website serves any number of clinics, each with its own login | Built, in review |
+| 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built, in review |
 | 2 | Clinics have subscriptions | Missing |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Missing |
@@ -18,14 +18,15 @@ The owner's expectations, each checked against the code. Started 1 January 2027.
 
 Staff open one website, sign in with their own account, and reach their own clinic's dashboard. They only see their own clinic's records.
 
-- ◐ **Clinics and branches.** Both exist, and appointments, visits, bills, employees and departments are linked to them.
-- ☐ **Each user belongs to a clinic.** Accounts have no clinic today. Any staff member can pick any branch.
-- ☐ **Records are separated.** Only the appointment and bill lists are filtered by branch. Every other page and the API show all clinics together.
-- ☐ **Everything that needs an owner has one.** Rooms, services, bank accounts, the waitlist, documents, notifications and the audit log are not linked directly to a clinic.
-- ☐ **Roles inside a clinic.** An administrator today manages the whole system. Each clinic needs its own administrator, and only the super admin should see all clinics.
-- ☐ **Sign up.** A way to add a clinic together with its first administrator.
-- ☐ **Rules that count per clinic.** A staff email or licence number can only be used once in the whole system today. A doctor must be able to work in two clinics.
-- ☐ **Proof.** Automated tests that one clinic can never open another clinic's records, files or API data.
+- ☑ **Each user belongs to a clinic.** The super admin can move an account, which ends its sign-in at once.
+- ☑ **Records are separated** in every page, search, export and the API. The data layer enforces it, so a new page cannot forget it.
+- ☑ **Everything that needs an owner has one,** including rooms, services, bank accounts, documents and the audit log.
+- ☑ **Roles inside a clinic.** An administrator only manages their own clinic's accounts. The super admin chooses which clinic to work in.
+- ☑ **Lists used by every clinic,** such as cities and insurances, are changed by the super admin only.
+- ◐ **Add a clinic.** The super admin adds it with a first branch, then adds its administrator. One form for both is still missing.
+- ☑ **Rules that count per clinic.** The same doctor can be registered in two clinics. Each needs a sign-in with its own email.
+- ☐ **Pause or close a clinic.** Comes with subscriptions.
+- ☑ **Proof.** Automated tests try to open and change another clinic's records through pages, forms and the API.
 
 ## 1a. Patients shared by the platform, history private to each clinic
 
@@ -42,18 +43,19 @@ Decided by the owner. A patient has one registration on the platform. Each clini
 | | Bills, payments and special prices |
 | | Notes and the clinic's own patient number |
 
-- ☐ **One registration for each national code.** The code is optional today, is not checked, and can be used twice.
-- ☐ **Find by national code.** The full code is needed. Nothing shows for a partial code, a name or a phone number.
-- ☐ **Hidden until then.** A clinic's patient list and search only show its own patients.
-- ☐ **Add to this clinic.** After the code is found, the patient joins the clinic with an empty history.
-- ☐ **Separate history.** The medical history and notes are stored on the patient today, so every clinic would see them. They move to the clinic's own record.
-- ☐ **Do not reveal where else they go.** Clinic B is not told that the patient was registered by clinic A.
-- ☐ **Protection against guessing.** National codes can be guessed. Limit the number of lookups and log who looked up which code.
-- ☐ **Existing patients.** Merge duplicates with the same code, and ask for a code where it is missing.
+- ☑ **One registration for each national code.** The code is checked, and can be used once in each clinic.
+- ☑ **Find by national code or passport number.** Nothing shows for a partial number, a name or a phone number.
+- ☑ **Hidden until then.** A clinic's patient list and search only show its own patients.
+- ☑ **Add to this clinic.** The basic information is filled in, and the patient starts with an empty history.
+- ☑ **Separate history.** History, notes and the clinic's patient number belong to the clinic's own record.
+- ☑ **Do not reveal where else they go.** Clinic B only learns that the patient is registered on the platform.
+- ☑ **Protection against guessing.** 30 lookups an hour for each user and 300 a day for each clinic, all logged.
+- ☑ **Corrections reach every clinic,** and each clinic's log shows who made them.
+- ◐ **Existing patients.** Correct, unique codes are linked by the upgrade script. Duplicates are not merged yet.
 
 Still to decide:
 
-- [ ] Insurance, date of birth, gender, father's name and emergency contact: shared or private? Suggested: date of birth, gender and father's name are shared, the rest is private.
+- [ ] Built as suggested, please confirm: date of birth, gender and father's name are shared. Insurance and emergency contact are private.
 - [x] If clinic B corrects the address, it changes for clinic A too, with a log of who changed it.
 - [x] Patients without a national code use a passport number, or are registered in one clinic only.
 - [ ] Is the national code enough, or should the patient also confirm with a code sent to their phone? Suggested: the national code first, and the phone code once SMS works.
@@ -136,7 +138,7 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 
 ## Suggested order
 
-1. Separate the clinics (item 1). Everything else depends on it.
+1. Separate the clinics (items 1 and 1a). Built, pull request 6.
 2. Subscriptions (item 2).
 3. Brand and print header (items 3 and 4), including repairing the reports.
 4. History requests and patient accounts in the API and website (item 6).
