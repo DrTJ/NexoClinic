@@ -69,7 +69,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Check existing prices: any that were typed in as rial now read ten times too high.
 - [x] Different prices per clinic and per patient (pull request 5).
 - [ ] Mark a planned visit as completed. Visits dated in the future cannot be billed until there is a button for it.
-- [ ] Save more than one patient without an email. The database refuses a second one.
+- [x] Save more than one patient without an email (pull request 6).
 - [x] Let the super admin choose SQL Server or PostgreSQL for this server (pull request 4).
 - [ ] Test the copy from SQL Server to PostgreSQL on a test database.
 - [ ] Clinic address and phone in messages are placeholders.
