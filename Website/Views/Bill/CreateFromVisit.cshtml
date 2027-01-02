@@ -37,11 +37,11 @@
                         <dt class="col-sm-4">خدمات</dt>
                         <dd class="col-sm-8">@string.Join("، ", Model.PatientVisitServices.Select(s => s.Service.Name))</dd>
                         <dt class="col-sm-4">مبلغ کل</dt>
-                        <dd class="col-sm-8">@Money.Format(Model.PatientVisitServices.Sum(s => s.Service.Price))</dd>
+                        <dd class="col-sm-8">@Money.Format(ViewBag.TotalCost)</dd>
                         <dt class="col-sm-4">سهم بیمه</dt>
                         <dd class="col-sm-8">@Money.Format(ViewBag.InsuranceCoverage)</dd>
                         <dt class="col-sm-4">سهم بیمار</dt>
-                        <dd class="col-sm-8"><strong>@Money.Format(Model.PatientVisitServices.Sum(s => s.Service.Price) - ViewBag.InsuranceCoverage)</strong></dd>
+                        <dd class="col-sm-8"><strong>@Money.Format(ViewBag.TotalCost - ViewBag.InsuranceCoverage)</strong></dd>
                         </dl>
                     </div>
                     <div class="card-footer">

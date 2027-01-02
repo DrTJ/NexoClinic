@@ -13,8 +13,8 @@ internal static class TestData
 
     public static Patient Patient(long id) => new()
     {
-        PatientId = id, FirstName = "Patient", LastName = "Test", NationalCode = "", PatientCode = "P1",
-        Email = "", Phone = "1", DateOfBirth = new DateOnly(1990, 1, 1), DateOfBirthShamsi = "",
+        PatientId = id, FirstName = "Patient", LastName = "Test", NationalCode = $"{id}", PatientCode = $"P{id}",
+        Email = $"p{id}@example.test", Phone = $"{id}", DateOfBirth = new DateOnly(1990, 1, 1), DateOfBirthShamsi = "",
         Notes = "", EmergencyContact = "", EmergencyPhone = ""
     };
 

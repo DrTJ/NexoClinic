@@ -22,9 +22,11 @@ namespace RoyaClinic.Website.Api
         private readonly ILogger<AppointmentsController> _logger;
 
         private readonly MoneyService _money;
+        private readonly PriceService _prices;
 
-        public AppointmentsController(ClinicDataContext context, AppointmentService appointmentService, ILogger<AppointmentsController> logger, MoneyService money)
+        public AppointmentsController(ClinicDataContext context, AppointmentService appointmentService, ILogger<AppointmentsController> logger, MoneyService money, PriceService prices)
         {
+            _prices = prices;
             _money = money;
             _context = context;
             _appointmentService = appointmentService;
@@ -57,6 +59,7 @@ namespace RoyaClinic.Website.Api
                 ServiceId = a.ServiceId,
                 ServiceName = a.Service.Name,
                 ServicePrice = a.Service.Price,
+                ClinicBranchId = a.ClinicBranchId,
                 ServiceDurationMinutes = a.Service.Duration,
                 EmployeeId = a.EmployeeId,
                 EmployeeName = a.Employee != null ? $"{a.Employee.FirstName} {a.Employee.LastName}" : null,
@@ -70,7 +73,9 @@ namespace RoyaClinic.Website.Api
                 TreatmentNotes = a.TreatmentNotes,
                 CreatedAt = a.CreatedAt
             }).ToListAsync();
-                appointments.ForEach(a => a.ServicePrice = _money.FromStored(a.ServicePrice));
+                var prices = await _prices.Load(appointments.Select(a => a.PatientId).ToArray());
+                appointments.ForEach(a => a.ServicePrice = _money.FromStored(
+                    prices.Get(a.ServiceId, a.ServicePrice, a.PatientId, a.ClinicBranchId)));
 
                 return Ok(new ApiResponse<IEnumerable<AppointmentDto>>
                 {
@@ -119,7 +124,9 @@ namespace RoyaClinic.Website.Api
                 PatientName = $"{appointment.Patient.FirstName} {appointment.Patient.LastName}",
                 ServiceId = appointment.ServiceId,
                 ServiceName = appointment.Service.Name,
-                ServicePrice = _money.FromStored(appointment.Service.Price),
+                ServicePrice = _money.FromStored((await _prices.Load(appointment.PatientId))
+                    .Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId)),
+                ClinicBranchId = appointment.ClinicBranchId,
                 ServiceDurationMinutes = appointment.Service.Duration,
                 EmployeeId = appointment.EmployeeId,
                 EmployeeName = appointment.Employee != null ? $"{appointment.Employee.FirstName} {appointment.Employee.LastName}" : null,

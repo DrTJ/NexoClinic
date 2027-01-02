@@ -1,0 +1,91 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model IEnumerable<ServicePrice>
+@{
+    ViewData["Title"] = "قیمت‌های ویژه";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0">@ViewData["Title"]</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">قیمت متفاوت برای هر کلینیک یا بیمار</h3>
+                <div class="card-tools">
+                    <a asp-action="Create" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> قیمت جدید</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">ترتیب اولویت: قیمت بیمار در همین کلینیک، قیمت بیمار، قیمت کلینیک، قیمت عمومی خدمت. صورتحساب‌های صادر شده تغییر نمی‌کنند.</p>
+                <form asp-action="Index" method="get" class="mb-3">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label for="serviceId">خدمت</label>
+                            <select id="serviceId" name="serviceId" class="form-control" asp-items="ViewBag.Services"><option value="">همه</option></select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="clinicId">کلینیک</label>
+                            <select id="clinicId" name="clinicId" class="form-control" asp-items="ViewBag.Clinics"><option value="">همه</option></select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="patientId">بیمار</label>
+                            <select id="patientId" name="patientId" class="form-control" asp-items="ViewBag.Patients"><option value="">همه</option></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> نمایش</button>
+                    <a asp-action="Index" class="btn btn-secondary">پاک کردن فیلترها</a>
+                </form>
+                @if (!Model.Any())
+                {
+                    <p class="text-center text-muted py-4">قیمت ویژه‌ای یافت نشد.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead><tr><th>خدمت</th><th>کلینیک</th><th>بیمار</th><th>قیمت عمومی</th><th>قیمت ویژه</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                            <tbody>
+                                @foreach (var price in Model)
+                                {
+                                    <tr>
+                                        <td>@price.Service.Name</td>
+                                        <td>@(price.Clinic?.ClinicTitle ?? "همه کلینیک‌ها")</td>
+                                        <td>@(price.Patient == null ? "همه بیماران" : $"{price.Patient.FirstName} {price.Patient.LastName}")</td>
+                                        <td>@Money.Format(price.Service.Price)</td>
+                                        <td><strong>@Money.Format(price.Price)</strong></td>
+                                        <td><span class="badge @(price.IsActive ? "badge-success" : "badge-secondary")">@(price.IsActive ? "فعال" : "غیرفعال")</span></td>
+                                        <td class="text-nowrap">
+                                            <form asp-action="Toggle" asp-route-id="@price.ServicePriceId" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-secondary btn-sm">@(price.IsActive ? "غیرفعال کردن" : "فعال کردن")</button>
+                                            </form>
+                                            <a asp-action="Edit" asp-route-id="@price.ServicePriceId" class="btn btn-warning btn-sm">ویرایش</a>
+                                            <form asp-action="Delete" asp-route-id="@price.ServicePriceId" method="post" class="d-inline" onsubmit="return confirm('این قیمت ویژه حذف شود؟');">
+                                                <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

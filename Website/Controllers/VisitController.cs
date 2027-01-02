@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -18,9 +19,11 @@ namespace RoyaClinic.Website.Controllers
         private readonly VisitService _visitService;
         private readonly BillingService _billingService;
         private readonly WorkflowService _workflowService;
+        private readonly PriceService _prices;
 
-        public VisitController(ClinicDataContext context, VisitService visitService, BillingService billingService, WorkflowService workflowService)
+        public VisitController(ClinicDataContext context, VisitService visitService, BillingService billingService, WorkflowService workflowService, PriceService prices)
         {
+            _prices = prices;
             _context = context;
             _visitService = visitService;
             _billingService = billingService;
@@ -85,10 +88,15 @@ namespace RoyaClinic.Website.Controllers
                     VisitDateTime = v.VisitDateTime,
                     Description = v.Description,
                     ServicesReceivedSummary = v.ServicesReceivedSummary,
-                    HasPrescription = !string.IsNullOrEmpty(v.PrescriptionCode),
-                    VisitDuration = _visitService.CalculateVisitDuration(v.VisitId).Result // Note: This is synchronous for simplicity
+                    HasPrescription = !string.IsNullOrEmpty(v.PrescriptionCode)
                 })
                 .ToListAsync();
+
+            // After the list is read: PostgreSQL allows one open query per connection.
+            foreach (var visit in visitViewModels)
+            {
+                visit.VisitDuration = await _visitService.CalculateVisitDuration(visit.VisitId);
+            }
 
             // ViewBag for filters
             ViewBag.SearchString = searchString;
@@ -135,6 +143,7 @@ namespace RoyaClinic.Website.Controllers
                 return NotFound();
             }
 
+            var prices = await _prices.Load(visit.PatientId);
             var viewModel = new VisitDetailsViewModel
             {
                 VisitId = visit.VisitId,
@@ -156,11 +165,11 @@ namespace RoyaClinic.Website.Controllers
                     ServiceId = pvs.ServiceId,
                     ServiceName = pvs.Service.Name,
                     Quantity = 1, // Default quantity since not tracked in PatientVisitService
-                    UnitPrice = pvs.Service.Price,
-                    TotalPrice = pvs.Service.Price,
+                    UnitPrice = prices.Get(pvs.Service, visit.PatientId, visit.ClinicBranchId),
+                    TotalPrice = prices.Get(pvs.Service, visit.PatientId, visit.ClinicBranchId),
                     Notes = pvs.Description
                 }).ToList(),
-                TotalCost = visit.PatientVisitServices.Sum(pvs => pvs.Service.Price)
+                TotalCost = prices.Total(visit)
             };
 
             // Check if bill exists for this visit
@@ -257,8 +266,7 @@ namespace RoyaClinic.Website.Controllers
             {
                 try
                 {
-                    // TODO: Get current user ID
-                    long currentUserId = 0;
+                    var currentUserId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
                     Visit visit;
 
@@ -277,11 +285,20 @@ namespace RoyaClinic.Website.Controllers
                             AppointmentId = null,
                             VisitTypeId = model.VisitTypeId,
                             VisitDateTime = model.VisitDateTime,
-                            Description = model.Description,
+                            Description = model.Description ?? "",
                             PrescriptionCode = null,
                             PrescriptionDetails = "",
                             AdditionalNotes = "",
-                            ServicesReceivedSummary = ""
+                            ServicesReceivedSummary = "",
+                            Diagnosis = "",
+                            Treatment = "",
+                            VisitStatus = model.VisitDateTime <= DateTime.Now ? "Completed" : "Scheduled",
+                            ClinicBranchId = await _context.Employees
+                                .Where(e => e.EmployeeId == model.PractitionerId)
+                                .Select(e => e.ClinicBranchId)
+                                .FirstOrDefaultAsync(),
+                            CreatedAt = DateTime.UtcNow,
+                            CreatedBy = currentUserId
                         };
 
                         _context.Visits.Add(visit);
@@ -502,6 +519,7 @@ namespace RoyaClinic.Website.Controllers
 
             var statistics = await _visitService.GetPatientVisitStatistics(patientId.Value);
 
+            var prices = await _prices.Load(patientId.Value);
             var viewModel = new PatientVisitHistoryViewModel
             {
                 PatientId = patient.PatientId,
@@ -518,7 +536,7 @@ namespace RoyaClinic.Website.Controllers
                     VisitTypeName = v.VisitType.TypeName,
                     Description = v.Description,
                     ServicesCount = v.PatientVisitServices.Count,
-                    TotalCost = v.PatientVisitServices.Sum(pvs => pvs.Service.Price),
+                    TotalCost = prices.Total(v),
                     HasPrescription = !string.IsNullOrEmpty(v.PrescriptionCode)
                 }).ToList()
             };

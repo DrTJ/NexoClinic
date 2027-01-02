@@ -45,7 +45,7 @@
                                     <td>@item.Gender</td>
                                     <td>@item.TotalVisits</td>
                                     <td>@item.TotalAppointments</td>
-                                    <td>@item.TotalSpent.ToString("N0")</td>
+                                    <td>@Money.Format(item.TotalSpent)</td>
                                     <td>@(item.LastVisitDate?.ToString("yyyy/MM/dd") ?? "N/A")</td>
                                     <td>@item.VisitsPerMonth.ToString("F1")</td>
                                 </tr>

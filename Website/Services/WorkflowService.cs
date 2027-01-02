@@ -10,9 +10,11 @@ namespace RoyaClinic.Website.Services
         private readonly ClinicDataContext _context;
         private readonly VisitService _visitService;
         private readonly BillingService _billingService;
+        private readonly PriceService _prices;
 
-        public WorkflowService(ClinicDataContext context, VisitService visitService, BillingService billingService)
+        public WorkflowService(ClinicDataContext context, VisitService visitService, BillingService billingService, PriceService prices)
         {
+            _prices = prices;
             _context = context;
             _visitService = visitService;
             _billingService = billingService;
@@ -327,7 +329,7 @@ namespace RoyaClinic.Website.Services
                 BillId = bill?.Id,
                 BillNumber = bill?.BillNumber,
                 BillStatus = bill?.BillStatus.StatusName,
-                TotalCost = appointment.Visit?.PatientVisitServices.Sum(pvs => pvs.Service?.Price ?? 0) ?? 0
+                TotalCost = appointment.Visit == null ? 0 : (await _prices.Load(appointment.PatientId)).Total(appointment.Visit)
             };
 
             return status;

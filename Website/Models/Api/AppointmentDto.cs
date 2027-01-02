@@ -10,6 +10,7 @@ namespace RoyaClinic.Website.Models.Api
         public long ServiceId { get; set; }
         public string ServiceName { get; set; } = string.Empty;
         public decimal ServicePrice { get; set; }
+        public int ClinicBranchId { get; set; }
         public int ServiceDurationMinutes { get; set; }
         public long? EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
