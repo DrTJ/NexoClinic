@@ -11,7 +11,7 @@ The owner's expectations, each checked against the code. Started 1 January 2027.
 | 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built. Patients designed |
 | 2 | Clinics choose a subscription, pay, or get a trial | Built |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
-| 4 | Printed pages and reports carry the clinic's name | Missing |
+| 4 | Printed pages and reports carry the clinic's name | Reports carry it, in review. The rest is missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
 | 6 | Patients have a mobile app: their history from all clinics, and control over who sees it | Designed |
 
@@ -105,7 +105,7 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 - ☐ **One shared print header** with the clinic's name, logo, address and phone.
 - ☐ **Receipts.** The payment receipt prints our name today.
 - ☐ **Bills.** There is no print layout for a bill yet.
-- ☐ **Reports.** All five fail when opened, and their Excel and PDF export is not built.
+- ◐ **Reports.** All five work, with Excel and printing, and carry the clinic's name (pull request 10). The logo, address and phone are missing.
 - ☐ **Excel and PDF lists.** They have no clinic name. Persian text in PDF files must also be checked.
 
 Question: should every clinic's own name appear on printed pages, with only the logo and colours depending on the plan? That is the suggestion, because a receipt must show who issued it.
@@ -167,7 +167,7 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 
 1. Separate the clinics (items 1 and 1a). Built, pull request 6.
 2. Clinic sign-up, subscriptions, payment and trials (items 1b and 2). Built on the website, pull request 9.
-3. Brand and print header (items 3 and 4), including repairing the reports.
+3. Brand and print header (items 3 and 4), with the reports already repaired.
 4. History requests and patient accounts in the API and website (item 6).
 5. The Android and iPhone apps (item 6).
 6. Offices and file sending (item 5).

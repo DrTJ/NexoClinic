@@ -1,6 +1,6 @@
 # Project status and missing items
 
-Last updated 2 January 2027. Pull requests 1 to 9 are merged into main. Found by opening every page of the
+Last updated 2 January 2027. Pull requests 1 to 9 are merged into main. Items ticked with "pull request 10" are waiting to be merged. Found by opening every page of the
 running app with sample data, in memory and on PostgreSQL, and by checking the code. SQL Server itself was not used.
 
 The larger product goals, such as many clinics, subscriptions and file sharing, are in
@@ -21,6 +21,7 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 | Mobile apps (Android and iPhone) | [Screens designed in Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy), waiting for review | |
 | Clinic sign-up, subscriptions, payment and trials | In main, not yet tried with a real payment or on SQL Server | 9 |
 | Automatic upgrades of the PostgreSQL database | In main | 9 |
+| Reports, medical history, staff editing, menus and log out | Ready for review, not yet tested on SQL Server | 10 |
 
 ## How the system fits together
 
@@ -38,9 +39,11 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 
 ## Pages that fail or do not exist
 
-- [ ] Reports: financial, appointments, employee productivity, service performance and patient statistics all fail. Their result types are not registered in `ClinicDataContext`.
-- [ ] Patient medical history page, which needs the missing `_AllergiesPartial` view.
-- [ ] Forms to add and edit allergies, medications and family history.
+- [x] Reports: financial, appointments, employees, services and patients (pull request 10).
+- [x] Patient medical history page (pull request 10).
+- [x] Forms to add and edit allergies, medications and family history (pull request 10).
+- [x] Menus, tabs and delete dialogs, which did nothing on most pages (pull request 10).
+- [x] Search page (pull request 10). Saved filters never worked and were taken off the page.
 - [ ] Reschedule an appointment, and the weekly calendar.
 - [ ] Add a patient to the waitlist, waitlist details and waitlist statistics.
 - [ ] Dashboard daily schedule: patient search and save call actions that do not exist.
@@ -52,22 +55,23 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 
 ## Forms that do not save properly
 
-- [ ] Employees and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
+- [x] Employees and departments can be edited, and employees added in every clinic (pull request 10).
 - [x] Editing a city, state, clinic, position and other lists no longer clears the creation date (pull request 6).
 - [ ] Editing an appointment status clears its English name.
 - [x] New visits, and more than one new department, position or bank account (pull request 5).
 
 ## Dashboard header
 
-- [ ] The log out, profile and settings links do nothing.
-- [ ] The doctor's name, today's appointments, notifications and counters are fixed sample text.
+- [x] Log out, and a page to change your own password (pull request 10).
+- [x] Real name and today's appointments instead of sample text (pull request 10).
+- [ ] Our name, logo and copyright line are fixed text. This comes with the clinic's brand.
 
 ## Features to finish
 
 - [x] Send real SMS through the company the super admin chooses (pull request 7).
 - [ ] Send real email notifications. They are only logged today, but marked as sent.
 - [ ] Send appointment reminders for upcoming appointments. The job only looks at completed ones.
-- [ ] Excel and PDF export of reports.
+- [x] Excel file and printing, also as PDF, for every report (pull request 10).
 - [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent.
 - [ ] Limit each user to their own branches.
 - [x] One currency on every page, adjustable by the super admin (pull request 3).
@@ -86,9 +90,9 @@ The larger product goals, such as many clinics, subscriptions and file sharing, 
 - [ ] Test everything against a copy of SQL Server.
 - [x] Global search and the appointment delete page, which failed on real databases (pull request 4).
 - [ ] Save every change to the audit log. The last change in a request can be lost.
-- [ ] Automatic upgrades for PostgreSQL. Until then, a deploy stops when a new version needs new tables or columns.
+- [x] Automatic upgrades for PostgreSQL (pull request 9).
 - [ ] Add the DNS record for `clinic.nexolyne.com`, then try the server scripts on the real server (pull request 8).
-- [ ] Run upgrade scripts 18 to 22 on a copy of the SQL Server database, after a backup.
+- [ ] Run upgrade scripts 18 to 23 on a copy of the SQL Server database, after a backup.
 - [ ] Repair or replace `RoyaClinic.Website.Tests`, which does not compile.
 - [ ] Database migrations instead of hand-run scripts.
 - [ ] Automated builds, health checks, error monitoring and tested backups.
