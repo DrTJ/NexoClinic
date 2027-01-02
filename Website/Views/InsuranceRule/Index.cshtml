@@ -1,0 +1,103 @@
+@using System.Globalization
+@using RoyaClinic.DAL.Models
+@model InsuranceRulesViewModel
+@{
+    ViewData["Title"] = "سهم بیمه‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    string Number(decimal? p) => p?.ToString("0.##", CultureInfo.InvariantCulture) ?? "";
+    var lists = new[] { ("basic", "بیمه پایه", Model.Basic), ("supplementary", "بیمه تکمیلی (از باقی‌مانده پس از بیمه پایه)", Model.Supplementary) };
+}
+<div class="content-header"><div class="container-fluid">
+    <h1 class="m-0">@ViewData["Title"]</h1>
+    <p class="mb-0">هر بیمه چند درصد هزینه را در کلینیک شما می‌پردازد؟ بیمه بدون درصد چیزی نمی‌پردازد. سهم بیمه را در هر صورتحساب هم می‌توانید اصلاح کنید.</p>
+</div></div>
+<section class="content">
+    <div class="container-fluid">
+        @if (Model.Basic.Count + Model.Supplementary.Count == 0)
+        {
+            <div class="alert alert-warning">هنوز بیمه‌ای در سایت ثبت نشده است. مدیر سایت باید اول بیمه‌ها را اضافه کند.</div>
+        }
+        else
+        {
+            <form asp-action="Save" method="post">
+                <div class="row">
+                    @foreach (var (name, title, rows) in lists)
+                    {
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header"><h2 class="card-title h5">@title</h2></div>
+                                <div class="card-body table-responsive">
+                                    @if (rows.Count == 0)
+                                    {
+                                        <p class="mb-0">موردی ثبت نشده است.</p>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table-sm mb-0">
+                                            <thead><tr><th>بیمه</th><th>بیماران شما</th><th style="width: 8rem">درصد</th></tr></thead>
+                                            <tbody>
+                                                @foreach (var row in rows)
+                                                {
+                                                    <tr>
+                                                        <td>@row.Name</td>
+                                                        <td>@row.Patients @if (row.Patients > 0 && row.Percent == null) { <span class="badge badge-warning">بدون درصد</span> }</td>
+                                                        <td><input type="number" min="0" max="100" step="0.01" name="@($"{name}[{row.Id}]")" value="@Number(row.Percent)" class="form-control form-control-sm" aria-label="درصد @row.Name" /></td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <button type="submit" class="btn btn-primary mb-3">ذخیره درصدها</button>
+            </form>
+
+            <div class="card">
+                <div class="card-header"><h2 class="card-title h5">استثنا برای یک خدمت</h2></div>
+                <div class="card-body">
+                    <form asp-action="SaveException" method="post" class="row align-items-end">
+                        <div class="col-md-4 form-group">
+                            <label for="insurer">بیمه</label>
+                            <select id="insurer" name="insurer" class="form-control" required>
+                                <option value="">انتخاب کنید</option>
+                                @foreach (var row in Model.Basic) { <option value="b@(row.Id)">@row.Name</option> }
+                                @foreach (var row in Model.Supplementary) { <option value="s@(row.Id)">@row.Name (تکمیلی)</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="serviceId">خدمت</label>
+                            <select id="serviceId" name="serviceId" class="form-control" asp-items="Model.Services" required><option value="">انتخاب کنید</option></select>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label for="percent">درصد</label>
+                            <input type="number" id="percent" name="percent" min="0" max="100" step="0.01" class="form-control" required />
+                        </div>
+                        <div class="col-md-2 form-group"><button type="submit" class="btn btn-success">ثبت استثنا</button></div>
+                    </form>
+                    @if (Model.Exceptions.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0">
+                                <thead><tr><th>بیمه</th><th>خدمت</th><th>درصد</th><th></th></tr></thead>
+                                <tbody>
+                                    @foreach (var rule in Model.Exceptions)
+                                    {
+                                        <tr>
+                                            <td>@(rule.Insurance?.InsuranceName ?? $"{rule.ComplementaryInsurance?.InsuranceName} (تکمیلی)")</td>
+                                            <td>@rule.Service?.Name</td>
+                                            <td>@Number(rule.Percent)</td>
+                                            <td><form asp-action="DeleteException" asp-route-id="@rule.InsuranceRuleId" method="post"><button type="submit" class="btn btn-danger btn-sm">حذف</button></form></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

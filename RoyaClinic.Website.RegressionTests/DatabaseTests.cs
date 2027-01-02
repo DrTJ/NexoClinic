@@ -232,7 +232,7 @@ public sealed class DatabaseTests : IDisposable
         await using var db = Second();
         // Back to how version 22 looked.
         await db.Database.ExecuteSqlRawAsync("""
-            DROP TABLE dbo."ClinicSubscriptions"; DROP TABLE dbo."Plans"; DROP TABLE dbo."SchemaVersions"; ALTER TABLE dbo."Clinics" DROP COLUMN "Phone";
+            DROP TABLE dbo."InsuranceRules"; DROP TABLE dbo."ClinicSubscriptions"; DROP TABLE dbo."Plans"; DROP TABLE dbo."SchemaVersions"; ALTER TABLE dbo."Clinics" DROP COLUMN "Phone";
             ALTER TABLE dbo."Clinics" DROP COLUMN "ReminderHours"; ALTER TABLE dbo."Clinics" DROP COLUMN "RemindPayments";
             DELETE FROM dbo."NotificationTemplates" WHERE "TemplateName" <> 'PaymentReminder';
             UPDATE dbo."NotificationTemplates" SET "Subject" = 'کلینیک رویا', "IsActive" = false;

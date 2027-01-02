@@ -363,6 +363,16 @@
                             </a>
                         </li>
                         
+                        @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "InsuranceRule", new { id = "" })" class="nav-link">
+                                    <i class="nav-icon fas fa-percent"></i>
+                                    <p>سهم بیمه‌ها</p>
+                                </a>
+                            </li>
+                        }
+
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Insurance")" class="nav-link">
                                 <i class="nav-icon fas fa-shield-alt"></i>

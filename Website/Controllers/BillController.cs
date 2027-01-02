@@ -373,8 +373,7 @@ namespace RoyaClinic.Website.Controllers
 
             var totalCost = (await _prices.Load(appointment.PatientId)).Get(appointment.Service, appointment.PatientId, appointment.ClinicBranchId);
             ViewBag.TotalCost = totalCost;
-            ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
-                appointment.PatientId, appointment.ServiceId, totalCost);
+            ViewBag.Coverage = await _billingService.CalculateInsuranceCoverage(appointment.PatientId, appointment.ServiceId, totalCost);
 
             return View("CreateFromAppointment", appointment);
         }
@@ -406,10 +405,9 @@ namespace RoyaClinic.Website.Controllers
                 return RedirectToAction("Details", "Visit", new { id = visitId });
             }
 
-            var totalCost = (await _prices.Load(visit.PatientId)).Total(visit);
+            var (totalCost, coverage) = await _billingService.CalculateVisit(visit);
             ViewBag.TotalCost = totalCost;
-            ViewBag.InsuranceCoverage = await _billingService.CalculateInsuranceCoverage(
-                visit.PatientId, null, totalCost);
+            ViewBag.Coverage = coverage;
 
             return View("CreateFromVisit", visit);
         }
@@ -499,8 +497,7 @@ namespace RoyaClinic.Website.Controllers
                 {
                     bill.ClinicBranchId = branchId!.Value;
                     bill.WorkflowSource = "Manual";
-                    bill.InsuranceCoverageAmount = await _billingService.CalculateInsuranceCoverage(
-                        bill.PatientId, bill.ServiceId, bill.TotalCost);
+                    bill.InsuranceCoverageAmount = (await _billingService.CalculateInsuranceCoverage(bill.PatientId, bill.ServiceId, bill.TotalCost)).Amount;
                     bill.PatientPayAmount = bill.TotalCost - bill.InsuranceCoverageAmount;
                     bill.DueDate ??= DateTime.UtcNow.AddDays(30);
                     bill.BillNumber = await _billingService.GenerateBillNumber();
@@ -511,7 +508,7 @@ namespace RoyaClinic.Website.Controllers
                     _context.Add(bill);
                     await _context.SaveChangesAsync();
 
-                    TempData["SuccessMessage"] = $"صورتحساب {bill.BillNumber} با موفقیت ایجاد شد";
+                    TempData["SuccessMessage"] = $"صورتحساب {bill.BillNumber} ایجاد شد. سهم بیمه: {_money.Format(bill.InsuranceCoverageAmount)}";
                     return RedirectToAction(nameof(Details), new { id = bill.Id });
                 }
                 catch (Exception ex)

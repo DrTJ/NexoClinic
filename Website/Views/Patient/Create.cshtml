@@ -191,7 +191,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="ComplementaryInsuranceId" class="control-label">بیمه تکمیلی</label>
-                                        <select asp-for="ComplementaryInsuranceId" class="form-control" asp-items="@(new SelectList(ViewBag.ComplementaryInsurances, nameof(Insurance.InsuranceId), nameof(Insurance.InsuranceName)))">
+                                        <select asp-for="ComplementaryInsuranceId" class="form-control" asp-items="@(new SelectList(ViewBag.ComplementaryInsurances, nameof(ComplementaryInsurance.ComplementaryInsuranceId), nameof(ComplementaryInsurance.InsuranceName)))">
                                             <option value="">انتخاب بیمه تکمیلی</option>
                                         </select>
                                         <span asp-validation-for="ComplementaryInsuranceId" class="text-danger"></span>
