@@ -2,18 +2,19 @@
 
 The owner's expectations, each checked against the code. Started 1 January 2027. More items will be added as they are defined.
 
-**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 9 included.
+**Status:** ☑ done, ◐ partly there, ☐ missing. Checked with pull requests 1 to 13 included.
 
 | # | Expectation | Status today |
 | --- | --- | --- |
 | 1 | One website serves any number of clinics, each with its own login | Built |
 | 1a | A patient is registered once for the whole platform; each clinic keeps its own private history | Built |
-| 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built. Patients designed |
+| 1b | Patients and clinics sign up; clinic members are added by their clinic | Clinics built. Patients built on the website, in review (pull request 13) |
 | 2 | Clinics choose a subscription, pay, or get a trial | Built |
 | 3 | Clinics show their own brand beside ours, if their plan allows it | Missing |
 | 4 | Printed pages and reports carry the clinic's name | Reports carry it, in review. The rest is missing |
 | 5 | Small offices can join, find other clinics, and send and receive files | Missing |
 | 6 | Patients have a mobile app: their history from all clinics, and control over who sees it | Designed |
+| 7 | One look for the website, the dashboard and the apps | Designed and approved. Signing in, signing up and the patient pages are built, in review |
 
 ## 1. Many clinics on one website
 
@@ -72,10 +73,10 @@ There are two kinds of accounts. Designed for the mobile app in [Figma](https://
 | Clinic | Signs up, chooses a plan and pays. The person who signs up becomes the clinic's administrator |
 | Clinic member: administrator, doctor, nurse, reception | Cannot sign up. A clinic administrator adds them |
 
-- ☐ **Sign in with Google or with email and password,** for every account.
-- ☐ **Patients sign in on the website too,** not only in the app. Decided by the owner. The same account works in both.
-- ☐ **Patient sign-up.** First name, last name, address, phone number and ID card number. A code is sent to the phone.
-- ☐ **Protect the history.** An ID card number alone must not open anybody's history. The phone must match the one a clinic has on file. If not, the history stays locked until a clinic corrects it.
+- ◐ **Sign in with Google or with email and password,** for every account. Email and password work. Google is missing.
+- ☑ **Patients sign in on the website too,** not only in the app. Decided by the owner. Pull request 13. The app will use the same account.
+- ☑ **Patient sign-up.** First name, last name, address, phone number and ID card number. A code is sent to the phone. Pull request 13. Records stay closed until an SMS company is switched on, because the code cannot be sent without one.
+- ☑ **Protect the history.** An ID card number alone opens nothing. The patient confirms a phone number with a code, and each clinic says once that this number is the patient's own. If a number changes, each clinic is asked again. The page never says whether somebody else has records. Pull request 13.
 - ◐ **Clinic sign-up.** Clinic details and its first administrator, then the plans, then payment. Built on the website. Its email address and phone number are not verified yet.
 - ◐ **Clinic members.** An administrator can already add members and other administrators on the website. Invitations by email are missing.
 
@@ -135,8 +136,8 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 
 ### First version
 
-- ☑ **Screens designed in Figma:** 22 screens for patients, clinics and the super admin. Waiting for the owner's review.
-- ☐ **Sign up and sign in,** as in 1b.
+- ☑ **Screens designed in Figma:** 24 screens for patients, clinics and the super admin, five of them also in dark mode. Approved by the owner on 2 January 2027.
+- ☐ **Sign up and sign in,** as in 1b. When the phone does not match, the app must use the words of the website, not those in the design: saying that a clinic has another number would tell strangers who is a patient.
 - ☐ **My clinics.** Every clinic the patient has been to.
 - ☐ **My history.** Visits, files, medications and allergies from all clinics, in one timeline. Each entry shows its clinic.
 - ☐ **Requests.** A clinic asks to see the history. The patient sees who asks and why, and approves or rejects.
@@ -158,19 +159,28 @@ A patient signs in on their phone, sees the clinics they have been to and their 
 
 - [ ] Does sharing include everything, or can the patient choose, such as files but not notes? Suggested: everything first, choices later.
 - [ ] How long does access last? Suggested: the patient picks one visit, 30 days or until stopped.
-- [ ] Can patients read the doctor's private notes? Suggested: no, only diagnosis, treatment, medications and files.
+- [ ] Can patients read the doctor's private notes? Built on the website as suggested, please confirm: no, only diagnosis, treatment, prescription, medications, allergies and files. Files that a clinic marked as confidential are only counted.
 - [x] Which SMS provider? The super admin chooses it. An account at one of them is needed before patients can sign up.
 - [ ] Apple usually asks for another private sign-in, such as Sign in with Apple, when an app offers Google. Add it on iPhone?
 - [x] Clinics pay for their subscription on the website only, not in the mobile app.
-- [ ] Parents and children: can one person manage a child's record?
+- [ ] Parents and children: can one person manage a child's record? Today each account is for one person. A parent can open one for a child, if the clinic has the parent's number.
 - [ ] App name, languages and store accounts.
+
+## 7. One look for everything
+
+Decided by the owner on 2 January 2027: the look and colors of NexoDesk design D. Everything is in [Figma](https://www.figma.com/design/6oLrHUOPeUQlOUJ9gKG7zy). Each soft color has one meaning: pink is the patient, blue the clinic, yellow a permission or something that waits for an answer.
+
+- ☑ **Designed:** the landing page for computer and phone, the patient pages, five dashboard pages and the app. Approved by the owner.
+- ☑ **Signing in, signing up and the patient pages** on the website, also for phones and in dark mode. Pull request 13.
+- ☐ **Landing page.** The website still opens with the old page, and only after signing in.
+- ☐ **Dashboard,** with a shorter menu in groups.
 
 ## Suggested order
 
 1. Separate the clinics (items 1 and 1a). Built, pull request 6.
 2. Clinic sign-up, subscriptions, payment and trials (items 1b and 2). Built on the website, pull request 9.
 3. Brand and print header (items 3 and 4), with the reports already repaired.
-4. History requests and patient accounts in the API and website (item 6).
+4. Patient accounts on the website. Built, pull request 13. Then history requests, and both in the API (item 6).
 5. The Android and iPhone apps (item 6).
 6. Offices and file sending (item 5).
 

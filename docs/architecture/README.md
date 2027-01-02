@@ -1,6 +1,6 @@
 # Architecture diagrams
 
-These show the app with pull requests 1 and 2 merged.
+These show the app with pull requests 1 to 13.
 
 ## System overview
 

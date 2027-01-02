@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1126" width="1240" height="1126" role="img" aria-labelledby="t d" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1338" width="1240" height="1338" role="img" aria-labelledby="t d" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
 <title id="t">Nexo Clinic: website components</title><desc id="d">Controllers on the left call the services beside them. Names match the classes in the code.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
-<rect width="1240" height="1126" fill="#ffffff"/>
+<rect width="1240" height="1338" fill="#ffffff"/>
 <text x="40" y="46" font-size="24" font-weight="700" fill="#1f2937" text-anchor="start">Nexo Clinic: website components</text>
 <text x="40" y="72" font-size="14" font-weight="400" fill="#5b6472" text-anchor="start">Controllers on the left call the services beside them. Names match the classes in the code.</text>
 <text x="40" y="126" font-size="14" font-weight="650" fill="#5b6472" text-anchor="start">Controllers</text>
@@ -25,52 +25,71 @@
 <path d="M900 298.0 L998 298.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="40" y="362" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
 <text x="56" y="389" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Billing</text>
-<text x="56" y="411" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Bill, BillPayment</text>
+<text x="56" y="411" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Bill, BillPayment, ServicePrice, InsuranceRule,</text>
+<text x="56" y="430" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Currency</text>
 <rect x="500" y="362" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
-<text x="516" y="389" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillingService</text>
-<text x="516" y="411" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Bills, insurance share, payments, refunds</text>
+<text x="516" y="389" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">BillingService, PriceService, MoneyService</text>
+<text x="516" y="411" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Bills, insurance share, special prices, currency</text>
 <path d="M410 404.0 L498 404.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M900 404.0 L998 404.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="40" y="468" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
 <text x="56" y="495" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Patients</text>
 <text x="56" y="517" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Patient, PatientDocument</text>
 <rect x="500" y="468" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
-<text x="516" y="495" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">MedicalHistoryService, FileStorageService</text>
-<text x="516" y="517" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">History timeline, document files</text>
+<text x="516" y="495" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">PatientRegistry, MedicalHistoryService</text>
+<text x="516" y="517" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">One registration, private history in each clinic.</text>
+<text x="516" y="536" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">FileStorageService keeps the documents</text>
 <path d="M410 510.0 L498 510.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M900 510.0 L998 510.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="40" y="574" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="56" y="601" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Insights</text>
-<text x="56" y="623" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Home (dashboard), Report, Search</text>
+<text x="56" y="601" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">The patient&#x27;s own pages</text>
+<text x="56" y="623" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">PatientSignup, MyHealth (pull request 13)</text>
 <rect x="500" y="574" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
-<text x="516" y="601" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">DashboardService, ReportService, SearchService</text>
-<text x="516" y="623" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Totals, charts, search across records</text>
+<text x="516" y="601" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">PatientAccountService, AccountEmails</text>
+<text x="516" y="623" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Phone codes, and the only way to read across clinics</text>
 <path d="M410 616.0 L498 616.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M900 616.0 L998 616.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="40" y="680" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="56" y="707" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Administration</text>
-<text x="56" y="729" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">RoleManagement, Role, AuditLog, Notification,</text>
-<text x="56" y="748" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Import, ClinicBranch, Account</text>
+<text x="56" y="707" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Subscriptions</text>
+<text x="56" y="729" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">ClinicSignup, Subscription, Plan,</text>
+<text x="56" y="748" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">ClinicSubscription, OnlinePayment, Gateway</text>
 <rect x="500" y="680" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
-<text x="516" y="707" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Audit, Notification, Import, ClinicBranch</text>
-<text x="516" y="729" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Also EmailService and ASP.NET Core Identity</text>
+<text x="516" y="707" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">SubscriptionService, GatewayService</text>
+<text x="516" y="729" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Plans, limits, trials, payment and SMS companies</text>
 <path d="M410 722.0 L498 722.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M900 722.0 L998 722.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="40" y="786" width="370" height="84" rx="8" fill="#f0eafc" stroke="#7a55c7" stroke-width="1.5"/>
-<text x="56" y="813" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">REST API</text>
-<text x="56" y="835" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Auth, Patients, Appointments, Visits, Bills</text>
+<rect x="40" y="786" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="56" y="813" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Insights</text>
+<text x="56" y="835" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Home (dashboard), Report, Search</text>
 <rect x="500" y="786" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
-<text x="516" y="813" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">ApiAuthService</text>
-<text x="516" y="835" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Checks the password and issues tokens</text>
+<text x="516" y="813" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">DashboardService, ReportService, SearchService</text>
+<text x="516" y="835" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Totals, charts, search across records</text>
 <path d="M410 828.0 L498 828.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M900 828.0 L998 828.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <rect x="40" y="892" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="56" y="919" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Clinic setup</text>
-<text x="56" y="941" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Service, Room, Employee, Department, Position,</text>
-<text x="56" y="960" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Insurance, BankAccount, City and similar lists</text>
-<path d="M410 934.0 L998 934.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="700" y="926.0" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">straight to the data layer</text>
-<rect x="1000" y="150" width="200" height="826" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="56" y="919" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Administration</text>
+<text x="56" y="941" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">RoleManagement, AuditLog, Notification, Import,</text>
+<text x="56" y="960" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Database, Clinic, ClinicBranch, Account</text>
+<rect x="500" y="892" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="516" y="919" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Audit, Notification, Import, ClinicBranch</text>
+<text x="516" y="941" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Also EmailService and ASP.NET Core Identity</text>
+<path d="M410 934.0 L498 934.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M900 934.0 L998 934.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="40" y="998" width="370" height="84" rx="8" fill="#f0eafc" stroke="#7a55c7" stroke-width="1.5"/>
+<text x="56" y="1025" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">REST API</text>
+<text x="56" y="1047" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Auth, Patients, Appointments, Visits, Bills</text>
+<rect x="500" y="998" width="400" height="84" rx="8" fill="#e6f5ee" stroke="#2f8f63" stroke-width="1.5"/>
+<text x="516" y="1025" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">ApiAuthService</text>
+<text x="516" y="1047" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Checks the password and issues tokens</text>
+<path d="M410 1040.0 L498 1040.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M900 1040.0 L998 1040.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="40" y="1104" width="370" height="84" rx="8" fill="#e8f0fe" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="56" y="1131" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">Clinic setup</text>
+<text x="56" y="1153" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Service, Room, Employee, Department, Position,</text>
+<text x="56" y="1172" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Insurance, BankAccount, City and similar lists</text>
+<path d="M410 1146.0 L998 1146.0" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="700" y="1138.0" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="middle">straight to the data layer</text>
+<rect x="1000" y="150" width="200" height="1038" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
 <text x="1016" y="177" font-size="15" font-weight="650" fill="#1f2937" text-anchor="start">RoyaClinic.DAL</text>
 <text x="1016" y="199" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">ClinicDataContext</text>
 <text x="1016" y="218" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">(Entity Framework Core)</text>
@@ -78,15 +97,19 @@
 <text x="1016" y="256" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">Entity models and</text>
 <text x="1016" y="275" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">database views</text>
 <text x="1016" y="294" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start"></text>
-<text x="1016" y="313" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">AuditLogInterceptor</text>
-<text x="1016" y="332" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">keeps the audit trail</text>
+<text x="1016" y="313" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">ClinicScope keeps every</text>
+<text x="1016" y="332" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">query in one clinic</text>
+<text x="1016" y="351" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start"></text>
+<text x="1016" y="370" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">AuditLogInterceptor</text>
+<text x="1016" y="389" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">keeps the audit trail</text>
 <path d="M445 192.0 L445 280 L498 280" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M700 340 L700 360" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="710" y="355" font-size="12.5" font-weight="400" fill="#5b6472" text-anchor="start">creates bills</text>
-<path d="M445 828.0 L445 777 L940 777 L940 424 L902 424" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M445 1040.0 L445 989 L940 989 L940 424 L902 424" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M940 424 L940 212 L902 212" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
-<rect x="1000" y="1012" width="200" height="56" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
-<text x="1100.0" y="1039" font-size="15" font-weight="650" fill="#1f2937" text-anchor="middle">SQL Server</text>
-<path d="M1100 976 L1100 1010" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="40" y="1032" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">The API also uses AppointmentService and BillingService (long line on the right of the services).</text>
+<rect x="1000" y="1224" width="200" height="66" rx="8" fill="#fdf1dd" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1100.0" y="1251" font-size="15" font-weight="650" fill="#1f2937" text-anchor="middle">PostgreSQL</text>
+<text x="1100.0" y="1273" font-size="13" font-weight="400" fill="#5b6472" text-anchor="middle">or SQL Server</text>
+<path d="M1100 1188 L1100 1222" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="40" y="1244" font-size="13" font-weight="400" fill="#5b6472" text-anchor="start">The API also uses AppointmentService and BillingService (long line on the right of the services).</text>
 </svg>
