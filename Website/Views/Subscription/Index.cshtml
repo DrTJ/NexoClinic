@@ -1,0 +1,108 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model SubscriptionPageViewModel
+@{
+    ViewData["Title"] = "اشتراک کلینیک";
+    var blocked = Model.Current == null;
+    // A blocked clinic cannot use the menus, so it does not see them.
+    Layout = blocked ? "~/Views/Shared/_AuthLayout.cshtml" : "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="@(blocked ? "" : "container-fluid py-3")">
+    <h1 class="h4 mb-3">@(blocked ? $"{Model.ClinicTitle} هنوز فعال نیست" : ViewData["Title"])</h1>
+
+    @if (blocked)
+    {
+        foreach (var (key, kind) in new[] { ("SuccessMessage", "success"), ("ErrorMessage", "danger") })
+        {
+            if (TempData[key] is string message)
+            {
+                <div class="alert alert-@kind">@message</div>
+            }
+        }
+        <p>@(Model.History.Count > 0 ? "اشتراک کلینیک تمام شده است. اطلاعات شما حفظ می‌شود و با خرید اشتراک دوباره در دسترس است." : "ثبت‌نام کامل است. با خرید اشتراک، کلینیک فعال می‌شود.")</p>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">@Model.Current!.PlanName @(Model.Current.Kind == SubscriptionKind.Trial && Model.Current.EndsAt?.Year < 2100 ? "(آزمایشی)" : "")</h2>
+                <p class="mb-1">پایان: @SubscriptionDisplay.Until(Model.PaidUntil)</p>
+                <p class="mb-1">خدمات فعال: @Model.Usage.Services از @(Model.Current.MaxServices?.ToString() ?? "نامحدود")</p>
+                <p class="mb-0">فضای فایل: @((Model.Usage.StorageBytes / 1048576m).ToString("0.#")) مگابایت از @(Model.Current.StorageMb == null ? "نامحدود" : $"{Model.Current.StorageMb} مگابایت")</p>
+            </div>
+        </div>
+    }
+
+    @if (Model.WaitingTransfer != null)
+    {
+        <div class="alert alert-info">واریز شما برای «@Model.WaitingTransfer.PlanName» ثبت شده و در انتظار تأیید است.</div>
+    }
+
+    @if (!Model.MayBuy)
+    {
+        <p>خرید اشتراک با مدیر کلینیک است.</p>
+    }
+    else if (Model.Plans.Count == 0)
+    {
+        <p>هنوز اشتراکی برای فروش تعریف نشده است. لطفاً با پشتیبانی تماس بگیرید.</p>
+    }
+    else
+    {
+        <h2 class="h5 mt-4">@(blocked ? "اشتراک خود را انتخاب کنید" : "تمدید یا تغییر")</h2>
+        @if (!blocked && Model.Current!.Kind == SubscriptionKind.Paid)
+        {
+            <p class="text-muted">دوره جدید بعد از پایان دوره فعلی شروع می‌شود.</p>
+        }
+        @if (!Model.OnlinePayment)
+        {
+            <div class="alert alert-secondary" style="white-space: pre-line">@(Model.TransferInstructions == "" ? "پرداخت با واریز بانکی است. برای شماره حساب با پشتیبانی تماس بگیرید." : Model.TransferInstructions)</div>
+        }
+        <div class="row">
+            @foreach (var plan in Model.Plans)
+            {
+                <div class="@(blocked ? "col-12" : "col-md-4") mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">@plan.Name</h3>
+                            <p class="mb-1"><strong>@Money.Format(plan.Price)</strong> برای @SubscriptionDisplay.Length(plan.Days)</p>
+                            <p class="mb-1">@SubscriptionDisplay.Services(plan.MaxServices)، @SubscriptionDisplay.Storage(plan.StorageMb)</p>
+                            <p class="text-muted">@plan.Description</p>
+                            <form asp-action="Buy" method="post">
+                                <input type="hidden" name="planId" value="@plan.PlanId" />
+                                @if (!Model.OnlinePayment)
+                                {
+                                    <input name="note" class="form-control mb-2" maxlength="500" placeholder="شماره پیگیری و تاریخ واریز" aria-label="شماره پیگیری و تاریخ واریز برای @plan.Name" required />
+                                }
+                                <button type="submit" class="btn btn-primary btn-block w-100">@(Model.OnlinePayment ? "پرداخت آنلاین" : "واریز کردم")</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (!blocked && Model.History.Count > 0)
+    {
+        <h2 class="h5 mt-3">دوره‌ها</h2>
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white">
+                <thead><tr><th>اشتراک</th><th>از</th><th>تا</th><th>مبلغ</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.History)
+                    {
+                        <tr><td>@item.PlanName</td><td>@SubscriptionDisplay.Until(item.StartsAt)</td><td>@SubscriptionDisplay.Until(item.EndsAt)</td><td>@(item.Kind == SubscriptionKind.Trial ? "رایگان" : Money.Format(item.Price))</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (blocked)
+    {
+        <form asp-controller="Account" asp-action="Logout" method="post" class="text-center mt-3">
+            <button type="submit" class="btn btn-link">خروج</button>
+        </form>
+    }
+</div>

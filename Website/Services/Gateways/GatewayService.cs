@@ -109,7 +109,8 @@ namespace RoyaClinic.Website.Services.Gateways
         }
 
         /// <summary>Starts a payment and returns the address where the payer pays.</summary>
-        public async Task<string> StartPayment(GatewaySetting setting, decimal toman, string description, int userId, Func<long, string> returnUrl)
+        public async Task<string> StartPayment(GatewaySetting setting, decimal toman, string description, int userId, Func<long, string> returnUrl,
+            Action<OnlinePayment>? attach = null)
         {
             if (toman <= 0 || toman != decimal.Truncate(toman))
             {
@@ -121,6 +122,7 @@ namespace RoyaClinic.Website.Services.Gateways
                 Status = OnlinePaymentStatus.Started, CreatedAt = DateTime.UtcNow, CreatedBy = userId
             };
             _context.OnlinePayments.Add(payment);
+            attach?.Invoke(payment);
             await _context.SaveChangesAsync();
             try
             {
@@ -159,6 +161,15 @@ namespace RoyaClinic.Website.Services.Gateways
             payment.Receipt = check.Receipt;
             payment.Error = Short(check.Error);
             payment.PaidAt = check.Paid ? DateTime.UtcNow : null;
+            // Saved together with the payment, so a clinic never pays without getting its period.
+            var bought = check.Paid
+                ? await _context.ClinicSubscriptions.IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(s => s.OnlinePaymentId == payment.OnlinePaymentId && s.Status == SubscriptionStatus.Pending)
+                : null;
+            if (bought != null)
+            {
+                await SubscriptionService.Activate(_context, bought, DateTime.UtcNow);
+            }
             try
             {
                 await _context.SaveChangesAsync();
@@ -167,7 +178,8 @@ namespace RoyaClinic.Website.Services.Gateways
             {
                 // The same answer arrived twice, for example after a page reload. The first one counts.
                 _logger.LogInformation("Payment {Id} was already recorded", payment.OnlinePaymentId);
-                await _context.Entry(payment).ReloadAsync();
+                _context.ChangeTracker.Clear();
+                payment = await _context.OnlinePayments.SingleAsync(p => p.OnlinePaymentId == payment.OnlinePaymentId);
             }
             return payment;
         }

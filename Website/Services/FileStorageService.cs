@@ -16,6 +16,7 @@ namespace RoyaClinic.Website.Services
         private readonly IConfiguration _configuration;
         private readonly ILogger<FileStorageService> _logger;
         private readonly ClinicDataContext _context;
+        private readonly SubscriptionService _subscriptions;
 
         // Storage configuration
         private readonly string _storagePath;
@@ -25,8 +26,10 @@ namespace RoyaClinic.Website.Services
         public FileStorageService(
             IConfiguration configuration,
             ILogger<FileStorageService> logger,
-            ClinicDataContext context)
+            ClinicDataContext context,
+            SubscriptionService subscriptions)
         {
+            _subscriptions = subscriptions;
             _configuration = configuration;
             _logger = logger;
             _context = context;
@@ -69,6 +72,11 @@ namespace RoyaClinic.Website.Services
                 if (!validationResult.IsValid)
                 {
                     return FileUploadResult.Failure(validationResult.ErrorMessage);
+                }
+
+                if (await _subscriptions.RefuseFile(file.Length) is string full)
+                {
+                    return FileUploadResult.Failure(full);
                 }
 
                 // Generate unique filename

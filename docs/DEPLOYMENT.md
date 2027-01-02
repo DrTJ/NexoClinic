@@ -34,8 +34,9 @@ On the server: `check-ports.sh`, `backup.sh`, `update.sh`, and `06-configure-ngi
 It builds the new version, makes a backup and checks the database while the old version keeps running. Only then does it replace
 the site. If the new version does not answer within 2 minutes, the old one comes back.
 
-**When tables change:** there are no automatic upgrades for PostgreSQL yet. If a new version needs a table or column that the
-database does not have, the deploy stops, names it, and leaves the running site alone.
+**When tables change:** the deploy upgrades the PostgreSQL database by itself, right after the backup. If an upgrade fails, nothing
+changes and the old version keeps running. Each change of the tables needs a file in
+`Website/Services/Databases/PostgreSql`, with the same number as the SQL Server script. A test checks that both exist.
 
 ## Settings on the server
 

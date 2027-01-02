@@ -1,0 +1,83 @@
+@model PlanFormViewModel
+@{
+    ViewData["Title"] = Model.Id == null ? "طرح جدید" : "ویرایش طرح";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"><h1 class="m-0">@ViewData["Title"]</h1></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">طرح‌های اشتراک</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <form asp-action="Save" method="post">
+                        <div class="card-body">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" name="currencyId" value="@Money.Current.CurrencyId" />
+                            <div class="form-group">
+                                <label for="Name" class="control-label">نام *</label>
+                                <input asp-for="Name" class="form-control" required />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Description" class="control-label">توضیح کوتاه</label>
+                                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Price" class="control-label">قیمت کل دوره (@Money.Current.Title) *</label>
+                                <input asp-for="Price" class="form-control" type="number" min="0" step="any" value="@(Model.Id == null && Model.Price == 0 ? "" : Money.Input(Model.Price))" required />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="Days" class="control-label">مدت (روز) *</label>
+                                <input asp-for="Days" class="form-control" type="number" min="1" required />
+                                <span asp-validation-for="Days" class="text-danger"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="MaxServices" class="control-label">تعداد خدمات فعال</label>
+                                <input asp-for="MaxServices" class="form-control" type="number" min="1" />
+                                <span asp-validation-for="MaxServices" class="text-danger"></span>
+                                <small class="form-text text-muted">خالی یعنی نامحدود.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="StorageMb" class="control-label">فضای فایل (مگابایت)</label>
+                                <input asp-for="StorageMb" class="form-control" type="number" min="1" />
+                                <span asp-validation-for="StorageMb" class="text-danger"></span>
+                                <small class="form-text text-muted">خالی یعنی نامحدود. هر گیگابایت ۱۰۲۴ مگابایت است.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="SortOrder" class="control-label">ترتیب نمایش</label>
+                                <input asp-for="SortOrder" class="form-control" type="number" />
+                                <span asp-validation-for="SortOrder" class="text-danger"></span>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label for="IsActive" class="form-check-label">فروخته شود</label>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">ذخیره</button>
+                            <a asp-action="Index" class="btn btn-secondary">لغو</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

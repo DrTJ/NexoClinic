@@ -19,10 +19,12 @@ namespace RoyaClinic.Website.Controllers
 
         private readonly ClinicDataContext _context;
         private readonly GatewayService _gateways;
+        private readonly ClinicScope _scope;
         private readonly AuditService _auditService;
 
-        public GatewayController(ClinicDataContext context, GatewayService gateways, AuditService auditService)
+        public GatewayController(ClinicDataContext context, GatewayService gateways, AuditService auditService, ClinicScope scope)
         {
+            _scope = scope;
             _context = context;
             _gateways = gateways;
             _auditService = auditService;
@@ -191,6 +193,7 @@ namespace RoyaClinic.Website.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CheckPayment(long id)
         {
+            _scope.UseAllClinics();
             var payment = await _context.OnlinePayments.FindAsync(id);
             if (payment == null)
             {

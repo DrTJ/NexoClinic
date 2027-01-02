@@ -1,0 +1,99 @@
+@using RoyaClinic.DAL.Models
+@using RoyaClinic.Website.Helpers
+@model IReadOnlyList<ClinicSubscriptionRow>
+@{
+    ViewData["Title"] = "اشتراک کلینیک‌ها";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var plans = (List<Plan>)ViewBag.Plans;
+}
+
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6"><h1 class="m-0">@ViewData["Title"]</h1></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Home")">خانه</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        @if (plans.Count == 0)
+        {
+            <div class="alert alert-warning">اول یک <a asp-controller="Plan" asp-action="Create">طرح اشتراک</a> بسازید. دوره آزمایشی هم محدودیت‌های یک طرح را دارد.</div>
+        }
+        @foreach (var row in Model)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <h2 class="h5 mb-2">@row.Clinic.ClinicTitle <small class="text-muted" dir="ltr">@row.Clinic.Phone</small></h2>
+                        @if (row.Current == null)
+                        {
+                            <span class="badge badge-danger">قفل</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-@(row.Current.Kind == SubscriptionKind.Trial ? "warning" : "success")">@row.Current.PlanName، تا @SubscriptionDisplay.Until(row.PaidUntil)</span>
+                        }
+                    </div>
+                    @if (row.Waiting != null)
+                    {
+                        <div class="alert alert-info">
+                            <p class="mb-2">واریز برای «@row.Waiting.PlanName»، @Money.Format(row.Waiting.Price): @row.Waiting.Note</p>
+                            @foreach (var (accept, text, style) in new[] { (true, "پول رسیده، فعال شود", "success"), (false, "رد", "outline-danger") })
+                            {
+                                <form asp-action="Decide" asp-route-id="@row.Waiting.ClinicSubscriptionId" method="post" class="d-inline">
+                                    <input type="hidden" name="accept" value="@(accept ? "true" : "false")" />
+                                    <button type="submit" class="btn btn-@style btn-sm">@text</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    @if (plans.Count > 0)
+                    {
+                        <div class="row">
+                            @if (row.Current?.Kind != SubscriptionKind.Paid)
+                            {
+                                <form asp-action="Trial" method="post" class="col-md-6 form-inline mb-2">
+                                    <input type="hidden" name="clinicId" value="@row.Clinic.ClinicId" />
+                                    <input name="days" type="number" min="1" max="366" value="14" class="form-control form-control-sm ml-1" style="width: 5rem" aria-label="روز" required />
+                                    <span class="ml-1">روز با محدودیت</span>
+                                    <select name="planId" class="form-control form-control-sm ml-1" aria-label="طرح">
+                                        @foreach (var plan in plans)
+                                        {
+                                            <option value="@plan.PlanId">@plan.Name</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-warning btn-sm">دوره آزمایشی</button>
+                                </form>
+                            }
+                            <form asp-action="Record" method="post" class="col-md-6 form-inline mb-2">
+                                <input type="hidden" name="clinicId" value="@row.Clinic.ClinicId" />
+                                <select name="planId" class="form-control form-control-sm ml-1" aria-label="طرح">
+                                    @foreach (var plan in plans)
+                                    {
+                                        <option value="@plan.PlanId">@plan.Name، @Money.Format(plan.Price)</option>
+                                    }
+                                </select>
+                                <input name="note" maxlength="500" class="form-control form-control-sm ml-1" placeholder="یادداشت" aria-label="یادداشت" />
+                                <button type="submit" class="btn btn-outline-success btn-sm">ثبت پرداخت</button>
+                            </form>
+                        </div>
+                    }
+                    @if (row.Current != null)
+                    {
+                        <form asp-action="Block" asp-route-id="@row.Clinic.ClinicId" method="post" onsubmit="return confirm('کاربران این کلینیک همین حالا قفل می‌شوند و دوره‌های پرداخت‌شده آن هم پایان می‌یابد. ادامه می‌دهید؟');">
+                            <button type="submit" class="btn btn-link text-danger btn-sm p-0">قفل کردن</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

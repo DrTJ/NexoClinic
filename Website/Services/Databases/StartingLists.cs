@@ -101,6 +101,12 @@ namespace RoyaClinic.Website.Services.Databases
                 Cities = { new City { CityName = x.Item3, CreatedAt = now, CreatedBy = 1 } }
             }).ToArray());
 
+            // Examples, so that the super admin sees how plans work. They can be changed or deleted on the website.
+            await Add(
+                new Plan { Name = "کوچک (نمونه)", Description = "برای یک درمانگر", Price = 500_000, Days = 30, MaxServices = 5, StorageMb = 1024, SortOrder = 1, IsActive = true, CreatedAt = now },
+                new Plan { Name = "متوسط (نمونه)", Description = "برای یک کلینیک با چند خدمت", Price = 1_200_000, Days = 30, MaxServices = 20, StorageMb = 10240, SortOrder = 2, IsActive = true, CreatedAt = now },
+                new Plan { Name = "بزرگ (نمونه)", Description = "برای کلینیک‌های بزرگ و تصویربرداری", Price = 2_500_000, Days = 30, StorageMb = 51200, SortOrder = 3, IsActive = true, CreatedAt = now });
+
             await Add(new Currency { Title = "تومان", ValueInToman = 1, DecimalPlaces = 0, StartsAt = new DateTime(2000, 1, 1), CreatedAt = now });
         }
     }

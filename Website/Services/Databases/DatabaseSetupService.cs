@@ -33,7 +33,9 @@ namespace RoyaClinic.Website.Services.Databases
         {
             typeof(State), typeof(City), typeof(Gender), typeof(Clinic), typeof(ClinicBranch), typeof(Position),
             typeof(AppointmentStatus), typeof(NoShowReason), typeof(CommonCancellationReason), typeof(VisitType),
-            typeof(BillStatus), typeof(PaymentMethod), typeof(Currency), typeof(GatewaySetting), typeof(PlatformSetting), typeof(DocumentType), typeof(RoomType),
+            typeof(BillStatus), typeof(PaymentMethod), typeof(Currency), typeof(GatewaySetting), typeof(PlatformSetting), typeof(Plan),
+            // Without these, every clinic that is copied would be blocked.
+            typeof(OnlinePayment), typeof(ClinicSubscription), typeof(DocumentType), typeof(RoomType),
             typeof(InsuranceType), typeof(Insurance), typeof(ComplementaryInsurance), typeof(NotificationTemplate),
             typeof(AspNetRole), typeof(Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>)
         };
@@ -107,6 +109,8 @@ namespace RoyaClinic.Website.Services.Databases
             await using var transaction = await target.Database.BeginTransactionAsync();
             await CreateTables(target);
             var rows = await Copy(source, target, copyEverything, userId);
+            MarkNew(target);
+            await target.SaveChangesAsync();
             await transaction.CommitAsync();
 
             _logger.LogInformation("Prepared database {Name} with {Rows} rows", connection.Name, rows);
@@ -124,7 +128,28 @@ namespace RoyaClinic.Website.Services.Databases
             await using var transaction = await target.Database.BeginTransactionAsync();
             await CreateTables(target);
             await StartingLists.AddTo(target);
+            MarkNew(target);
+            await target.SaveChangesAsync();
             await transaction.CommitAsync();
+        }
+
+        private static void MarkNew(ClinicDataContext target)
+        {
+            if (target.Database.IsNpgsql())
+            {
+                PostgreSqlUpgrades.MarkNew(target);
+            }
+        }
+
+        /// <summary>Brings an older PostgreSQL database up to this version. SQL Server uses the numbered scripts.</summary>
+        public async Task<IReadOnlyList<int>> Upgrade(DatabaseConnection connection)
+        {
+            if (connection.Provider != DatabaseProvider.PostgreSql)
+            {
+                return Array.Empty<int>();
+            }
+            await using var target = Open(connection);
+            return await PostgreSqlUpgrades.Apply(target);
         }
 
         private static async Task CreateDatabase(ClinicDataContext target)
@@ -164,6 +189,9 @@ namespace RoyaClinic.Website.Services.Databases
                 var isUser = table.Type == typeof(AspNetUser);
                 var isUserRole = table.Type == typeof(Microsoft.AspNetCore.Identity.IdentityUserRole<int>);
                 if (!everything && !isUser && !isUserRole && !SetupData.Contains(table.Type))
+                    continue;
+                // This says what was done to the source database, not to this one.
+                if (table.Type == typeof(SchemaVersion))
                     continue;
                 // An older source database may not have every table yet.
                 if (!sourceTables.TryGetValue(table.Name, out var from) || !sourceColumns.ContainsKey(table.Name))

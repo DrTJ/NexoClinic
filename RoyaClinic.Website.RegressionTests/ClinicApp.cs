@@ -127,7 +127,10 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     public Task<int> EnsureClinic(int id) => Db(async db =>
     {
         if (!await db.Clinics.AnyAsync(c => c.ClinicId == id))
+        {
             db.Clinics.Add(new Clinic { ClinicId = id, ClinicTitle = $"Clinic {id}" });
+            db.ClinicSubscriptions.Add(TestData.Unlimited(id));
+        }
         return await db.SaveChangesAsync();
     });
 
@@ -179,7 +182,10 @@ public sealed class ClinicApp : WebApplicationFactory<Program>
     public Task<int> SeedClinic() => Db(async db =>
     {
         if (!await db.Clinics.AnyAsync(c => c.ClinicId == 1))
+        {
             db.Clinics.Add(new Clinic { ClinicId = 1, ClinicTitle = "Clinic 1" });
+            db.ClinicSubscriptions.Add(TestData.Unlimited(1));
+        }
         db.ClinicBranches.Add(new ClinicBranch { ClinicBranchId = 7, ClinicId = 1, BranchTitle = "Main" });
         db.Departments.Add(new Department { DepartmentId = 1, ClinicBranchId = 7, DepartmentTitle = "Therapy" });
         db.RoomTypes.Add(new RoomType { RoomTypeId = 1, RoomTypeTitle = "Standard" });

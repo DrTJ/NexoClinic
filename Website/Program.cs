@@ -11,6 +11,7 @@ using RoyaClinic.Website.Services;
 using RoyaClinic.Website.Services.Databases;
 using Microsoft.AspNetCore.DataProtection;
 using RoyaClinic.Website.Services.Gateways;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using RoyaClinic.Website.Middleware;
 using RoyaClinic.DAL;
@@ -53,6 +54,7 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<ExcludeNavigationPropertiesAttribute>();
     options.Filters.Add<ClinicBoundaryFilter>();
+    options.Filters.Add<SubscriptionFilter>();
 });
 
 // Add session support
@@ -210,6 +212,16 @@ builder.Services.AddScoped<IGateway, ZibalGateway>();
 builder.Services.AddScoped<IGateway, KavenegarGateway>();
 builder.Services.AddScoped<IGateway, SmsIrGateway>();
 builder.Services.AddScoped<GatewayService>();
+builder.Services.AddScoped<SubscriptionService>();
+
+// Anybody can sign up a clinic, so a program must not be able to do it all day.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("signup", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+});
 builder.Services.AddScoped<DatabaseSetupService>();
 builder.Services.AddScoped<RoyaClinic.Website.Services.IEmailService, RoyaClinic.Website.Services.EmailService>();
 builder.Services.AddHttpContextAccessor();
@@ -286,6 +298,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
