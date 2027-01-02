@@ -1,7 +1,17 @@
 # Project status and missing items
 
-Reviewed on 1 January 2027, assuming pull requests 1 and 2 are merged. Found by opening every page of the
+Last updated 1 January 2027. The checklist assumes the pull requests below are merged. Found by opening every page of the
 running app with sample data and by checking the code. SQL Server itself was not used.
+
+## Status of current work
+
+| Work | Status | Pull request |
+| --- | --- | --- |
+| Access control and core repairs | Ready for review | 1 |
+| Billing and payment pages | Ready for review | 2 |
+| Adjustable currency, set by the super admin | Ready for review | 3 |
+| Choose SQL Server or PostgreSQL from the settings, by the super admin | In progress | |
+| Different prices per platform and per customer | Needs a decision: what counts as a platform and a customer | |
 
 ## How the system fits together
 
@@ -33,7 +43,7 @@ running app with sample data and by checking the code. SQL Server itself was not
 
 ## Forms that do not save properly
 
-- [ ] Employees, services and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
+- [ ] Employees and departments cannot be edited: the form's ID is dropped, so the page returns "not found".
 - [ ] Editing a city, state, clinic, position, bank account, insurance type or complementary insurance clears its creation date. SQL Server is likely to refuse the save.
 - [ ] Editing an appointment status clears its English name.
 
@@ -49,7 +59,10 @@ running app with sample data and by checking the code. SQL Server itself was not
 - [ ] Excel and PDF export of reports.
 - [ ] Real insurance rules. Coverage is a fixed 50, 70 or 90 percent.
 - [ ] Limit each user to their own branches.
-- [ ] One currency. Some pages say rial and others say toman for the same amounts.
+- [x] One currency on every page, adjustable by the super admin (pull request 3).
+- [ ] Check existing prices: any that were typed in as rial now read ten times too high.
+- [ ] Different prices per platform and per customer.
+- [ ] Let the super admin choose SQL Server or PostgreSQL for this server.
 - [ ] Clinic address and phone in messages are placeholders.
 - [ ] Decide on tables that no page uses: salary payments, recurring availability, no-show reasons, cancellation reasons and notification preferences.
 - [ ] Decide whether patients get their own login. The role exists, but there are no pages for it.
