@@ -52,6 +52,8 @@ if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
 {
+    options.ModelMetadataDetailsProviders.Add(new RoyaClinic.Website.Helpers.PersianValidation());
+    RoyaClinic.Website.Helpers.PersianValidation.Translate(options.ModelBindingMessageProvider);
     options.Filters.Add<ExcludeNavigationPropertiesAttribute>();
     options.Filters.Add<ClinicBoundaryFilter>();
     // Before the API checks the form (-2000), so that a blocked clinic gets the real reason.

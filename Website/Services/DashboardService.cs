@@ -188,7 +188,7 @@ namespace RoyaClinic.Website.Services
             // Today's appointments
             var todayAppointments = await _context.Appointments
                 .Include(x=> x.AppointmentStatus)
-                .Where(a => a.StartTime >= DateTime.Today.Date && a.StartTime < DateTime.Today)
+                .Where(a => a.StartTime >= DateTime.Today && a.StartTime < DateTime.Today.AddDays(1))
                 .ToListAsync();
 
             var totalToday = todayAppointments.Count;

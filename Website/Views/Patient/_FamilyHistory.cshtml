@@ -1,0 +1,40 @@
+@using RoyaClinic.Website
+@using RoyaClinic.Website.Services
+@model PatientHistory
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title h5">سابقه خانوادگی</h2>
+        <div class="card-tools"><a asp-action="CreateFamilyHistory" asp-route-id="@Model.PatientId" class="btn btn-success btn-sm">افزودن</a></div>
+    </div>
+    <div class="card-body table-responsive">
+        @if (Model.Family.Count == 0)
+        {
+            <p class="mb-0">سابقه خانوادگی ثبت نشده است.</p>
+        }
+        else
+        {
+            <table class="table table-bordered table-striped mb-0">
+                <thead><tr><th>نسبت</th><th>بیماری</th><th>نوع</th><th>سن تشخیص</th><th>فوت‌شده</th><th>یادداشت</th><th>عملیات</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Family)
+                    {
+                        <tr>
+                            <td>@HistoryLists.Relationships.Text(item.Relationship)</td>
+                            <td><strong>@item.Condition</strong></td>
+                            <td>@HistoryLists.ConditionTypes.Text(item.ConditionType)</td>
+                            <td>@(item.DiagnosisAge?.ToString() ?? "—")</td>
+                            <td>@(!item.IsDeceased ? "خیر" : item.DeceasedAge == null ? "بله" : $"بله، در {item.DeceasedAge} سالگی")</td>
+                            <td>@item.Notes</td>
+                            <td class="text-nowrap">
+                                <a asp-action="EditFamilyHistory" asp-route-id="@item.PatientFamilyHistoryId" class="btn btn-warning btn-sm">ویرایش</a>
+                                <form asp-action="DeleteFamilyHistory" asp-route-id="@item.PatientFamilyHistoryId" method="post" class="d-inline" onsubmit="return confirm('این مورد از سابقه بیمار حذف شود؟');">
+                                    <button type="submit" class="btn btn-danger btn-sm">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

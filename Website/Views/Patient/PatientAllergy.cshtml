@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using RoyaClinic.Website
+@model RoyaClinic.DAL.Models.PatientAllergy
+@{
+    ViewData["Title"] = Model.PatientAllergyId == 0 ? "افزودن آلرژی" : "ویرایش آلرژی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+<partial name="_HistoryHeader" model="null" />
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <form method="post">
+                <div class="card-body"><div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="AllergenName">ماده آلرژی‌زا *</label>
+                        <input asp-for="AllergenName" type="text" class="form-control" />
+                        <span asp-validation-for="AllergenName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="AllergenType">نوع</label>
+                        <select asp-for="AllergenType" class="form-control" asp-items="@(new SelectList(HistoryLists.AllergenTypes, "Key", "Value"))"><option value="">نامشخص</option></select>
+                        <span asp-validation-for="AllergenType" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Severity">شدت *</label>
+                        <select asp-for="Severity" class="form-control" asp-items="@(new SelectList(HistoryLists.Severities, "Key", "Value"))"><option value="">انتخاب کنید</option></select>
+                        <span asp-validation-for="Severity" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Reaction">واکنش</label>
+                        <input asp-for="Reaction" type="text" class="form-control" />
+                        <span asp-validation-for="Reaction" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="FirstReactionDate">تاریخ اولین واکنش</label>
+                        <input asp-for="FirstReactionDate" type="date" class="form-control" />
+                        <span asp-validation-for="FirstReactionDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="DiagnosisDate">تاریخ تشخیص</label>
+                        <input asp-for="DiagnosisDate" type="date" class="form-control" />
+                        <span asp-validation-for="DiagnosisDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 form-group">
+                        <label asp-for="Notes">یادداشت</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div></div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                    <a asp-action="Allergies" asp-route-id="@Model.PatientId" class="btn btn-secondary">لغو</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using RoyaClinic.Website.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -45,79 +46,62 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: Department/Create
-        public async Task<IActionResult> Create()
-        {
-            ViewData["ClinicBranchId"] = await _context.ClinicBranches.ToListAsync();
-            return View();
-        }
+        public async Task<IActionResult> Create() => await Form(new Department());
 
         // POST: Department/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ClinicBranchId,DepartmentTitle")] Department department)
-        {
-            if (ModelState.IsValid)
-            {
-                department.CreatedAt = DateTime.UtcNow;
-                department.CreatedBy = 1; // User.Identity.Name;
-                _context.Add(department);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["ClinicBranchId"] = await _context.ClinicBranches.ToListAsync();
-            return View(department);
-        }
+        [ActionName(nameof(Create))]
+        public async Task<IActionResult> CreatePost() => await Save(new Department());
 
         // GET: Department/Edit/5
-        public async Task<IActionResult> Edit(long? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var department = await _context.Departments.FindAsync(id);
-            if (department == null)
-            {
-                return NotFound();
-            }
-            ViewData["ClinicBranchId"] = await _context.ClinicBranches.ToListAsync();
-            return View(department);
-        }
+        public async Task<IActionResult> Edit(long id) => await Find(id) is { } department ? await Form(department) : NotFound();
 
         // POST: Department/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(long id, [Bind("Id,ClinicBranchId,DepartmentTitle,CreatedBy")] Department department)
-        {
-            if (id != department.DepartmentId)
-            {
-                return NotFound();
-            }
+        [ActionName(nameof(Edit))]
+        public async Task<IActionResult> EditPost(long id) => await Find(id) is { } department ? await Save(department) : NotFound();
 
-            if (ModelState.IsValid)
+        private Task<Department?> Find(long id) => _context.Departments.FirstOrDefaultAsync(d => d.DepartmentId == id);
+
+        private async Task<IActionResult> Form(Department department)
+        {
+            var branches = await _context.ClinicBranches.Where(b => !b.IsDeleted).OrderBy(b => b.BranchTitle).ToListAsync();
+            if (department.ClinicBranchId == 0 && branches.Count == 1)
             {
-                try
-                {
-                    department.UpdatedAt = DateTime.UtcNow;
-                    _context.Update(department);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!DepartmentExists(department.DepartmentId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
+                department.ClinicBranchId = branches[0].ClinicBranchId;
             }
-            ViewData["ClinicBranchId"] = await _context.ClinicBranches.ToListAsync();
-            return View(department);
+            ViewData["Branches"] = branches;
+            return View("Form", department);
+        }
+
+        private async Task<IActionResult> Save(Department department)
+        {
+            await TryUpdateModelAsync(department, "", d => d.DepartmentTitle, d => d.ClinicBranchId);
+            // The branch itself is not in the form.
+            ModelState.Remove(nameof(department.ClinicBranch));
+            if (!await _context.ClinicBranches.AnyAsync(b => b.ClinicBranchId == department.ClinicBranchId && !b.IsDeleted))
+            {
+                ModelState.AddModelError(nameof(department.ClinicBranchId), "شعبه را انتخاب کنید");
+            }
+            if (!ModelState.IsValid)
+            {
+                return await Form(department);
+            }
+            var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (department.DepartmentId == 0)
+            {
+                (department.CreatedAt, department.CreatedBy) = (DateTime.UtcNow, userId);
+                _context.Add(department);
+            }
+            else
+            {
+                (department.UpdatedAt, department.UpdatedBy) = (DateTime.UtcNow, userId);
+            }
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "بخش ذخیره شد";
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: Department/Delete/5
@@ -146,11 +130,6 @@ namespace RoyaClinic.Website.Controllers
             }
 
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool DepartmentExists(long id)
-        {
-            return _context.Departments.Any(e => e.DepartmentId == id);
         }
     }
 }

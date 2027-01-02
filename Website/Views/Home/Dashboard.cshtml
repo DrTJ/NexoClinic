@@ -642,7 +642,8 @@
             textContainer.style.textAlign = 'right';
             textContainer.style.fontSize = 'initial';
             textContainer.style.fontWeight = 'normal';
-            textContainer.innerHTML = item.fullName + (roomDisplay ? ('<br><span style="color: white;">اتاق ' + roomDisplay + '</span>') : '');
+            // As text: a name must never run as part of the page.
+            textContainer.textContent = item.fullName + (roomDisplay ? '، اتاق ' + roomDisplay : '');
             
             const close = document.createElement('button');
             close.type = 'button';

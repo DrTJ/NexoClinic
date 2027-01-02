@@ -1,3 +1,11 @@
+@using System.Security.Claims
+@{
+    var userName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}".Trim();
+    if (userName == "")
+    {
+        userName = User.Identity?.Name ?? "";
+    }
+}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -19,6 +27,8 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <!-- SweetAlert2 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <!-- First, because pages use it in their own scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
     <div class="wrapper">
@@ -58,73 +68,19 @@
                     </form>
                 </li>
 
-                <!-- Appointments Dropdown -->
+                @await Html.PartialAsync("_TodayAppointments")
+
+                <!-- The signed-in person -->
                 <li class="nav-item dropdown">
-                    <a class="nav-link" data-toggle="dropdown" href="#">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span class="badge badge-info navbar-badge">5</span>
+                    <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-user"></i> @userName
                     </a>
-                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                        <span class="dropdown-item dropdown-header">نوبت‌های امروز</span>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userMenu">
+                        <a class="dropdown-item" href="@Url.Action("Index", "Password")"><i class="fas fa-key mr-2"></i> تغییر رمز عبور</a>
                         <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-user mr-2"></i> جان اسمیت - 9:00 صبح
-                            <span class="float-right text-muted text-sm">قلب و عروق</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-user mr-2"></i> سارا جانسون - 10:30 صبح
-                            <span class="float-right text-muted text-sm">معاینه عمومی</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-user mr-2"></i> مایک چن - 2:00 بعدازظهر
-                            <span class="float-right text-muted text-sm">پوست</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="@Url.Action("Index", "Appointment")" class="dropdown-item dropdown-footer">مشاهده همه نوبت‌ها</a>
-                    </div>
-                </li>
-                
-                <!-- Notifications Dropdown -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link" data-toggle="dropdown" href="#">
-                        <i class="far fa-bell"></i>
-                        <span class="badge badge-warning navbar-badge">3</span>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                        <span class="dropdown-item dropdown-header">3 اعلان جدید</span>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-file-medical-alt mr-2"></i> نتایج آزمایش آماده است
-                            <span class="float-right text-muted text-sm">2 دقیقه</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-exclamation-triangle mr-2"></i> نیاز به تجدید نسخه
-                            <span class="float-right text-muted text-sm">1 ساعت</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-calendar-check mr-2"></i> درخواست نوبت جدید
-                            <span class="float-right text-muted text-sm">3 ساعت</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item dropdown-footer">مشاهده همه اعلان‌ها</a>
-                    </div>
-                </li>
-                
-                <!-- User Account Dropdown -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-user-md"></i>
-                        دکتر اسمیت
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right">
-                        <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i> پروفایل</a>
-                        <a class="dropdown-item" href="#"><i class="fas fa-cog mr-2"></i> تنظیمات</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt mr-2"></i> خروج</a>
+                        <form asp-controller="Account" asp-action="Logout" asp-route-id="" method="post">
+                            <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt mr-2"></i> خروج</button>
+                        </form>
                     </div>
                 </li>
                 
@@ -153,7 +109,7 @@
                         <img src="/images/logo3.png" class="img-circle elevation-2" alt="User Image">
                     </div>
                     <div class="info">
-                        <a href="#" class="d-block">@User.Identity?.Name</a>
+                        <span class="d-block text-white">@userName</span>
                         <small class="text-muted">
                             @if (User.IsInRole("SuperAdmin"))
                             {
@@ -333,7 +289,6 @@
                                 <i class="nav-icon fas fa-calendar-alt"></i>
                                 <p>
                                     نوبت‌ها
-                                    <span class="badge badge-info right">5</span>
                                 </p>
                             </a>
                         </li>
@@ -551,7 +506,8 @@
                             </ul>
                         </li>
 
-                        <!-- API Documentation -->
+                        @* The site only has these pages in development. *@
+                        <environment include="Development">
                         <li class="nav-item">
                             <a href="/api-docs" class="nav-link" target="_blank">
                                 <i class="nav-icon fas fa-code"></i>
@@ -559,6 +515,7 @@
                                 <i class="fas fa-external-link-alt right"></i>
                             </a>
                         </li>
+                        </environment>
 
                         <!-- Help & Support -->
                         <li class="nav-item">
@@ -602,12 +559,11 @@
     </div>
     <!-- ./wrapper -->
 
-    <!-- jQuery -->
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <!-- jQuery Validation -->
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
-    <!-- Bootstrap 4 -->
+    <!-- Bootstrap 5. The pages are written for version 4, and bootstrap4-markup.js translates them. -->
+    <script src="~/js/bootstrap4-markup.js" asp-append-version="true"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE App -->
     <script src="~/lib/adminlte/adminlte.min.js"></script>

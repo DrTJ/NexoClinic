@@ -1,0 +1,56 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using RoyaClinic.Website
+@model RoyaClinic.DAL.Models.PatientFamilyHistory
+@{
+    ViewData["Title"] = Model.PatientFamilyHistoryId == 0 ? "افزودن سابقه خانوادگی" : "ویرایش سابقه خانوادگی";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+<partial name="_HistoryHeader" model="null" />
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <form method="post">
+                <div class="card-body"><div class="row">
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Relationship">نسبت *</label>
+                        <select asp-for="Relationship" class="form-control" asp-items="@(new SelectList(HistoryLists.Relationships, "Key", "Value"))"><option value="">انتخاب کنید</option></select>
+                        <span asp-validation-for="Relationship" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Condition">بیماری *</label>
+                        <input asp-for="Condition" type="text" class="form-control" />
+                        <span asp-validation-for="Condition" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="ConditionType">نوع</label>
+                        <select asp-for="ConditionType" class="form-control" asp-items="@(new SelectList(HistoryLists.ConditionTypes, "Key", "Value"))"><option value="">ثبت نشده</option></select>
+                        <span asp-validation-for="ConditionType" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="DiagnosisAge">سن هنگام تشخیص</label>
+                        <input asp-for="DiagnosisAge" type="number" class="form-control" min="0" max="130" />
+                        <span asp-validation-for="DiagnosisAge" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 form-group form-check">
+                        <input asp-for="IsDeceased" class="form-check-input" />
+                        <label asp-for="IsDeceased" class="form-check-label">فوت کرده است</label>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label asp-for="DeceasedAge">سن هنگام فوت</label>
+                        <input asp-for="DeceasedAge" type="number" class="form-control" min="0" max="130" />
+                        <span asp-validation-for="DeceasedAge" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 form-group">
+                        <label asp-for="Notes">یادداشت</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div></div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                    <a asp-action="FamilyHistory" asp-route-id="@Model.PatientId" class="btn btn-secondary">لغو</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

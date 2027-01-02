@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "جزئیات بیمار";
     Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var history = (RoyaClinic.Website.Services.PatientHistory)ViewBag.History;
 }
 
 <div class="content-header">
@@ -236,21 +237,21 @@
                                                         <div class="mb-2">
                                                             <i class="fas fa-calendar-check fa-2x text-success"></i>
                                                         </div>
-                                                        <h5 class="mb-0" id="appointmentCount">در حال بارگذاری...</h5>
+                                                        <h5 class="mb-0">@history.Visits</h5>
                                                         <small class="text-muted">مراجعات</small>
                                                     </div>
                                                     <div class="col-4">
                                                         <div class="mb-2">
                                                             <i class="fas fa-pills fa-2x text-info"></i>
                                                         </div>
-                                                        <h5 class="mb-0" id="medicationCount">در حال بارگذاری...</h5>
+                                                        <h5 class="mb-0">@history.CurrentMedications</h5>
                                                         <small class="text-muted">داروها</small>
                                                     </div>
                                                     <div class="col-4">
                                                         <div class="mb-2">
                                                             <i class="fas fa-allergies fa-2x text-warning"></i>
                                                         </div>
-                                                        <h5 class="mb-0" id="allergyCount">در حال بارگذاری...</h5>
+                                                        <h5 class="mb-0">@history.Allergies.Count</h5>
                                                         <small class="text-muted">آلرژی‌ها</small>
                                                     </div>
                                                 </div>
@@ -289,13 +290,7 @@
                                     <h6 class="border-bottom pb-2 mb-3">
                                         <i class="fas fa-clock"></i> رویدادهای اخیر
                                     </h6>
-                                    <div id="recentEvents" class="timeline timeline-inverse">
-                                        <div class="text-center">
-                                            <div class="spinner-border text-primary" role="status">
-                                                <span class="sr-only">در حال بارگذاری...</span>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <partial name="_HistoryEvents" model="history.Events.Take(5)" />
                                 </div>
                             </div>
                         </div>
@@ -443,59 +438,3 @@
         </div>
     </div>
 </section>
-
-<script>
-    $(document).ready(function() {
-        // Load medical history stats when the history tab is shown
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-            var target = $(e.target).attr("href");
-
-            if (target === '#history' && !$('#recentEvents').hasClass('loaded')) {
-                loadMedicalHistoryStats();
-            }
-        });
-
-        function loadMedicalHistoryStats() {
-            // Load basic counts
-            $.get('@Url.Action("MedicalHistory", "Patient")', { id: @Model.PatientId })
-                .done(function(data) {
-                    // Extract counts from the page content (this is a simple approach)
-                    // In a real implementation, you'd want to create API endpoints for this
-                    $('#appointmentCount').text('0'); // Placeholder
-                    $('#medicationCount').text('0'); // Placeholder
-                    $('#allergyCount').text('0'); // Placeholder
-
-                    // Load recent timeline events
-                    loadRecentTimeline();
-                })
-                .fail(function() {
-                    $('#appointmentCount').text('خطا');
-                    $('#medicationCount').text('خطا');
-                    $('#allergyCount').text('خطا');
-                });
-        }
-
-        function loadRecentTimeline() {
-            // This would ideally call an API endpoint to get recent events
-            // For now, show a placeholder
-            $('#recentEvents').html(`
-                <div class="time-label">
-                    <span class="bg-info">اخیر</span>
-                </div>
-                <div>
-                    <i class="fas fa-info bg-info"></i>
-                    <div class="timeline-item">
-                        <span class="time"><i class="fas fa-clock"></i> اکنون</span>
-                        <h3 class="timeline-header">برای مشاهده رویدادهای اخیر، روی "مشاهده تایم‌لاین کامل" کلیک کنید</h3>
-                        <div class="timeline-body">
-                            اطلاعات کامل سابقه پزشکی در صفحه اختصاصی قابل مشاهده است.
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <i class="fas fa-clock bg-gray"></i>
-                </div>
-            `).addClass('loaded');
-        }
-    });
-</script>
