@@ -16,22 +16,30 @@ public class HomeController : Controller
 
     private readonly ClinicDataContext _context;
     private readonly DashboardService _dashboardService;
+    private readonly SubscriptionService _subscriptions;
 
-    public HomeController(ILogger<HomeController> logger, ClinicDataContext context, DashboardService dashboardService)
+    public HomeController(ILogger<HomeController> logger, ClinicDataContext context, DashboardService dashboardService, SubscriptionService subscriptions)
     {
         _logger = logger;
         _context = context;
         _dashboardService = dashboardService;
+        _subscriptions = subscriptions;
     }
 
-    [Authorize]
-    public IActionResult Index()
+    /// <summary>The first page for visitors. People who are signed in go on to their own pages.</summary>
+    [RoyaClinic.Website.Filters.AllowWithoutSubscription]
+    [AllowAnonymous]
+    public async Task<IActionResult> Index()
     {
         if (User.IsInRole(AuthorizationConstants.PatientRole) && !User.HasClaim(c => c.Type == ClinicScope.ClaimType))
         {
             return RedirectToAction("Index", "MyHealth");
         }
-        return View();
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction(nameof(Dashboard));
+        }
+        return View(await _subscriptions.PlansForSale());
     }
 
     [RoyaClinic.Website.Filters.AllowWithoutSubscription]

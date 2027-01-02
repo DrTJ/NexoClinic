@@ -96,7 +96,6 @@ public sealed class BillingTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/")]
     [InlineData("/Home/Dashboard")]
     [InlineData("/Appointment")]
     [InlineData("/Appointment/Calendar")]

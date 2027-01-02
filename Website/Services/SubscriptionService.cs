@@ -50,6 +50,9 @@ namespace RoyaClinic.Website.Services
                 .Where(s => s.ClinicId == clinicId && s.Status == SubscriptionStatus.Active && s.StartsAt <= now && s.EndsAt > now)
                 .OrderByDescending(s => s.StartsAt);
 
+        public Task<List<Plan>> PlansForSale() =>
+            _context.Plans.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.SortOrder).ThenBy(p => p.Price).ToListAsync();
+
         public async Task<SubscriptionUsage> Usage() => new(
             await _context.Services.CountAsync(s => s.IsActive),
             await _context.PatientDocuments.Where(d => !d.IsDeleted).SumAsync(d => (long?)d.FileSize) ?? 0);

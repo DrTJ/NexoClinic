@@ -36,7 +36,7 @@ namespace RoyaClinic.Website.Controllers
         }
 
         // GET: ClinicSignup
-        public async Task<IActionResult> Index() => await Refuse() ?? View(new ClinicSignupViewModel());
+        public async Task<IActionResult> Index(int? planId) => await Refuse() ?? View(new ClinicSignupViewModel { PlanId = planId });
 
         // POST: ClinicSignup
         [HttpPost]
@@ -91,7 +91,7 @@ namespace RoyaClinic.Website.Controllers
                 await transaction.CommitAsync();
             }
             await _signIn.SignInAsync(user, isPersistent: false);
-            return RedirectToAction("Index", "Subscription");
+            return RedirectToAction("Index", "Subscription", null, model.PlanId is int plan ? $"plan-{plan}" : null);
         }
 
         private async Task<IActionResult?> Refuse()

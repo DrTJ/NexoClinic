@@ -1,0 +1,69 @@
+@using RoyaClinic.Website.Helpers
+@{
+    Layout = null;
+    var links = new[] { ("/#patients", "برای بیماران"), ("/#clinics", "برای کلینیک‌ها"), ("/#prices", "اشتراک‌ها"), ("/#questions", "پرسش‌ها") };
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - نکسو کلینیک</title>
+    <meta name="description" content="@ViewData["Description"]" />
+    <link rel="stylesheet" href="~/css/nexo.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="top">
+        <div class="wrap">
+            <partial name="_Logo" />
+            <nav class="links" aria-label="بخش‌ها">
+                @foreach (var (to, title) in links)
+                {
+                    <a href="@to">@title</a>
+                }
+            </nav>
+            <a asp-controller="Account" asp-action="Login" class="enter">ورود</a>
+            <a asp-controller="PatientSignup" asp-action="Index" class="btn btn-primary">ثبت‌نام رایگان</a>
+            <details class="menu">
+                <summary aria-label="فهرست"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18" /></svg></summary>
+                <nav aria-label="بخش‌ها" onclick="this.parentElement.open = false">
+                    @foreach (var (to, title) in links)
+                    {
+                        <a href="@to">@title</a>
+                    }
+                    <a asp-controller="PatientSignup" asp-action="Index">ثبت‌نام رایگان بیمار</a>
+                    <a asp-controller="ClinicSignup" asp-action="Index">ثبت کلینیک</a>
+                </nav>
+            </details>
+        </div>
+    </header>
+    @RenderBody()
+    <footer class="bottom">
+        <div class="wrap">
+            <div>
+                <partial name="_Logo" />
+                <p>سوابق درمانی، کنار هم و در اختیار خود بیمار.</p>
+                <p class="muted">© @PersianDateHelper.GregorianToPersian(DateTime.Now, "yyyy") نکسو کلینیک</p>
+            </div>
+            <nav aria-label="برای بیماران">
+                <strong>برای بیماران</strong>
+                <a asp-controller="PatientSignup" asp-action="Index">ثبت‌نام رایگان</a>
+                <a asp-controller="Account" asp-action="Login">ورود</a>
+                <a asp-controller="MyHealth" asp-action="Index">سوابق من</a>
+            </nav>
+            <nav aria-label="برای کلینیک‌ها">
+                <strong>برای کلینیک‌ها</strong>
+                <a asp-controller="ClinicSignup" asp-action="Index">ثبت کلینیک</a>
+                <a href="/#clinics">امکانات</a>
+                <a href="/#prices">اشتراک‌ها</a>
+            </nav>
+            <nav aria-label="بیشتر">
+                <strong>بیشتر</strong>
+                <a href="/#questions">پرسش‌ها</a>
+                <a asp-controller="Home" asp-action="Privacy">حریم خصوصی</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

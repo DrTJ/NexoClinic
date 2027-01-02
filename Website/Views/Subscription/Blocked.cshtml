@@ -29,7 +29,7 @@ else
     }
     @foreach (var plan in Model.Plans)
     {
-        <section class="panel">
+        <section id="plan-@plan.PlanId" class="panel">
             <div class="between">
                 <h2>@plan.Name</h2>
                 <p><strong>@Money.Format(plan.Price)</strong> <span class="muted">برای @SubscriptionDisplay.Length(plan.Days)</span></p>

@@ -45,7 +45,7 @@ namespace RoyaClinic.Website.Controllers
                 WaitingTransfer = await _context.ClinicSubscriptions.AsNoTracking()
                     .FirstOrDefaultAsync(s => s.Status == SubscriptionStatus.Pending && s.OnlinePaymentId == null),
                 Usage = await _subscriptions.Usage(),
-                Plans = await _context.Plans.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.SortOrder).ThenBy(p => p.Price).ToListAsync(),
+                Plans = await _subscriptions.PlansForSale(),
                 History = await _context.ClinicSubscriptions.AsNoTracking().Where(s => s.Status == SubscriptionStatus.Active)
                     .OrderByDescending(s => s.StartsAt).Take(20).ToListAsync(),
                 OnlinePayment = await _gateways.Active(GatewayKind.Payment) != null,
